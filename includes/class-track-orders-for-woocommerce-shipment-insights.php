@@ -1292,9 +1292,113 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		 * @since 1.3.0
 		 * @param bool $count Count it.
 		 */
-		if ( apply_filters( 'wps_tofw_count_tracking_visit', true ) ) {
+		if ( apply_filters( 'wps_tofw_count_tracking_visit', true ) && $this->wps_tofw_claim_counter_slot( 'tracking_visit', $this->wps_tofw_current_tracking_order_id() ) ) {
 			$this->wps_tofw_increment_counter( 'tracking_visit' );
 		}
+	}
+
+	/**
+	 * Whether an upsell integration that renders offers on the tracking page is active.
+	 * Upsell clicks are ignored without one.
+	 *
+	 * @since 1.3.0
+	 * @return bool
+	 */
+	public function wps_tofw_upsell_integration_active() {
+		$active = function_exists( 'shortcode_exists' ) && shortcode_exists( 'wps_bump_offer_shortcode' );
+		/**
+		 * Filter whether an upsell integration is active on the tracking page (upsell clicks are
+		 * only counted when it is). Custom upsell markup using [data-wps-tofw-upsell] can return true.
+		 *
+		 * @since 1.3.0
+		 * @param bool $active Active.
+		 */
+		return (bool) apply_filters( 'wps_tofw_upsell_integration_active', $active );
+	}
+
+	/**
+	 * Order id of the tracking page being viewed (order id in the request or the last numeric
+	 * segment of the URL path), 0 when unknown.
+	 *
+	 * @since 1.3.0
+	 * @return int
+	 */
+	protected function wps_tofw_current_tracking_order_id() {
+		// phpcs:disable WordPress.Security.NonceVerification -- read-only, used as a dedupe key.
+		if ( isset( $_REQUEST['order_id'] ) ) {
+			return absint( wp_unslash( $_REQUEST['order_id'] ) );
+		}
+		// phpcs:enable WordPress.Security.NonceVerification
+		$path     = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) : '';
+		$segments = array_values( array_filter( explode( '/', $path ), 'strlen' ) );
+		$last     = $segments ? end( $segments ) : '';
+		return ctype_digit( (string) $last ) ? absint( $last ) : 0;
+	}
+
+	/**
+	 * Visitor fingerprint (hashed, never stored in clear) used to dedupe counters.
+	 *
+	 * Uses REMOTE_ADDR only: forwarded-for headers can be forged by the client.
+	 *
+	 * @since 1.3.0
+	 * @return string
+	 */
+	protected function wps_tofw_visitor_hash() {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		/**
+		 * Filter the visitor IP used to dedupe tracking visits / upsell clicks
+		 * (e.g. to read a trusted proxy header).
+		 *
+		 * @since 1.3.0
+		 * @param string $ip IP address.
+		 */
+		$ip = (string) apply_filters( 'wps_tofw_insights_visitor_ip', $ip );
+		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		return md5( wp_salt( 'nonce' ) . '|' . $ip . '|' . $ua );
+	}
+
+	/**
+	 * Count one event per visitor, order and time window, with a daily cap per visitor so
+	 * replaying the request (or cycling order ids) cannot inflate the counters.
+	 *
+	 * @since 1.3.0
+	 * @param string $metric   Metric.
+	 * @param int    $order_id Order id (0 when unknown).
+	 * @return bool True when this event may be counted.
+	 */
+	protected function wps_tofw_claim_counter_slot( $metric, $order_id = 0 ) {
+		$visitor = $this->wps_tofw_visitor_hash();
+
+		/**
+		 * Filter the window (seconds) in which repeated events of one visitor for one order count once.
+		 *
+		 * @since 1.3.0
+		 * @param int    $window Seconds. Default 30 minutes.
+		 * @param string $metric Metric.
+		 */
+		$window = max( 1, (int) apply_filters( 'wps_tofw_insights_dedupe_window', 30 * MINUTE_IN_SECONDS, $metric ) );
+		$key    = 'wps_tofw_ins_' . md5( $visitor . '|' . $metric . '|' . absint( $order_id ) );
+		if ( false !== get_transient( $key ) ) {
+			return false;
+		}
+
+		/**
+		 * Filter the max number of events of one metric counted per visitor per day.
+		 *
+		 * @since 1.3.0
+		 * @param int    $cap    Cap. Default 20.
+		 * @param string $metric Metric.
+		 */
+		$cap     = max( 1, (int) apply_filters( 'wps_tofw_insights_daily_cap', 20, $metric ) );
+		$cap_key = 'wps_tofw_insc_' . md5( $visitor . '|' . $metric . '|' . current_time( 'Y-m-d' ) );
+		$used    = (int) get_transient( $cap_key );
+		if ( $used >= $cap ) {
+			return false;
+		}
+
+		set_transient( $key, 1, $window );
+		set_transient( $cap_key, $used + 1, DAY_IN_SECONDS );
+		return true;
 	}
 
 	/**
@@ -1324,6 +1428,7 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		if ( ! $this->wps_tofw_is_tracking_page() ) {
 			return;
 		}
+		$upsell = $this->wps_tofw_upsell_integration_active();
 		wp_enqueue_script( 'wps-tofw-insights-beacon', TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL . 'public/js/wps-tofw-insights-beacon.js', array(), $this->version, true );
 		wp_localize_script(
 			'wps-tofw-insights-beacon',
@@ -1332,20 +1437,21 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 				'ajaxurl'   => admin_url( 'admin-ajax.php' ),
 				'nonce'       => wp_create_nonce( 'wps_tofw_insights_beacon' ),
 				'count_visit' => $this->wps_tofw_count_visits_server_side() ? 0 : 1,
+				'order_id'    => $this->wps_tofw_current_tracking_order_id(),
 				/**
 				 * Filter the CSS selectors whose clicks count as upsell clicks.
 				 *
 				 * @since 1.3.0
 				 * @param string $selectors Comma separated selectors.
 				 */
-				'selectors'   => apply_filters( 'wps_tofw_upsell_click_selectors', '.wps-tofw-upsell-wrap a, .wps-tofw-upsell-wrap button, .wps-tofw-upsell-wrap input[type="submit"], .wps-tofw-upsell-wrap label, [data-wps-tofw-upsell]' ),
+				'selectors'   => $upsell ? apply_filters( 'wps_tofw_upsell_click_selectors', '.wps-tofw-upsell-wrap a, .wps-tofw-upsell-wrap button, .wps-tofw-upsell-wrap input[type="submit"], .wps-tofw-upsell-wrap label, [data-wps-tofw-upsell]' ) : '',
 				/**
 				 * Filter the CSS selectors of inputs whose change (accepting an offer) counts as an upsell click.
 				 *
 				 * @since 1.3.0
 				 * @param string $selectors Comma separated selectors.
 				 */
-				'inputs'      => apply_filters( 'wps_tofw_upsell_accept_selectors', '.wps-tofw-upsell-wrap input, .wps-tofw-upsell-wrap select' ),
+				'inputs'      => $upsell ? apply_filters( 'wps_tofw_upsell_accept_selectors', '.wps-tofw-upsell-wrap input, .wps-tofw-upsell-wrap select' ) : '',
 			)
 		);
 	}
@@ -1363,12 +1469,16 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		if ( ! $this->wps_tofw_is_countable_request() ) {
 			wp_send_json_success();
 		}
+		$order_id = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+		if ( $order_id && ! wc_get_order( $order_id ) ) {
+			$order_id = 0; // Unknown order ids share one slot, so cycling fake ids does not help.
+		}
 		if ( 'tracking_visit' === $metric ) {
 			/** This filter is documented in includes/class-track-orders-for-woocommerce-shipment-insights.php */
-			if ( ! $this->wps_tofw_count_visits_server_side() && apply_filters( 'wps_tofw_count_tracking_visit', true ) ) {
+			if ( ! $this->wps_tofw_count_visits_server_side() && apply_filters( 'wps_tofw_count_tracking_visit', true ) && $this->wps_tofw_claim_counter_slot( 'tracking_visit', $order_id ) ) {
 				$this->wps_tofw_increment_counter( 'tracking_visit' );
 			}
-		} else {
+		} elseif ( $this->wps_tofw_upsell_integration_active() && $this->wps_tofw_claim_counter_slot( 'upsell_click', $order_id ) ) {
 			$this->wps_tofw_increment_counter( 'upsell_click' );
 		}
 		wp_send_json_success();

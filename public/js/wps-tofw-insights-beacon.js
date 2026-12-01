@@ -25,6 +25,7 @@
 		data.append( 'action', 'wps_tofw_record_upsell_click' );
 		data.append( 'nonce', settings.nonce );
 		data.append( 'metric', metric );
+		data.append( 'order_id', settings.order_id || 0 );
 
 		if ( navigator.sendBeacon && navigator.sendBeacon( settings.ajaxurl, data ) ) {
 			return;
