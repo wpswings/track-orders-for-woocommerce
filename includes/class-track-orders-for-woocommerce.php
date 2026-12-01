@@ -1091,7 +1091,7 @@ class Track_Orders_For_Woocommerce {
 						case 'select':
 						case 'multiselect':
 							?>
-						<div class="wps-form-group <?php echo esc_attr( $pro_group_tag ); ?>">
+						<div class="wps-form-group">
 							<div class="wps-form-group__label">
 								<label class="wps-form-label" for="<?php echo esc_attr( $tofw_component['id'] ); ?>"><?php echo ( isset( $tofw_component['title'] ) ? esc_html( $tofw_component['title'] ) : '' ); // WPCS: XSS ok. ?></label>
 							</div>
@@ -1128,7 +1128,7 @@ class Track_Orders_For_Woocommerce {
 
 						case 'checkbox':
 							?>
-						<div class="wps-form-group <?php echo esc_attr( $pro_group_tag ); ?>">
+						<div class="wps-form-group">
 							<div class="wps-form-group__label">
 								<label for="<?php echo esc_attr( $tofw_component['id'] ); ?>" class="wps-form-label"><?php echo ( isset( $tofw_component['title'] ) ? esc_html( $tofw_component['title'] ) : '' ); // WPCS: XSS ok. ?></label>
 							</div>
@@ -1198,7 +1198,7 @@ class Track_Orders_For_Woocommerce {
 						case 'radio-switch-copy':
 							?>
 
-							<div class="wps-form-group <?php echo esc_attr( $pro_group_tag ); ?>">
+							<div class="wps-form-group">
 							<div class="wps-form-group__label">
 								<label for="" class="wps-form-label"><?php echo ( isset( $tofw_component['title'] ) ? esc_html( $tofw_component['title'] ) : '' ); // WPCS: XSS ok. ?></label>
 							</div>
@@ -1237,7 +1237,7 @@ class Track_Orders_For_Woocommerce {
 						case 'radio-switch':
 							?>
 
-						<div class="wps-form-group <?php echo esc_attr( $pro_group_tag ); ?>">
+						<div class="wps-form-group">
 							<div class="wps-form-group__label">
 								<label for="" class="wps-form-label"><?php echo ( isset( $tofw_component['title'] ) ? esc_html( $tofw_component['title'] ) : '' ); // WPCS: XSS ok. ?></label>
 							</div>

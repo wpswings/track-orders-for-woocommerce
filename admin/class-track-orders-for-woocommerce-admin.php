@@ -1666,8 +1666,11 @@ class Track_Orders_For_Woocommerce_Admin {
 	 */
 	public function wps_tofw_save_delivery_date_meta( $order_id, $order ) {
 		if ( isset( $order ) ) {
-			$post_id = $order->id;
-			$order_obj = wc_get_order( $order->id );
+			$post_id   = absint( $order_id );
+			$order_obj = wc_get_order( $post_id );
+			if ( ! $order_obj ) {
+				return;
+			}
 			$value_check = isset( $_POST['wps_tofw_delivery_nonce_name'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_delivery_nonce_name'] ) ) : '';
 			wp_verify_nonce( $value_check, 'wps_tofw_delivery_nonce' );
 
@@ -1714,8 +1717,11 @@ class Track_Orders_For_Woocommerce_Admin {
 	 */
 	public function wps_tofw_save_shipping_services_meta( $order_id, $order ) {
 		if ( isset( $order ) ) {
-			$post_id = $order->id;
-			$order_obj = wc_get_order( $order->id );
+			$post_id   = absint( $order_id );
+			$order_obj = wc_get_order( $post_id );
+			if ( ! $order_obj ) {
+				return;
+			}
 			$value_check = isset( $_POST['wps_tofw_selected_shipping_services_nonce_name'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_selected_shipping_services_nonce_name'] ) ) : '';
 			wp_verify_nonce( $value_check, 'wps_tofw_selected_shipping_services_nonce' );
 			if ( isset( $_POST['wps_tofw_selected_shipping_services'] ) && isset( $_POST['wps_tofw_tracking_number'] ) && sanitize_text_field( wp_unslash( $_POST['wps_tofw_tracking_number'] ) ) != '' && ! empty( sanitize_text_field( wp_unslash( $_POST['wps_tofw_selected_shipping_services'] ) ) ) ) {
@@ -1758,7 +1764,7 @@ class Track_Orders_For_Woocommerce_Admin {
 	 */
 	public function wps_tofw_save_custom_shipping_cities_meta( $order_id, $order ) {
 		if ( isset( $order ) ) {
-			$order_obj = wc_get_order( $order->id );
+			$order_obj = wc_get_order( absint( $order_id ) );
 			if ( isset( $order ) && ! empty( $order ) && isset( $order_obj ) && is_object( $order ) ) {
 
 				if ( is_object( $order_obj ) && method_exists( $order_obj, 'get_data' ) ) {
@@ -1770,7 +1776,7 @@ class Track_Orders_For_Woocommerce_Admin {
 
 					$order_modified_date = $orderdata['date_modified'];
 					$converted_order_modified_date = date_i18n( 'F d, Y g:i a', strtotime( $order_modified_date ) );
-					$current_order_status = $order->get_status();
+					$current_order_status = $order_obj->get_status();
 
 					$wps_tofw_all_selected_cities = get_option( 'wps_tofw_old_addresses', false );
 
@@ -1798,8 +1804,8 @@ class Track_Orders_For_Woocommerce_Admin {
 									$order_obj->update_meta_data( 'wps_tofw_custom_change_time', $wps_tofw_previous_saved_changed_time );
 									$order_obj->save();
 								} else {
-									update_post_meta( $order->id, 'wps_tofw_track_custom_cities', $wps_tofw_previous_saved_cities );
-									update_post_meta( $order->id, 'wps_tofw_custom_change_time', $wps_tofw_previous_saved_changed_time );
+									update_post_meta( $order_obj->get_id(), 'wps_tofw_track_custom_cities', $wps_tofw_previous_saved_cities );
+									update_post_meta( $order_obj->get_id(), 'wps_tofw_custom_change_time', $wps_tofw_previous_saved_changed_time );
 								}
 							}
 						} else {
@@ -1814,8 +1820,8 @@ class Track_Orders_For_Woocommerce_Admin {
 									$order_obj->save();
 								} else {
 
-									update_post_meta( $order->id, 'wps_tofw_track_custom_cities', $wps_tofw_previous_saved_cities );
-									update_post_meta( $order->id, 'wps_tofw_custom_change_time', $wps_tofw_previous_saved_changed_time );
+									update_post_meta( $order_obj->get_id(), 'wps_tofw_track_custom_cities', $wps_tofw_previous_saved_cities );
+									update_post_meta( $order_obj->get_id(), 'wps_tofw_custom_change_time', $wps_tofw_previous_saved_changed_time );
 								}
 							}
 						}
@@ -1823,7 +1829,7 @@ class Track_Orders_For_Woocommerce_Admin {
 							$order_obj->update_meta_data( 'wps_tofw_save_selected_city', isset( $_POST['wps_tofw_custom_shipping_cities'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_custom_shipping_cities'] ) ) : '' );
 							$order_obj->save();
 						} else {
-							update_post_meta( $order->id, 'wps_tofw_save_selected_city', isset( $_POST['wps_tofw_custom_shipping_cities'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_custom_shipping_cities'] ) ) : '' );
+							update_post_meta( $order_obj->get_id(), 'wps_tofw_save_selected_city', isset( $_POST['wps_tofw_custom_shipping_cities'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_custom_shipping_cities'] ) ) : '' );
 						}
 					}
 				} else {
