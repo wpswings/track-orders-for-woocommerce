@@ -367,6 +367,22 @@ class Track_Orders_For_Woocommerce_Carrier_Sync {
 	}
 
 	/**
+	 * Whether at least one provider (17TRACK API key, FedEx credentials, ...) is set up.
+	 * Without one no order can be synced.
+	 *
+	 * @since 1.3.0
+	 * @return bool
+	 */
+	public function has_configured_provider() {
+		foreach ( $this->get_providers() as $provider ) {
+			if ( $provider->is_configured() ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Pick the provider for a carrier.
 	 *
 	 * @since 1.3.0
@@ -537,6 +553,10 @@ class Track_Orders_For_Woocommerce_Carrier_Sync {
 			return 0;
 		}
 		if ( get_transient( 'wps_tofw_carrier_sync_lock' ) ) {
+			return 0;
+		}
+		if ( ! $this->has_configured_provider() ) {
+			// Nothing can be looked up: do not stamp every order with a "no provider" error.
 			return 0;
 		}
 
@@ -974,6 +994,7 @@ class Track_Orders_For_Woocommerce_Carrier_Sync {
 			'last_run'      => (int) get_option( 'wps_tofw_carrier_sync_last_run', 0 ),
 			'next_run'      => is_numeric( $next_run ) ? (int) $next_run : 0,
 			'enabled'       => $this->is_enabled(),
+			'has_provider'  => $this->has_configured_provider(),
 			'providers'     => $providers,
 		);
 	}
@@ -991,7 +1012,9 @@ class Track_Orders_For_Woocommerce_Carrier_Sync {
 		check_admin_referer( 'wps_tofw_carrier_sync_run_now' );
 
 		$queued = 0;
-		if ( $this->is_enabled() && function_exists( 'as_enqueue_async_action' ) ) {
+		if ( $this->is_enabled() && ! $this->has_configured_provider() ) {
+			$queued = 'no_provider';
+		} elseif ( $this->is_enabled() && function_exists( 'as_enqueue_async_action' ) ) {
 			as_enqueue_async_action( self::BATCH_HOOK, array( 'chain' => 0 ), self::GROUP );
 			$queued = 1;
 		}
