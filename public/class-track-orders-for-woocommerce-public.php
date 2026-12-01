@@ -124,7 +124,7 @@ class Track_Orders_For_Woocommerce_Public {
 	 */
 	public function wps_tofw_track_order_button( $order ) {
 		if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-			$order_id = $order->id;
+			$order_id = $order->get_id();
 		} else {
 			$order_id = $order->get_id();
 		}
@@ -177,7 +177,7 @@ class Track_Orders_For_Woocommerce_Public {
 		$wps_tofw_pages = get_option( 'wps_tofw_tracking_page' );
 		$page_id = $wps_tofw_pages['pages']['wps_track_order_page'];
 		if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-			$order_id = $order->id;
+			$order_id = $order->get_id();
 			$track_order_url = get_permalink( $page_id );
 			$actions['wps_track_order']['url']  = $track_order_url . '?' . $order_id;
 			$actions['wps_track_order']['name']     = $tofw_enable_track_order_below_action_text;
@@ -380,7 +380,7 @@ class Track_Orders_For_Woocommerce_Public {
 	 */
 	public function wps_tofw_track_order_info( $order ) {
 		if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-			$order_id = $order->id;
+			$order_id = $order->get_id();
 		} else {
 			$order_id = $order->get_id();
 		}
