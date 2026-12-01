@@ -407,12 +407,6 @@ class Track_Orders_For_Woocommerce {
 
 		$this->loader->add_action( 'wp_enqueue_scripts', $tofw_plugin_common, 'tofw_common_enqueue_scripts' );
 		if ( 'on' == get_option( 'wps_tofw_is_plugin_enable' ) ) {
-			// Save ajax request for the plugin's multistep.
-			$this->loader->add_action( 'wp_ajax_tofw_wps_standard_save_settings_filter', $tofw_plugin_common, 'tofw_wps_standard_save_settings_filter' );
-			$this->loader->add_action( 'wp_ajax_nopriv_tofw_wps_standard_save_settings_filter', $tofw_plugin_common, 'tofw_wps_standard_save_settings_filter' );
-			if ( self::is_enbale_usage_tracking() ) {
-				$this->loader->add_action( 'wpswings_tracker_send_event', $tofw_plugin_common, 'tofw_wpswings_tracker_send_event' );
-			}
 			// license validation.
 
 			$this->loader->add_filter( 'template_include', $tofw_plugin_common, 'wps_tofw_include_track_order_page', 10, 1 );
