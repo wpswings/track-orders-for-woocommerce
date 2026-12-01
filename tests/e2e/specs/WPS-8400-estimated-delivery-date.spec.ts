@@ -139,13 +139,14 @@ test.describe.serial( 'WPS-8400 estimated delivery date', () => {
 
 		// Tracking page (guest form) shows the same range.
 		await trackAsGuest( page, orderId, email );
-		await expect( page.locator( '#wps_delivery .order-info' ) ).toHaveText( `Your order is expected to delivered by ${ range }` );
+		await expect( page.locator( '#wps_delivery .order-info' ) ).toHaveText( `Your order is expected to be delivered by ${ range }` );
 
 		// A manual date entered by the admin overrides the calculated range.
 		updateOrderMeta( orderId, { wps_tofw_estimated_delivery_date: addDays( to, 10 ) } );
 		await trackAsGuest( page, orderId, email );
-		const manual = wpEvalJson< string >( `return date_i18n( 'F d, Y ', strtotime( ${ phpValue( addDays( to, 10 ) ) } ) );` );
-		await expect( page.locator( '#wps_delivery .order-info' ) ).toHaveText( `Your order is expected to delivered by ${ manual.trim() }` );
+		// A hand-typed date uses the same Estimated Delivery date format (Y-m-d here) as the range.
+		const manual = addDays( to, 10 );
+		await expect( page.locator( '#wps_delivery .order-info' ) ).toHaveText( `Your order is expected to be delivered by ${ manual }` );
 		await expect( page.locator( '#wps_delivery .order-info' ) ).not.toContainText( range );
 	} );
 } );
