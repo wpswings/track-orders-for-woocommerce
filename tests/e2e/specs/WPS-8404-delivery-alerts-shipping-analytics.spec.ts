@@ -122,15 +122,15 @@ test.describe.serial( 'WPS-8404 delivery alerts & shipping analytics', () => {
 	test.describe( 'users without manage_options', () => {
 		test.use( { storageState: GUEST_STORAGE_STATE } );
 
-		test( 'shop manager sees no alert notice or widget', async ( { page } ) => {
+		test( 'shop manager sees the alert notice and widget (#126)', async ( { page } ) => {
 			ensureUser( 'e2e_shopmgr_8404', 'shop_manager', 'ShopMgr-8404-pass' );
 			await loginAs( page, 'e2e_shopmgr_8404', 'ShopMgr-8404-pass' );
 			await page.goto( '/wp-admin/index.php' );
 
 			await expect( page.locator( '#wpadminbar' ) ).toBeVisible();
 			await expect( page.locator( '#dashboard-widgets-wrap' ) ).toBeVisible();
-			await expect( page.locator( '#wps_tofw_delivery_alerts_widget' ) ).toHaveCount( 0 );
-			await expect( page.locator( '.notice' ).filter( { hasText: 'running late' } ) ).toHaveCount( 0 );
+			await expect( page.locator( '#wps_tofw_delivery_alerts_widget' ) ).toBeVisible();
+			await expect( page.locator( '.notice' ).filter( { hasText: 'running late' } ) ).toHaveCount( 1 );
 		} );
 
 		test( 'subscriber sees no alert notice or widget', async ( { page } ) => {

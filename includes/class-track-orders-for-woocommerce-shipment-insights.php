@@ -124,6 +124,14 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 	const TAB_ANALYTICS = 'track-orders-for-woocommerce-shipping-analytics';
 
 	/**
+	 * Capability needed to see the delivery alerts notice and dashboard widget
+	 * (same as the Shipping Analytics page, so Shop Managers see them too).
+	 *
+	 * @since 1.3.0
+	 */
+	const ALERTS_CAPABILITY = 'manage_woocommerce';
+
+	/**
 	 * Plugin name.
 	 *
 	 * @since 1.3.0
@@ -1032,7 +1040,18 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 	protected function wps_tofw_can_show_dashboard_alerts() {
 		return $this->wps_tofw_alerts_enabled()
 			&& 'on' === get_option( 'wps_tofw_delivery_alerts_dashboard_notice', 'on' )
-			&& current_user_can( 'manage_options' );
+			&& current_user_can( self::ALERTS_CAPABILITY );
+	}
+
+	/**
+	 * Whether the user can open the plugin settings page that holds the Shipping Analytics tab
+	 * (the WP Swings menu requires manage_options), so links to it are only shown when they work.
+	 *
+	 * @since 1.3.0
+	 * @return bool
+	 */
+	protected function wps_tofw_can_open_plugin_page() {
+		return current_user_can( 'manage_options' );
 	}
 
 	/**
@@ -1083,8 +1102,10 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 					)
 				);
 				?>
-				<a href="<?php echo esc_url( $view_url ); ?>"><?php esc_html_e( 'View late shipments', 'track-orders-for-woocommerce' ); ?></a>
-				|
+				<?php if ( $this->wps_tofw_can_open_plugin_page() ) : ?>
+					<a href="<?php echo esc_url( $view_url ); ?>"><?php esc_html_e( 'View late shipments', 'track-orders-for-woocommerce' ); ?></a>
+					|
+				<?php endif; ?>
 				<a href="<?php echo esc_url( $dismiss_url ); ?>"><?php esc_html_e( 'Dismiss', 'track-orders-for-woocommerce' ); ?></a>
 			</p>
 		</div>
@@ -1097,7 +1118,7 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 	 * @since 1.3.0
 	 */
 	public function wps_tofw_dismiss_notice() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( self::ALERTS_CAPABILITY ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'track-orders-for-woocommerce' ) );
 		}
 		check_admin_referer( 'wps_tofw_dismiss_delivery_alerts' );
@@ -1153,6 +1174,9 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 			}
 		}
 		echo '</ul>';
+		if ( ! $this->wps_tofw_can_open_plugin_page() ) {
+			return;
+		}
 		printf(
 			'<p><a class="button" href="%1$s">%2$s</a></p>',
 			esc_url( admin_url( 'admin.php?page=track_orders_for_woocommerce_menu&tofw_tab=' . self::TAB_ANALYTICS ) ),
