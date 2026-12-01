@@ -262,6 +262,10 @@ class Track_Orders_For_Woocommerce_Public {
 					}
 					$order = wc_get_order( $order_id );
 					if ( ! $order ) {
+						// A numeric order number that does not exist gets a friendly "Order not found" page.
+						if ( is_numeric( $order_id ) ) {
+							return TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'template/wps-tofw-order-not-found.php';
+						}
 						return $template;
 					}
 					// Retrieve the order status.
