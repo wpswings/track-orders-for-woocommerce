@@ -728,6 +728,104 @@ class MultiVendorTrackingTest extends TestCase {
 		$this->assertNull( $this->getOrderMeta( 500, Manager::MIRRORED_META_KEY ) );
 	}
 
+	/**
+	 * Dokan vendor of the sub-order.
+	 */
+	private function dokanVendor() {
+		Functions\when( 'dokan_get_seller_id_by_order' )->justReturn( self::VENDOR_A );
+		Functions\when( 'dokan_get_current_user_id' )->justReturn( self::VENDOR_A );
+		Functions\when( 'dokan_is_user_seller' )->justReturn( true );
+	}
+
+	/**
+	 * #134: a Dokan vendor shipment never replaces the admin's tracking on the sub-order.
+	 *
+	 * @dataProvider dokan_mirrored_carriers
+	 * @param string $carrier Vendor carrier.
+	 */
+	public function test_dokan_vendor_shipment_never_overwrites_admin_tracking( $carrier ) {
+		$this->dokanVendor();
+		$this->marketplaceOrder(
+			500,
+			array(
+				'wps_tofw_selected_shipping_service' => 'fedex',
+				'wps_tofw_package_tracking_number'   => 'ADMIN-FX-1',
+			)
+		);
+		$manager = $this->manager( array( 'dokan' ) );
+
+		$response = $this->ajaxSave( $manager, array( 'marketplace' => 'dokan', 'carrier' => $carrier, 'tracking_number' => 'V-1' ) );
+		$this->ajaxSave( $manager, array( 'marketplace' => 'dokan', 'carrier' => $carrier, 'tracking_number' => 'V-2', 'items' => array( '102' => '1' ) ) );
+
+		$this->assertTrue( $response->success, 'The vendor shipment itself is saved.' );
+		$this->assertCount( 2, $this->getOrderMeta( 500, 'wps_tofw_vendor_shipments_' . self::VENDOR_A ) );
+		$this->assertSame( 'ADMIN-FX-1', $this->getOrderMeta( 500, 'wps_tofw_package_tracking_number' ) );
+		$this->assertSame( 'fedex', $this->getOrderMeta( 500, 'wps_tofw_selected_shipping_service' ) );
+		$this->assertNull( $this->getOrderMeta( 500, Manager::MIRRORED_META_KEY ) );
+	}
+
+	/**
+	 * Carriers mirrored to the single tracking meta.
+	 *
+	 * @return array
+	 */
+	public function dokan_mirrored_carriers() {
+		return array(
+			'fedex'       => array( 'fedex' ),
+			'usps'        => array( 'usps' ),
+			'canada_post' => array( 'canada_post' ),
+		);
+	}
+
+	public function test_dokan_unsupported_carrier_or_delete_never_clears_admin_tracking() {
+		$this->dokanVendor();
+		$this->marketplaceOrder(
+			500,
+			array(
+				'wps_tofw_vendor_shipments_' . self::VENDOR_A => array( 's1' => $this->shipment( 's1', 'fedex', 'V-1', array( 101 => 1 ) ) ),
+				'wps_tofw_selected_shipping_service'            => 'usps',
+				'wps_tofw_package_tracking_number'              => 'ADMIN-1',
+			)
+		);
+		$manager = $this->manager( array( 'dokan' ) );
+
+		$this->ajaxSave( $manager, array( 'marketplace' => 'dokan', 'carrier' => 'dhl', 'tracking_number' => 'D-9', 'items' => array( '102' => '1' ) ) );
+		$this->assertSame( 'ADMIN-1', $this->getOrderMeta( 500, 'wps_tofw_package_tracking_number' ), 'Unsupported carrier does not clear it.' );
+
+		$_POST = array( 'nonce' => 'N', 'marketplace' => 'dokan', 'order_id' => '500', 'shipment_id' => 's1' );
+		try {
+			$manager->wps_tofw_delete_vendor_shipment();
+			$this->fail( 'No response.' );
+		} catch ( JsonResponse $response ) {
+			$this->assertTrue( $response->success );
+		}
+		$this->assertSame( 'ADMIN-1', $this->getOrderMeta( 500, 'wps_tofw_package_tracking_number' ), 'Deleting a vendor shipment does not clear it.' );
+		$this->assertSame( 'usps', $this->getOrderMeta( 500, 'wps_tofw_selected_shipping_service' ) );
+	}
+
+	public function test_dokan_admin_replacing_mirrored_tracking_is_kept_on_later_vendor_saves() {
+		$this->dokanVendor();
+		$this->marketplaceOrder( 500 );
+		$manager = $this->manager( array( 'dokan' ) );
+
+		$this->ajaxSave( $manager, array( 'marketplace' => 'dokan', 'carrier' => 'fedex', 'tracking_number' => 'D-1' ) );
+		$this->assertSame( 'D-1', $this->getOrderMeta( 500, 'wps_tofw_package_tracking_number' ), 'No admin tracking yet: vendor tracking is mirrored.' );
+
+		// Admin enters their own number in the meta box (saved by the free plugin, then the release handler runs).
+		wc_get_order( 500 )->update_meta_data( 'wps_tofw_package_tracking_number', 'ADMIN-7' );
+		Functions\when( 'wp_verify_nonce' )->justReturn( 1 );
+		Functions\when( 'current_user_can' )->justReturn( true );
+		$_POST = array(
+			'wps_tofw_selected_shipping_services_nonce_name' => 'N',
+			'wps_tofw_tracking_number'                       => 'ADMIN-7',
+		);
+		$manager->wps_tofw_release_mirrored_tracking( 500 );
+		$this->assertNull( $this->getOrderMeta( 500, Manager::MIRRORED_META_KEY ) );
+
+		$this->ajaxSave( $manager, array( 'marketplace' => 'dokan', 'carrier' => 'usps', 'tracking_number' => 'D-2', 'items' => array( '102' => '1' ) ) );
+		$this->assertSame( 'ADMIN-7', $this->getOrderMeta( 500, 'wps_tofw_package_tracking_number' ) );
+	}
+
 	public function test_wc_vendors_never_mirrors() {
 		if ( ! class_exists( 'WCV_Vendors' ) ) {
 			eval( 'class WCV_Vendors { public static function is_vendor( $id ) { return in_array( (int) $id, array( 11, 12 ), true ); } public static function get_vendor_from_product( $id ) { return in_array( (int) $id, array( 1, 2 ), true ) ? 11 : 12; } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged
@@ -914,6 +1012,20 @@ class MultiVendorTrackingTest extends TestCase {
 			array( array( 'Items from Alpha Store have been shipped with FedEx. Tracking number: FX-9 https://www.fedex.com/fedextrack/?trknbr=FX-9', 1 ) ),
 			$this->notes[500]
 		);
+	}
+
+	public function test_vendor_note_is_never_auto_imported_as_a_shipping_app_note() {
+		$this->marketplaceOrder( 500 );
+		Filters\expectAdded( 'wps_tofw_auto_import_accept_note' )
+			->once()
+			->with( array( \Track_Orders_For_Woocommerce_Multi_Vendor::class, 'reject_auto_import_note' ), PHP_INT_MAX );
+
+		$this->ajaxSave( $this->manager(), array( 'carrier' => 'fedex', 'tracking_number' => 'FX-9' ) );
+
+		$this->assertCount( 1, $this->notes[500] );
+		$this->assertFalse( \Track_Orders_For_Woocommerce_Multi_Vendor::reject_auto_import_note() );
+		// Removed again right after the note, so real shipping app notes are still imported.
+		$this->assertFalse( has_filter( 'wps_tofw_auto_import_accept_note', array( \Track_Orders_For_Woocommerce_Multi_Vendor::class, 'reject_auto_import_note' ) ) );
 	}
 
 	public function test_customer_note_can_be_private() {
