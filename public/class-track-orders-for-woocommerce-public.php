@@ -124,7 +124,7 @@ class Track_Orders_For_Woocommerce_Public {
 	 */
 	public function wps_tofw_track_order_button( $order ) {
 		if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-			$order_id = $order->id;
+			$order_id = $order->get_id();
 		} else {
 			$order_id = $order->get_id();
 		}
@@ -177,7 +177,7 @@ class Track_Orders_For_Woocommerce_Public {
 		$wps_tofw_pages = get_option( 'wps_tofw_tracking_page' );
 		$page_id = $wps_tofw_pages['pages']['wps_track_order_page'];
 		if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-			$order_id = $order->id;
+			$order_id = $order->get_id();
 			$track_order_url = get_permalink( $page_id );
 			$actions['wps_track_order']['url']  = $track_order_url . '?' . $order_id;
 			$actions['wps_track_order']['name']     = $tofw_enable_track_order_below_action_text;
@@ -262,6 +262,10 @@ class Track_Orders_For_Woocommerce_Public {
 					}
 					$order = wc_get_order( $order_id );
 					if ( ! $order ) {
+						// A numeric order number that does not exist gets a friendly "Order not found" page.
+						if ( is_numeric( $order_id ) ) {
+							return TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'template/wps-tofw-order-not-found.php';
+						}
 						return $template;
 					}
 					// Retrieve the order status.
@@ -376,7 +380,7 @@ class Track_Orders_For_Woocommerce_Public {
 	 */
 	public function wps_tofw_track_order_info( $order ) {
 		if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-			$order_id = $order->id;
+			$order_id = $order->get_id();
 		} else {
 			$order_id = $order->get_id();
 		}
@@ -421,21 +425,30 @@ class Track_Orders_For_Woocommerce_Public {
 			<div style="background-color: rgba(246,246,246,255);padding: 20px;">
 				<h3 style="font-weight:500"><?php esc_html_e( 'Tracking Info', 'track-orders-for-woocommerce' ); ?></h3>
 				<p>
-					<?php esc_html_e( 'Order picked up by ', 'track-orders-for-woocommerce' ); ?><b><?php echo esc_html( $wps_shipping_service ); ?></b><br>
+					<?php if ( '' !== trim( (string) $wps_shipping_service ) ) : ?>
+						<?php esc_html_e( 'Order picked up by ', 'track-orders-for-woocommerce' ); ?><b><?php echo esc_html( $wps_shipping_service ); ?></b><br>
+					<?php endif; ?>
 					<?php
 					$wps_est_delivery_text = trim( $wps_est_delivery_date . ' ' . $wps_est_delivery_time );
 					// Manual date (formatted) or the rules based estimate, same text as emails / order details.
 					if ( class_exists( 'Track_Orders_For_Woocommerce_Estimated_Delivery' ) && $order instanceof WC_Order ) {
-						$wps_tofw_edd = Track_Orders_For_Woocommerce_Estimated_Delivery::get_order_edd( $order );
-						if ( ! empty( $wps_tofw_edd['text'] ) && ( $wps_tofw_edd['manual'] || ( Track_Orders_For_Woocommerce_Estimated_Delivery::is_enabled( 'tracking' ) && Track_Orders_For_Woocommerce_Estimated_Delivery::is_displayable_status( $order ) ) ) ) {
-							$wps_est_delivery_text = $wps_tofw_edd['text'];
+						if ( Track_Orders_For_Woocommerce_Estimated_Delivery::shows_on_order_details( $order ) ) {
+							// Already printed below the order table (wps_tofw_edd_order_details()); show it once.
+							$wps_est_delivery_text = '';
+						} else {
+							$wps_tofw_edd = Track_Orders_For_Woocommerce_Estimated_Delivery::get_order_edd( $order );
+							if ( ! empty( $wps_tofw_edd['text'] ) && $wps_tofw_edd['manual'] ) {
+								$wps_est_delivery_text = $wps_tofw_edd['text'];
+							}
 						}
 					}
 					?>
 					<?php if ( '' !== $wps_est_delivery_text ) : ?>
 						<?php esc_html_e( 'Estimated Delivery Date : ', 'track-orders-for-woocommerce' ); ?><b><?php echo esc_html( $wps_est_delivery_text ); ?></b><br>
 					<?php endif; ?>
-					<?php esc_html_e( 'Tracking Code : ', 'track-orders-for-woocommerce' ); ?><b><?php echo esc_html( $wps_tyo_tracking_number ); ?></b>
+					<?php if ( '' !== trim( (string) $wps_tyo_tracking_number ) ) : ?>
+						<?php esc_html_e( 'Tracking Code : ', 'track-orders-for-woocommerce' ); ?><b><?php echo esc_html( $wps_tyo_tracking_number ); ?></b>
+					<?php endif; ?>
 				</p>
 				<a href="<?php echo esc_attr( $track_order_url ) . '?' . esc_attr( $order_id ); ?>"><?php esc_html_e( 'track your order', 'track-orders-for-woocommerce' ); ?></a>
 			</div>

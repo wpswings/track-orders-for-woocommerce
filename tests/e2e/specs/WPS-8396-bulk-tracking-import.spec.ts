@@ -24,7 +24,7 @@ import {
 } from '../utils/wps-8396';
 
 const IMPORT_TAB = 'track-orders-for-woocommerce-tracking-import';
-const TRACKING_EMAIL_SUBJECT = 'Your Order Status for Order #';
+const TRACKING_EMAIL_SUBJECT = 'Your order #';
 
 interface Shipment {
 	id: string;
@@ -113,7 +113,7 @@ test.describe( 'WPS-8396 bulk tracking import and REST', () => {
 		expect( report.headers()[ 'content-type' ] ).toContain( 'text/csv' );
 		const reportText = await report.text();
 		const reportLines = reportText.trim().split( /\r?\n/ );
-		expect( reportLines[ 0 ] ).toBe( 'line,order_id,carrier,tracking_number,ship_date,items,status,notify_customer,error' );
+		expect( reportLines[ 0 ] ).toBe( 'line,order_id,order_number,carrier,tracking_number,ship_date,items,status,notify_customer,error' );
 		expect( reportLines ).toHaveLength( 4 );
 		expect( reportText ).toContain( "'=1+1" );
 		expect( reportLines.some( ( line ) => /(^|,)"?=/.test( line ) ) ).toBe( false );

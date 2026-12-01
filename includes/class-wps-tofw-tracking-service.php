@@ -97,136 +97,24 @@ if ( ! class_exists( 'WPS_TOFW_Tracking_Service' ) ) {
 				return;
 			}
 
-			$post_id             = $order->get_id();
-			$headers             = array( 'Content-Type: text/html; charset=UTF-8' );
-			$wps_tracking_url    = $order->get_meta( 'wps_tofw_enhanced_order_company', true );
-			$wps_tracking_number = $order->get_meta( 'wps_tofw_enhanced_tracking_no', true );
-			$to                  = $order->get_billing_email();
-			$status_name         = wc_get_order_status_name( $order->get_status() );
+			$headers = array( 'Content-Type: text/html; charset=UTF-8' );
+			$to      = $order->get_billing_email();
 
-			$subject     = __( 'Your Order Status for Order #', 'track-orders-for-woocommerce' ) . $post_id;
-			$mail_header = __( 'Current Order Status is ', 'track-orders-for-woocommerce' ) . $status_name;
-			$mail_footer = '';
-			$message     = '<html>
-				<body>
-					<style>
-						body {
-							box-shadow: 2px 2px 10px #ccc;
-							color: #767676;
-							font-family: Arial,sans-serif;
-							margin: 80px auto;
-							max-width: 700px;
-							padding-bottom: 30px;
-							width: 100%;
-						}
+			if ( class_exists( 'Track_Orders_For_Woocommerce_Tracking_Service' ) ) {
+				// Same e-mail as the CSV import / REST API: "Your order #N has shipped" with carrier and tracking link.
+				$shipment = Track_Orders_For_Woocommerce_Tracking_Service::get_current_shipment( $order );
+				$subject  = Track_Orders_For_Woocommerce_Tracking_Service::get_tracking_email_subject( $order, $shipment );
 
-						h2 {
-							font-size: 30px;
-							margin-top: 0;
-							color: #fff;
-							padding: 40px;
-							background-color: #557da1;
-						}
-
-						h4 {
-							color: #557da1;
-							font-size: 20px;
-							margin-bottom: 10px;
-						}
-
-						.content {
-							padding: 0 40px;
-						}
-
-						.Customer-detail ul li p {
-							margin: 0;
-						}
-
-						.details .Shipping-detail {
-							width: 40%;
-							float: right;
-						}
-
-						.details .Billing-detail {
-							width: 60%;
-							float: left;
-						}
-
-						.details .Shipping-detail ul li,.details .Billing-detail ul li {
-							list-style-type: none;
-							margin: 0;
-						}
-
-						.details .Billing-detail ul,.details .Shipping-detail ul {
-							margin: 0;
-							padding: 0;
-						}
-
-						.clear {
-							clear: both;
-						}
-
-						table,td,th {
-							border: 2px solid #ccc;
-							padding: 15px;
-							text-align: left;
-						}
-
-						table {
-							border-collapse: collapse;
-							width: 100%;
-						}
-
-						.info {
-							display: inline-block;
-						}
-
-						.bold {
-							font-weight: bold;
-						}
-
-						.footer {
-							margin-top: 30px;
-							text-align: center;
-							color: #99B1D8;
-							font-size: 12px;
-						}
-						dl.variation dd {
-							font-size: 12px;
-							margin: 0;
-						}
-					</style>
-
-					<div style="padding: 36px 48px; background-color:#557DA1;color: #fff; font-size: 30px; font-weight: 300; font-family:helvetica;" class="header">
-						' . esc_html( $mail_header ) . '
-					</div>
-
-					<div class="content">
-
-						<div class="Order">
-							<h4>' . esc_html( sprintf( /* translators: %s: order ID. */ __( 'Order #%s', 'track-orders-for-woocommerce' ), $post_id ) ) . '</h4>
-							<table>
-								<tbody>
-									<tr>
-										<th>' . esc_html__( 'Order Id', 'track-orders-for-woocommerce' ) . '</th>
-										<th>' . esc_html__( 'Tracking Number ', 'track-orders-for-woocommerce' ) . '</th>
-									</tr>';
-			$message    .= '<tr>
-									<td>' . esc_html( $post_id ) . '</td>
-									<td>' . esc_html( $order->get_meta( 'wps_tofw_package_tracking_number', true ) ) . '</td>
-								</tr>';
-			$message    .= '</tbody>
-							</table>
-							<div>
-								<a href="' . esc_url( $wps_tracking_url ) . '">' . esc_html( $wps_tracking_number ) . '</a>
-							</div>
-						</div>
-					</div>
-					<div style="text-align: center; padding: 10px;" class="footer">
-						' . $mail_footer . '
-					</div>
-				</body>
-				</html>';
+				/** This filter is documented in includes/class-track-orders-for-woocommerce-tracking-service.php */
+				$message = apply_filters( 'wps_tofw_tracking_added_email_body', Track_Orders_For_Woocommerce_Tracking_Service::get_tracking_email_html( $order, $shipment ), $order, $shipment );
+			} else {
+				$subject = sprintf(
+					/* translators: %s: order number */
+					__( 'Your order #%s has shipped', 'track-orders-for-woocommerce' ),
+					$order->get_order_number()
+				);
+				$message = '<html><body><p>' . esc_html( $subject ) . '</p><p>' . esc_html__( 'Tracking number', 'track-orders-for-woocommerce' ) . ': ' . esc_html( $order->get_meta( 'wps_tofw_package_tracking_number', true ) ) . '</p></body></html>';
+			}
 
 			wc_mail( $to, $subject, $message, $headers );
 

@@ -68,6 +68,14 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 	const OPTION_PENDING_DIGEST = 'wps_tofw_delivery_alerts_pending_digest';
 
 	/**
+	 * Option: fingerprints of the issues in the pending digest (order_id => fingerprints),
+	 * marked as sent on the orders only once the digest email went out.
+	 *
+	 * @since 1.3.0
+	 */
+	const OPTION_PENDING_FINGERPRINTS = 'wps_tofw_delivery_alerts_pending_fingerprints';
+
+	/**
 	 * Daily stats table schema version.
 	 *
 	 * @since 1.3.0
@@ -122,6 +130,14 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 	 * @since 1.3.0
 	 */
 	const TAB_ANALYTICS = 'track-orders-for-woocommerce-shipping-analytics';
+
+	/**
+	 * Capability needed to see the delivery alerts notice and dashboard widget
+	 * (same as the Shipping Analytics page, so Shop Managers see them too).
+	 *
+	 * @since 1.3.0
+	 */
+	const ALERTS_CAPABILITY = 'manage_woocommerce';
 
 	/**
 	 * Plugin name.
@@ -421,10 +437,11 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 			$status = 'cancelled';
 		} elseif ( in_array( $wc_status, $this->wps_tofw_get_exception_statuses(), true ) ) {
 			$status = 'exception';
+		} elseif ( 'completed' === $order_status ) {
+			// A completed order is done: an older carrier status (e.g. "In transit") must not keep it in transit / late.
+			$status = 'delivered';
 		} elseif ( '' !== $carrier && 'not_shipped' !== $carrier ) {
 			$status = $carrier;
-		} elseif ( 'completed' === $order_status ) {
-			$status = 'delivered';
 		} elseif ( 'not_shipped' === $carrier ) {
 			// Carrier only has the label / no scan yet.
 			$status = 'not_shipped';
@@ -819,6 +836,7 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		}
 		$this->wps_tofw_prune_active_alerts();
 		update_option( self::OPTION_PENDING_DIGEST, array(), false );
+		update_option( self::OPTION_PENDING_FINGERPRINTS, array(), false );
 		$this->wps_tofw_process_alert_batch( 1 );
 	}
 
@@ -882,6 +900,8 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		$active  = is_array( $active ) ? $active : array();
 		$pending = get_option( self::OPTION_PENDING_DIGEST, array() );
 		$pending = is_array( $pending ) ? $pending : array();
+		$prints  = get_option( self::OPTION_PENDING_FINGERPRINTS, array() );
+		$prints  = is_array( $prints ) ? $prints : array();
 
 		foreach ( $orders as $order ) {
 			$order_id = $order->get_id();
@@ -900,16 +920,17 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 			$sent = $order->get_meta( self::META_ALERTS_SENT );
 			$sent = is_array( $sent ) ? $sent : array();
 			$new  = array();
+			$fps  = array();
 			foreach ( $issues as $key => $issue ) {
 				if ( ! in_array( $issue['fingerprint'], $sent, true ) ) {
 					$new[ $key ] = $issue['label'];
-					$sent[]      = $issue['fingerprint'];
+					$fps[]       = $issue['fingerprint'];
 				}
 			}
 			if ( ! empty( $new ) ) {
+				// Marked as sent only after the digest email went out (see wps_tofw_mark_alerts_sent()).
 				$pending[ $order_id ] = $new;
-				$order->update_meta_data( self::META_ALERTS_SENT, array_slice( array_unique( $sent ), -20 ) );
-				$order->save_meta_data();
+				$prints[ $order_id ]  = $fps;
 			}
 		}
 
@@ -929,13 +950,35 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 
 		if ( count( $orders ) === self::BATCH_SIZE && $page < $max_pages && function_exists( 'as_enqueue_async_action' ) ) {
 			update_option( self::OPTION_PENDING_DIGEST, $pending, false );
+			update_option( self::OPTION_PENDING_FINGERPRINTS, $prints, false );
 			as_enqueue_async_action( self::BATCH_HOOK, array( $page + 1 ), self::AS_GROUP );
 			return;
 		}
 
 		update_option( self::OPTION_PENDING_DIGEST, array(), false );
-		if ( ! empty( $pending ) ) {
-			$this->wps_tofw_send_alert_email( $pending );
+		update_option( self::OPTION_PENDING_FINGERPRINTS, array(), false );
+		if ( ! empty( $pending ) && $this->wps_tofw_send_alert_email( $pending ) ) {
+			$this->wps_tofw_mark_alerts_sent( $prints );
+		}
+		// When the email fails nothing is marked, so the same alerts are sent again on the next run.
+	}
+
+	/**
+	 * Remember the alerted issue fingerprints on the orders so they are not emailed again.
+	 *
+	 * @since 1.3.0
+	 * @param array $prints order_id => fingerprints.
+	 */
+	protected function wps_tofw_mark_alerts_sent( $prints ) {
+		foreach ( (array) $prints as $order_id => $fps ) {
+			$order = wc_get_order( $order_id );
+			if ( ! $order ) {
+				continue;
+			}
+			$sent = $order->get_meta( self::META_ALERTS_SENT );
+			$sent = is_array( $sent ) ? $sent : array();
+			$order->update_meta_data( self::META_ALERTS_SENT, array_slice( array_values( array_unique( array_merge( $sent, (array) $fps ) ) ), -20 ) );
+			$order->save_meta_data();
 		}
 	}
 
@@ -1032,7 +1075,18 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 	protected function wps_tofw_can_show_dashboard_alerts() {
 		return $this->wps_tofw_alerts_enabled()
 			&& 'on' === get_option( 'wps_tofw_delivery_alerts_dashboard_notice', 'on' )
-			&& current_user_can( 'manage_options' );
+			&& current_user_can( self::ALERTS_CAPABILITY );
+	}
+
+	/**
+	 * Whether the user can open the plugin settings page that holds the Shipping Analytics tab
+	 * (the WP Swings menu requires manage_options), so links to it are only shown when they work.
+	 *
+	 * @since 1.3.0
+	 * @return bool
+	 */
+	protected function wps_tofw_can_open_plugin_page() {
+		return current_user_can( 'manage_options' );
 	}
 
 	/**
@@ -1083,8 +1137,10 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 					)
 				);
 				?>
-				<a href="<?php echo esc_url( $view_url ); ?>"><?php esc_html_e( 'View late shipments', 'track-orders-for-woocommerce' ); ?></a>
-				|
+				<?php if ( $this->wps_tofw_can_open_plugin_page() ) : ?>
+					<a href="<?php echo esc_url( $view_url ); ?>"><?php esc_html_e( 'View late shipments', 'track-orders-for-woocommerce' ); ?></a>
+					|
+				<?php endif; ?>
 				<a href="<?php echo esc_url( $dismiss_url ); ?>"><?php esc_html_e( 'Dismiss', 'track-orders-for-woocommerce' ); ?></a>
 			</p>
 		</div>
@@ -1097,7 +1153,7 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 	 * @since 1.3.0
 	 */
 	public function wps_tofw_dismiss_notice() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( self::ALERTS_CAPABILITY ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'track-orders-for-woocommerce' ) );
 		}
 		check_admin_referer( 'wps_tofw_dismiss_delivery_alerts' );
@@ -1153,6 +1209,9 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 			}
 		}
 		echo '</ul>';
+		if ( ! $this->wps_tofw_can_open_plugin_page() ) {
+			return;
+		}
 		printf(
 			'<p><a class="button" href="%1$s">%2$s</a></p>',
 			esc_url( admin_url( 'admin.php?page=track_orders_for_woocommerce_menu&tofw_tab=' . self::TAB_ANALYTICS ) ),
@@ -1292,9 +1351,113 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		 * @since 1.3.0
 		 * @param bool $count Count it.
 		 */
-		if ( apply_filters( 'wps_tofw_count_tracking_visit', true ) ) {
+		if ( apply_filters( 'wps_tofw_count_tracking_visit', true ) && $this->wps_tofw_claim_counter_slot( 'tracking_visit', $this->wps_tofw_current_tracking_order_id() ) ) {
 			$this->wps_tofw_increment_counter( 'tracking_visit' );
 		}
+	}
+
+	/**
+	 * Whether an upsell integration that renders offers on the tracking page is active.
+	 * Upsell clicks are ignored without one.
+	 *
+	 * @since 1.3.0
+	 * @return bool
+	 */
+	public function wps_tofw_upsell_integration_active() {
+		$active = function_exists( 'shortcode_exists' ) && shortcode_exists( 'wps_bump_offer_shortcode' );
+		/**
+		 * Filter whether an upsell integration is active on the tracking page (upsell clicks are
+		 * only counted when it is). Custom upsell markup using [data-wps-tofw-upsell] can return true.
+		 *
+		 * @since 1.3.0
+		 * @param bool $active Active.
+		 */
+		return (bool) apply_filters( 'wps_tofw_upsell_integration_active', $active );
+	}
+
+	/**
+	 * Order id of the tracking page being viewed (order id in the request or the last numeric
+	 * segment of the URL path), 0 when unknown.
+	 *
+	 * @since 1.3.0
+	 * @return int
+	 */
+	protected function wps_tofw_current_tracking_order_id() {
+		// phpcs:disable WordPress.Security.NonceVerification -- read-only, used as a dedupe key.
+		if ( isset( $_REQUEST['order_id'] ) ) {
+			return absint( wp_unslash( $_REQUEST['order_id'] ) );
+		}
+		// phpcs:enable WordPress.Security.NonceVerification
+		$path     = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) : '';
+		$segments = array_values( array_filter( explode( '/', $path ), 'strlen' ) );
+		$last     = $segments ? end( $segments ) : '';
+		return ctype_digit( (string) $last ) ? absint( $last ) : 0;
+	}
+
+	/**
+	 * Visitor fingerprint (hashed, never stored in clear) used to dedupe counters.
+	 *
+	 * Uses REMOTE_ADDR only: forwarded-for headers can be forged by the client.
+	 *
+	 * @since 1.3.0
+	 * @return string
+	 */
+	protected function wps_tofw_visitor_hash() {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		/**
+		 * Filter the visitor IP used to dedupe tracking visits / upsell clicks
+		 * (e.g. to read a trusted proxy header).
+		 *
+		 * @since 1.3.0
+		 * @param string $ip IP address.
+		 */
+		$ip = (string) apply_filters( 'wps_tofw_insights_visitor_ip', $ip );
+		$ua = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
+		return md5( wp_salt( 'nonce' ) . '|' . $ip . '|' . $ua );
+	}
+
+	/**
+	 * Count one event per visitor, order and time window, with a daily cap per visitor so
+	 * replaying the request (or cycling order ids) cannot inflate the counters.
+	 *
+	 * @since 1.3.0
+	 * @param string $metric   Metric.
+	 * @param int    $order_id Order id (0 when unknown).
+	 * @return bool True when this event may be counted.
+	 */
+	protected function wps_tofw_claim_counter_slot( $metric, $order_id = 0 ) {
+		$visitor = $this->wps_tofw_visitor_hash();
+
+		/**
+		 * Filter the window (seconds) in which repeated events of one visitor for one order count once.
+		 *
+		 * @since 1.3.0
+		 * @param int    $window Seconds. Default 30 minutes.
+		 * @param string $metric Metric.
+		 */
+		$window = max( 1, (int) apply_filters( 'wps_tofw_insights_dedupe_window', 30 * MINUTE_IN_SECONDS, $metric ) );
+		$key    = 'wps_tofw_ins_' . md5( $visitor . '|' . $metric . '|' . absint( $order_id ) );
+		if ( false !== get_transient( $key ) ) {
+			return false;
+		}
+
+		/**
+		 * Filter the max number of events of one metric counted per visitor per day.
+		 *
+		 * @since 1.3.0
+		 * @param int    $cap    Cap. Default 20.
+		 * @param string $metric Metric.
+		 */
+		$cap     = max( 1, (int) apply_filters( 'wps_tofw_insights_daily_cap', 20, $metric ) );
+		$cap_key = 'wps_tofw_insc_' . md5( $visitor . '|' . $metric . '|' . current_time( 'Y-m-d' ) );
+		$used    = (int) get_transient( $cap_key );
+		if ( $used >= $cap ) {
+			return false;
+		}
+
+		set_transient( $key, 1, $window );
+		set_transient( $cap_key, $used + 1, DAY_IN_SECONDS );
+		return true;
 	}
 
 	/**
@@ -1324,6 +1487,7 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		if ( ! $this->wps_tofw_is_tracking_page() ) {
 			return;
 		}
+		$upsell = $this->wps_tofw_upsell_integration_active();
 		wp_enqueue_script( 'wps-tofw-insights-beacon', TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL . 'public/js/wps-tofw-insights-beacon.js', array(), $this->version, true );
 		wp_localize_script(
 			'wps-tofw-insights-beacon',
@@ -1332,20 +1496,21 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 				'ajaxurl'   => admin_url( 'admin-ajax.php' ),
 				'nonce'       => wp_create_nonce( 'wps_tofw_insights_beacon' ),
 				'count_visit' => $this->wps_tofw_count_visits_server_side() ? 0 : 1,
+				'order_id'    => $this->wps_tofw_current_tracking_order_id(),
 				/**
 				 * Filter the CSS selectors whose clicks count as upsell clicks.
 				 *
 				 * @since 1.3.0
 				 * @param string $selectors Comma separated selectors.
 				 */
-				'selectors'   => apply_filters( 'wps_tofw_upsell_click_selectors', '.wps-tofw-upsell-wrap a, .wps-tofw-upsell-wrap button, .wps-tofw-upsell-wrap input[type="submit"], .wps-tofw-upsell-wrap label, [data-wps-tofw-upsell]' ),
+				'selectors'   => $upsell ? apply_filters( 'wps_tofw_upsell_click_selectors', '.wps-tofw-upsell-wrap a, .wps-tofw-upsell-wrap button, .wps-tofw-upsell-wrap input[type="submit"], .wps-tofw-upsell-wrap label, [data-wps-tofw-upsell]' ) : '',
 				/**
 				 * Filter the CSS selectors of inputs whose change (accepting an offer) counts as an upsell click.
 				 *
 				 * @since 1.3.0
 				 * @param string $selectors Comma separated selectors.
 				 */
-				'inputs'      => apply_filters( 'wps_tofw_upsell_accept_selectors', '.wps-tofw-upsell-wrap input, .wps-tofw-upsell-wrap select' ),
+				'inputs'      => $upsell ? apply_filters( 'wps_tofw_upsell_accept_selectors', '.wps-tofw-upsell-wrap input, .wps-tofw-upsell-wrap select' ) : '',
 			)
 		);
 	}
@@ -1363,12 +1528,16 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		if ( ! $this->wps_tofw_is_countable_request() ) {
 			wp_send_json_success();
 		}
+		$order_id = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+		if ( $order_id && ! wc_get_order( $order_id ) ) {
+			$order_id = 0; // Unknown order ids share one slot, so cycling fake ids does not help.
+		}
 		if ( 'tracking_visit' === $metric ) {
 			/** This filter is documented in includes/class-track-orders-for-woocommerce-shipment-insights.php */
-			if ( ! $this->wps_tofw_count_visits_server_side() && apply_filters( 'wps_tofw_count_tracking_visit', true ) ) {
+			if ( ! $this->wps_tofw_count_visits_server_side() && apply_filters( 'wps_tofw_count_tracking_visit', true ) && $this->wps_tofw_claim_counter_slot( 'tracking_visit', $order_id ) ) {
 				$this->wps_tofw_increment_counter( 'tracking_visit' );
 			}
-		} else {
+		} elseif ( $this->wps_tofw_upsell_integration_active() && $this->wps_tofw_claim_counter_slot( 'upsell_click', $order_id ) ) {
 			$this->wps_tofw_increment_counter( 'upsell_click' );
 		}
 		wp_send_json_success();

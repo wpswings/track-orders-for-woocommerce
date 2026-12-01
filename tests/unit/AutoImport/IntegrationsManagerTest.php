@@ -202,6 +202,110 @@ class IntegrationsManagerTest extends AutoImportTestCase {
 	}
 
 	/**
+	 * Issue #112: number A added through the tracking API / CSV, then B made current. Shippo
+	 * re-sending A must not make A current again, add a note or e-mail the customer.
+	 */
+	public function test_number_from_api_or_csv_shipments_is_not_reimported() {
+		$order = $this->mockShopOrder(
+			array(
+				'id'   => 40,
+				'meta' => array(
+					'wps_tofw_package_tracking_number' => 'TRACKB0002',
+					'wps_tofw_tracking_shipments'      => array(
+						array(
+							'id'              => 'shp_a',
+							'carrier'         => 'usps',
+							'tracking_number' => 'trackA 0001',
+							'source'          => 'rest',
+						),
+						array(
+							'id'              => 'shp_b',
+							'carrier'         => 'ups',
+							'tracking_number' => 'TRACKB0002',
+							'source'          => 'csv',
+						),
+					),
+				),
+			)
+		);
+		Actions\expectDone( 'wps_tofw_tracking_saved' )->never();
+
+		$this->assertFalse( $this->manager->import_tracking( $order, 'TRACKA0001', 'USPS', 'shippo' ) );
+
+		$this->assertSame( 'TRACKB0002', $this->getOrderMeta( 40, 'wps_tofw_package_tracking_number' ), 'B stays current' );
+		$this->assertSame( array( 'TRACKA0001' ), $this->importedNumbers( 40 ), 'remembered for cheap de-duplication' );
+		$this->assertNull( $this->getOrderMeta( 40, 'wps_tofw_auto_import_source' ) );
+		$this->assertSame( array(), $this->order_notes[40] );
+		$this->assertSame( array(), $this->mails );
+
+		// Second re-send is stopped by the cheap check.
+		$this->assertFalse( $this->manager->import_tracking( $order, 'TRACKA0001', 'USPS', 'shippo' ) );
+		$this->assertSame( array(), $this->order_notes[40] );
+	}
+
+	/**
+	 * Issue #112: a number imported earlier, then replaced manually, is not imported again either.
+	 */
+	public function test_previously_imported_number_is_not_restored_after_manual_change() {
+		$order = $this->mockShopOrder( array( 'id' => 41 ) );
+
+		$this->assertTrue( $this->manager->import_tracking( $order, 'OLD1234567', 'UPS', 'shippo' ) );
+		$order->update_meta_data( 'wps_tofw_package_tracking_number', 'NEW7654321' );
+
+		$this->assertFalse( $this->manager->import_tracking( $order, 'old1234567', 'UPS', 'shippo' ) );
+		$this->assertSame( 'NEW7654321', $this->getOrderMeta( 41, 'wps_tofw_package_tracking_number' ) );
+		$this->assertCount( 1, $this->order_notes[41] );
+	}
+
+	/**
+	 * Issue #112: a genuinely new number is still imported when the order already has shipments,
+	 * and malformed shipment entries are ignored.
+	 */
+	public function test_new_number_is_imported_next_to_existing_shipments() {
+		$order = $this->mockShopOrder(
+			array(
+				'id'   => 42,
+				'meta' => array(
+					'wps_tofw_package_tracking_number' => 'TRACKB0002',
+					'wps_tofw_tracking_shipments'      => array(
+						'not-a-shipment',
+						array( 'carrier' => 'ups' ),
+						array( 'tracking_number' => 'TRACKB0002' ),
+					),
+				),
+			)
+		);
+
+		$this->assertTrue( $this->manager->import_tracking( $order, 'TRACKC0003', 'UPS', 'shippo' ) );
+		$this->assertSame( 'TRACKC0003', $this->getOrderMeta( 42, 'wps_tofw_package_tracking_number' ) );
+		$this->assertCount( 1, $this->order_notes[42] );
+	}
+
+	/**
+	 * Issue #112: a filter that rewrites the number to one already on the order does not resave it.
+	 */
+	public function test_filtered_number_already_on_order_is_not_saved() {
+		$order = $this->mockShopOrder(
+			array(
+				'id'   => 43,
+				'meta' => array(
+					'wps_tofw_tracking_shipments' => array( array( 'tracking_number' => 'EXISTING01' ) ),
+				),
+			)
+		);
+		Filters\expectApplied( 'wps_tofw_auto_import_tracking_data' )->once()->andReturnUsing(
+			static function ( $data ) {
+				$data['tracking_number'] = 'existing01';
+				return $data;
+			}
+		);
+		Actions\expectDone( 'wps_tofw_tracking_saved' )->never();
+
+		$this->assertFalse( $this->manager->import_tracking( $order, 'OTHER00001', 'UPS', 'shippo' ) );
+		$this->assertSame( array(), $this->order_notes[43] );
+	}
+
+	/**
 	 * Unknown carriers keep their display name and are remembered as a shipping service.
 	 */
 	public function test_unknown_carrier_keeps_display_name() {
@@ -272,6 +376,43 @@ class IntegrationsManagerTest extends AutoImportTestCase {
 
 		$this->assertSame( '9400111899223397846505', $this->getOrderMeta( 41, 'wps_tofw_package_tracking_number' ) );
 		$this->assertSame( 'shippo', $this->getOrderMeta( 41, 'wps_tofw_auto_import_source' ) );
+	}
+
+	/**
+	 * Issue #128: Shippo carrier reported as "usps" (or "USPS.") is stored and shown as "USPS".
+	 */
+	public function test_shippo_lowercase_carrier_is_stored_as_display_name() {
+		$this->enableIntegrations( 'shippo' );
+
+		$order = $this->mockShopOrder( array( 'id' => 45 ) );
+		$this->stubNote( 511, 45, 'Shippo label purchased. Carrier: USPS. Tracking number: 9400111899223197428490' );
+		$this->manager->handle_order_note_added( 511, $order );
+
+		$this->assertSame( '9400111899223197428490', $this->getOrderMeta( 45, 'wps_tofw_package_tracking_number' ) );
+		$this->assertSame( 'usps', $this->getOrderMeta( 45, 'wps_tofw_selected_shipping_service' ) );
+		$this->assertSame( 'USPS', $this->getOrderMeta( 45, 'wps_tofw_selected_shipping_service_label' ) );
+
+		$order = $this->mockShopOrder( array( 'id' => 46 ) );
+		$this->stubNote( 512, 46, 'Shippo label purchased. Carrier: usps. Tracking number: 9400111899223197428491' );
+		$this->manager->handle_order_note_added( 512, $order );
+
+		$this->assertSame( 'usps', $this->getOrderMeta( 46, 'wps_tofw_selected_shipping_service' ) );
+		$this->assertSame( 'USPS', $this->getOrderMeta( 46, 'wps_tofw_selected_shipping_service_label' ) );
+		$this->assertSame( 'USPS', $this->getOrderMeta( 46, 'wps_tofw_auto_import_carrier_name' ) );
+		$this->assertStringContainsString( '(USPS)', $this->order_notes[46][0] );
+		$this->assertSame( array( 'usps' => 'USPS' ), $this->getOption( WPS_TOFW_Integrations_Manager::SEEN_CARRIERS_OPTION ) );
+	}
+
+	/**
+	 * Issue #128: a lower-case label remembered earlier is upgraded to the display name.
+	 */
+	public function test_remembered_lowercase_carrier_label_is_upgraded() {
+		$this->setOptions( array( WPS_TOFW_Integrations_Manager::SEEN_CARRIERS_OPTION => array( 'usps' => 'usps' ) ) );
+		$order = $this->mockShopOrder( array( 'id' => 47 ) );
+
+		$this->manager->import_tracking( $order, '9400111899223197428492', 'usps', 'shippo' );
+
+		$this->assertSame( array( 'usps' => 'USPS' ), $this->getOption( WPS_TOFW_Integrations_Manager::SEEN_CARRIERS_OPTION ) );
 	}
 
 	/**

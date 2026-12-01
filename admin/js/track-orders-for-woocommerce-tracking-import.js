@@ -130,7 +130,7 @@
 			html += '<tr>' +
 				'<td>' + esc( row.line ) + '</td>' +
 				'<td class="' + ( row.valid ? 'is-valid' : 'is-invalid' ) + '">' + esc( row.valid ? i18n.valid : i18n.invalid ) + '</td>' +
-				'<td>' + esc( row.order_id ) + '</td>' +
+				'<td>' + esc( row.order_number ? ( row.order_id ? row.order_number + ' (ID ' + row.order_id + ')' : row.order_number ) : row.order_id ) + '</td>' +
 				'<td>' + esc( row.carrier ) + '</td>' +
 				'<td>' + esc( row.tracking_number ) + '</td>' +
 				'<td>' + esc( row.ship_date ) + '</td>' +
@@ -168,7 +168,8 @@
 			$( '#wps-tofw-import-form' ).find( 'input, button' ).prop( 'disabled', true );
 			$progress.prop( 'hidden', false );
 			renderProgress( res.data );
-			schedulePoll();
+			// First poll right away: it starts processing without waiting for the background runner.
+			schedulePoll( 0 );
 		} ).fail( function ( xhr ) {
 			$progress.prop( 'hidden', false );
 			failure( $status )( xhr );
@@ -181,7 +182,7 @@
 		var $status = $progress.find( '.wps-tofw-import__status' );
 		if ( d.done ) {
 			message( $status, i18n.completed, false );
-		} else if ( 'queued' === d.status && 0 === d.processed ) {
+		} else if ( 0 === d.processed ) {
 			message( $status, i18n.queued, false );
 		} else {
 			message( $status, i18n.importing + ': ' + d.processed + ' / ' + d.total + ' (' + pct + '%)', false );
@@ -194,7 +195,7 @@
 		$( '#wps-tofw-import-final-report' ).attr( 'href', reportUrl() ).prop( 'hidden', ! ( d.done && ( d.failed > 0 || d.invalid > 0 ) ) );
 	}
 
-	function schedulePoll() {
+	function schedulePoll( delay ) {
 		window.setTimeout( function () {
 			post( 'wps_tofw_tracking_import_progress' ).done( function ( res ) {
 				if ( res && res.success ) {
@@ -208,6 +209,6 @@
 			} ).fail( function () {
 				schedulePoll();
 			} );
-		}, parseInt( cfg.poll_ms, 10 ) || 3000 );
+		}, 'number' === typeof delay ? delay : ( parseInt( cfg.poll_ms, 10 ) || 3000 ) );
 	}
 }( jQuery ) );

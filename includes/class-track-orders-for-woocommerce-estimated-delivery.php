@@ -83,6 +83,16 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 	public static $settings_saved = false;
 
 	/**
+	 * Problems found while saving the settings (for the admin warning).
+	 *
+	 * Keys: 'invalid_holidays' (list of rejected entries), 'all_days_off' (bool).
+	 *
+	 * @since 1.3.0
+	 * @var array
+	 */
+	public static $save_problems = array();
+
+	/**
 	 * Whether the product page estimate was already printed for this request.
 	 *
 	 * @since 1.3.0
@@ -192,6 +202,7 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 		$loader->add_filter( 'woocommerce_cart_shipping_packages', $this, 'wps_tofw_edd_bust_rate_cache', 20 );
 		$loader->add_filter( 'woocommerce_package_rates', $this, 'wps_tofw_edd_add_to_rates', 100, 2 );
 		$loader->add_action( 'woocommerce_after_shipping_rate', $this, 'wps_tofw_edd_after_shipping_rate', 10, 2 );
+		$loader->add_action( 'wp_enqueue_scripts', $this, 'wps_tofw_edd_enqueue_cart_block_script' );
 
 		// Order creation (classic + block checkout).
 		$loader->add_action( 'woocommerce_checkout_order_processed', $this, 'wps_tofw_edd_on_classic_order', 20, 3 );
@@ -406,6 +417,56 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 	}
 
 	/**
+	 * Format a manually entered delivery date (order meta) the same way as the computed
+	 * estimate, so a hand-typed date reads the same in emails, order pages, the tracking
+	 * page and the product page.
+	 *
+	 * @since 1.3.0
+	 * @param string $date Manual date (any strtotime() compatible value, normally Y-m-d).
+	 * @param string $time Optional manual time, appended as entered.
+	 * @return string Formatted date (the raw value when it cannot be parsed), or '' when empty.
+	 */
+	public static function format_manual_date( $date, $time = '' ) {
+		$date = trim( (string) $date );
+		if ( '' === $date ) {
+			return '';
+		}
+		$timestamp = strtotime( $date );
+		$text      = $timestamp ? self::format_date( gmdate( 'Y-m-d', $timestamp ) ) : '';
+		if ( '' === $text ) {
+			$text = $date;
+		}
+		$time = trim( (string) $time );
+		return '' !== $time ? $text . ' ' . $time : $text;
+	}
+
+	/**
+	 * Configured label, e.g. "Estimated delivery".
+	 *
+	 * @since 1.3.0
+	 * @return string
+	 */
+	public static function get_label() {
+		$settings = self::get_settings();
+		return '' !== trim( (string) $settings['label'] ) ? $settings['label'] : __( 'Estimated delivery', 'track-orders-for-woocommerce' );
+	}
+
+	/**
+	 * Tracking page sentence, e.g. "Your order is expected to be delivered by Fri, Dec 5".
+	 *
+	 * @since 1.3.0
+	 * @param string $date_text Formatted date or range.
+	 * @return string
+	 */
+	public static function expected_delivery_message( $date_text ) {
+		if ( '' === (string) $date_text ) {
+			return '';
+		}
+		/* translators: %s: estimated delivery date or date range. */
+		return sprintf( __( 'Your order is expected to be delivered by %s', 'track-orders-for-woocommerce' ), $date_text );
+	}
+
+	/**
 	 * Full display text, e.g. "Estimated delivery: Mon, Dec 1 – Wed, Dec 3".
 	 *
 	 * @since 1.3.0
@@ -416,10 +477,8 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 		if ( '' === $range_text ) {
 			return '';
 		}
-		$settings = self::get_settings();
-		$label    = '' !== trim( (string) $settings['label'] ) ? $settings['label'] : __( 'Estimated delivery', 'track-orders-for-woocommerce' );
 		/* translators: 1: label, 2: date range. */
-		return sprintf( __( '%1$s: %2$s', 'track-orders-for-woocommerce' ), $label, $range_text );
+		return sprintf( __( '%1$s: %2$s', 'track-orders-for-woocommerce' ), self::get_label(), $range_text );
 	}
 
 	/*
@@ -445,10 +504,7 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 		if ( '' !== trim( $manual_date ) ) {
 			$manual_time = (string) $order->get_meta( 'wps_tofw_estimated_delivery_time', true );
 			$timestamp   = strtotime( $manual_date );
-			$text        = $timestamp ? date_i18n( get_option( 'date_format' ), $timestamp ) : $manual_date;
-			if ( '' !== trim( $manual_time ) ) {
-				$text .= ' ' . $manual_time;
-			}
+			$text        = self::format_manual_date( $manual_date, $manual_time );
 			return array(
 				'manual' => true,
 				'from'   => $timestamp ? gmdate( 'Y-m-d', $timestamp ) : '',
@@ -504,6 +560,24 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 		}
 		$text = self::tracking_text_fallback( $order, $manual_date );
 		return (string) $text;
+	}
+
+	/**
+	 * Tracking templates helper: the text shown for the estimated delivery, formatted
+	 * like everywhere else. Manual date (with its time) when set, otherwise the computed
+	 * range when it should be shown, otherwise ''.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order       Order.
+	 * @param string   $manual_date Manual date already read by the template.
+	 * @param string   $manual_time Manual time already read by the template.
+	 * @return string
+	 */
+	public static function tracking_display_text( $order, $manual_date, $manual_time = '' ) {
+		if ( '' !== trim( (string) $manual_date ) ) {
+			return self::format_manual_date( $manual_date, $manual_time );
+		}
+		return self::tracking_range_text( $order, '' );
 	}
 
 	/**
@@ -860,6 +934,43 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 		echo '<div class="wps-tofw-edd wps-tofw-edd--rate"><small>' . esc_html( self::display_text( self::format_range( $from, $to ) ) ) . '</small></div>';
 	}
 
+	/**
+	 * Is the current page the block-based Cart?
+	 *
+	 * @since 1.3.0
+	 * @return bool
+	 */
+	public static function is_block_cart_page() {
+		if ( function_exists( 'is_cart' ) && is_cart() ) {
+			return true;
+		}
+		return function_exists( 'has_block' ) && has_block( 'woocommerce/cart' );
+	}
+
+	/**
+	 * Enqueue the script that shows the estimate on the block-based Cart.
+	 *
+	 * The Checkout block prints the rate's delivery_time next to each shipping rate, but
+	 * the Cart block only prints the selected rate's name and price, so the estimate is
+	 * added to the Cart order summary through the ExperimentalOrderMeta slot. On older
+	 * WooCommerce (no delivery_time) the estimate is already part of the rate label.
+	 *
+	 * @since 1.3.0
+	 * @return void
+	 */
+	public function wps_tofw_edd_enqueue_cart_block_script() {
+		if ( ! self::is_enabled( 'cart' ) || ! self::rates_support_delivery_time() || ! self::is_block_cart_page() ) {
+			return;
+		}
+		wp_enqueue_script(
+			'wps-tofw-edd-cart-block',
+			TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL . 'public/js/wps-tofw-edd-cart-block.js',
+			array( 'wp-element', 'wp-plugins', 'wp-html-entities', 'wc-blocks-checkout' ),
+			TRACK_ORDERS_FOR_WOOCOMMERCE_VERSION,
+			true
+		);
+	}
+
 	/*
 	|--------------------------------------------------------------------------
 	| Order creation.
@@ -943,6 +1054,24 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 	}
 
 	/**
+	 * Will wps_tofw_edd_order_details() print the estimate for this order?
+	 *
+	 * Other order details output (e.g. the "Tracking Info" box) uses this to avoid
+	 * showing the same date twice on the thank-you / view-order page.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order Order.
+	 * @return bool
+	 */
+	public static function shows_on_order_details( $order ) {
+		if ( ! $order instanceof WC_Order || ! self::is_enabled( 'tracking' ) || ! self::is_displayable_status( $order ) ) {
+			return false;
+		}
+		$edd = self::get_order_edd( $order );
+		return ! empty( $edd ) && '' !== (string) $edd['text'];
+	}
+
+	/**
 	 * Show the estimate on the thank-you / view-order page.
 	 *
 	 * @since 1.3.0
@@ -950,13 +1079,10 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 	 * @return void
 	 */
 	public function wps_tofw_edd_order_details( $order ) {
-		if ( ! $order instanceof WC_Order || ! self::is_enabled( 'tracking' ) || ! self::is_displayable_status( $order ) ) {
+		if ( ! self::shows_on_order_details( $order ) ) {
 			return;
 		}
 		$edd = self::get_order_edd( $order );
-		if ( empty( $edd ) ) {
-			return;
-		}
 		echo '<p class="wps-tofw-edd wps-tofw-edd--order"><strong>' . esc_html( self::display_text( $edd['text'] ) ) . '</strong></p>';
 	}
 
@@ -1047,6 +1173,11 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 			}
 			$settings['non_working_days'] = array_values( array_unique( $settings['non_working_days'] ) );
 		}
+		// The calculation ignores non-working days when all 7 are ticked (see is_business_day()).
+		$problems = array(
+			'invalid_holidays' => array(),
+			'all_days_off'     => count( $settings['non_working_days'] ) >= 7,
+		);
 
 		if ( isset( $post['wps_tofw_edd_holidays'] ) ) {
 			$lines = preg_split( '/[\r\n,]+/', sanitize_textarea_field( $post['wps_tofw_edd_holidays'] ) );
@@ -1055,6 +1186,8 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 				$date = DateTimeImmutable::createFromFormat( '!Y-m-d', $line );
 				if ( $date && $date->format( 'Y-m-d' ) === $line ) {
 					$settings['holidays'][] = $line;
+				} elseif ( '' !== $line ) {
+					$problems['invalid_holidays'][] = $line;
 				}
 			}
 			$settings['holidays'] = array_values( array_unique( $settings['holidays'] ) );
@@ -1082,5 +1215,44 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 
 		update_option( self::OPTION, $settings );
 		self::$settings_saved = true;
+		self::$save_problems  = $problems;
+	}
+
+	/**
+	 * Warnings to show after saving the settings.
+	 *
+	 * @since 1.3.0
+	 * @return string[] Plain text messages (escape on output).
+	 */
+	public static function get_save_warnings() {
+		$warnings = array();
+		$problems = wp_parse_args(
+			self::$save_problems,
+			array(
+				'invalid_holidays' => array(),
+				'all_days_off'     => false,
+			)
+		);
+
+		$invalid = (array) $problems['invalid_holidays'];
+		if ( ! empty( $invalid ) ) {
+			$warnings[] = sprintf(
+				/* translators: 1: number of rejected holiday lines, 2: the rejected values. */
+				_n(
+					'%1$d holiday line was not saved (%2$s). Holidays must use the YYYY-MM-DD format, for example 2026-12-25.',
+					'%1$d holiday lines were not saved (%2$s). Holidays must use the YYYY-MM-DD format, for example 2026-12-25.',
+					count( $invalid ),
+					'track-orders-for-woocommerce'
+				),
+				count( $invalid ),
+				implode( ', ', $invalid )
+			);
+		}
+
+		if ( ! empty( $problems['all_days_off'] ) ) {
+			$warnings[] = __( 'All 7 days are marked as non-working. At least one working day is needed, so non-working days are ignored when calculating the estimate until you untick at least one day.', 'track-orders-for-woocommerce' );
+		}
+
+		return $warnings;
 	}
 }

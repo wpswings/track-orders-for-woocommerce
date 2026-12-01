@@ -131,6 +131,10 @@ class Track_Orders_For_Woocommerce_Common {
 					$order = wc_get_order( $order_id );
 
 					if ( ! $order ) {
+						// A numeric order number that does not exist gets a friendly "Order not found" page.
+						if ( is_numeric( $order_id ) ) {
+							return TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'template/wps-tofw-order-not-found.php';
+						}
 						return $template;
 					}
 					// Retrieve the order status.
@@ -337,7 +341,7 @@ class Track_Orders_For_Woocommerce_Common {
 		$wps_pro_is_active = true;
 		if ( 'on' == $wps_tofw_email_notifier && 'wc-completed' != $new_status ) {
 			if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-				$order_id = $order->id;
+				$order_id = $order->get_id();
 				$headers = array();
 				$headers[] = 'Content-Type: text/html; charset=UTF-8';
 				if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
@@ -474,17 +478,7 @@ class Track_Orders_For_Woocommerce_Common {
 					$total = 0;
 					foreach ( $order->get_items() as $item_id => $item ) {
 						$product = apply_filters( 'woocommerce_order_item_product', $item->get_product(), $item );
-						$item_meta = new WC_Order_Item_Meta( $item, $product );
-						$item_meta_html = $item_meta->display( true, true );
-						$wps_billing_phone = OrderUtil::custom_orders_table_usage_is_enabled() ? $order->get_meta( '_billing_phone', true ) : get_post_meta( $order->id, '_billing_phone', true );
-
-						$taxes = $item->get_taxes();
-
-						// Loop through each tax class.
-						foreach ( $taxes as $tax_class => $tax ) {
-							// Add tax amount to total tax.
-							$total_tax += array_sum( $tax );
-						}
+						$item_meta_html = $this->wps_tofw_get_item_meta_text( $item );
 
 						$message .= '<tr>
 							<td>' . $item['name'] . '<br><small>' . $item_meta_html . '</small></td>
@@ -621,16 +615,7 @@ class Track_Orders_For_Woocommerce_Common {
 					$total = 0;
 					foreach ( $order->get_items() as $item_id => $item ) {
 						$product = apply_filters( 'woocommerce_order_item_product', $item->get_product(), $item );
-						$item_meta = new WC_Order_Item_Meta( $item, $product );
-						$item_meta_html = $item_meta->display( true, true );
-
-						$taxes = $item->get_taxes();
-
-						// Loop through each tax class.
-						foreach ( $taxes as $tax_class => $tax ) {
-							// Add tax amount to total tax.
-							$total_tax += array_sum( $tax );
-						}
+						$item_meta_html = $this->wps_tofw_get_item_meta_text( $item );
 
 						$message .= '<tr>
 								<td>' . $item['name'] . '<br><small>' . $item_meta_html . '</small></td>
@@ -837,16 +822,7 @@ class Track_Orders_For_Woocommerce_Common {
 					$total = 0;
 					foreach ( $order->get_items() as $item_id => $item ) {
 						$product = apply_filters( 'woocommerce_order_item_product', $item->get_product(), $item );
-						$item_meta = new WC_Order_Item_Meta( $item, $product );
-						$item_meta_html = $item_meta->display( true, true );
-
-						$taxes = $item->get_taxes();
-
-						// Loop through each tax class.
-						foreach ( $taxes as $tax_class => $tax ) {
-							// Add tax amount to total tax.
-							$total_tax += array_sum( $tax );
-						}
+						$item_meta_html = $this->wps_tofw_get_item_meta_text( $item );
 
 						$message .= '<tr>
 								<td>' . $item['name'] . '<br><small>' . $item_meta_html . '</small></td>
@@ -994,7 +970,7 @@ class Track_Orders_For_Woocommerce_Common {
 
 					foreach ( $order->get_items() as $item_id => $item ) {
 						$product = $item->get_product();
-						$item_meta_html = wc_display_item_meta( $item );
+						$item_meta_html = wc_display_item_meta( $item, array( 'echo' => false ) );
 						$product_image = wp_get_attachment_image_src( $product->get_image_id(), 'thumbnail' )[0];
 
 						$message .= '<div class="product-card">
@@ -1149,17 +1125,7 @@ class Track_Orders_For_Woocommerce_Common {
 					 * @since 1.0.0
 					 */
 					$product = apply_filters( 'woocommerce_order_item_product', $item->get_product(), $item );
-					$item_meta      = new WC_Order_Item_Meta( $item, $product );
-					$item_meta_html = $item_meta->display( true, true );
-					$wps_billing_phone = OrderUtil::custom_orders_table_usage_is_enabled() ? $order->get_meta( '_billing_phone', true ) : get_post_meta( $order->id, '_billing_phone', true );
-
-					$taxes = $item->get_taxes();
-
-					// Loop through each tax class.
-					foreach ( $taxes as $tax_class => $tax ) {
-						// Add tax amount to total tax.
-						$total_tax += array_sum( $tax );
-					}
+					$item_meta_html = $this->wps_tofw_get_item_meta_text( $item );
 
 					$message .= '<tr>
 								<td>' . $item['name'] . '<br>';
@@ -1219,6 +1185,31 @@ class Track_Orders_For_Woocommerce_Common {
 		wp_die();
 	}
 
+	/**
+	 * Item meta of an order item as flat "Label: value, Label: value" text for the
+	 * status emails. Replaces the deprecated WC_Order_Item_Meta::display( true, true ).
+	 *
+	 * @since 1.2.9
+	 * @param WC_Order_Item $item Order item.
+	 * @return string
+	 */
+	public function wps_tofw_get_item_meta_text( $item ) {
+		if ( ! is_object( $item ) || ! function_exists( 'wc_display_item_meta' ) ) {
+			return '';
+		}
+		return (string) wc_display_item_meta(
+			$item,
+			array(
+				'before'       => '',
+				'after'        => '',
+				'separator'    => ', ',
+				'echo'         => false,
+				'autop'        => false,
+				'label_before' => '',
+				'label_after'  => ': ',
+			)
+		);
+	}
 
 	/**
 	 * Function to return order details.

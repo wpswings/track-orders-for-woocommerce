@@ -89,8 +89,8 @@ class WismoLlmPrivacyTest extends WismoTestCase {
 		$this->assertSame( 'Canada Post', $context['carrier'] );
 		$this->assertSame( 'CP-1', $context['tracking_number'], 'Falls back to the enhanced tracking number.' );
 		$this->assertStringStartsWith( 'https://www.canadapost-postescanada.ca/', $context['tracking_url'] );
-		// The estimated delivery date feature (WPS-8400) formats the manual date.
-		$this->assertSame( 'December 1, 2026 10am', $context['estimated_delivery'] );
+		// The estimated delivery date feature (WPS-8400) formats the manual date like everywhere else (#120).
+		$this->assertSame( 'Tue, Dec 1 10am', $context['estimated_delivery'] );
 		$this->assertSame( 'out_for_delivery', $context['carrier_status'] );
 		$this->assertSame( 'Out for delivery', $context['carrier_status_label'] );
 		$this->assertSame( 'November 21, 2026 10:00', $context['carrier_status_updated'] );

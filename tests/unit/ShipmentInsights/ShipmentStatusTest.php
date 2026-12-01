@@ -82,12 +82,12 @@ class ShipmentStatusTest extends InsightsTestCase {
 	}
 
 	/**
-	 * Carrier status meta is used before the order status (expired carrier => exception on a completed order).
+	 * Carrier status meta is used before the order status for open orders (expired carrier => exception).
 	 */
 	public function test_carrier_status_meta_takes_priority() {
 		$order = $this->order(
 			array(
-				'status' => 'completed',
+				'status' => 'processing',
 				'meta'   => array( 'wps_tofw_carrier_status' => 'expired' ),
 			)
 		);
@@ -108,6 +108,55 @@ class ShipmentStatusTest extends InsightsTestCase {
 	 */
 	public function test_completed_is_delivered() {
 		$this->assertSame( 'delivered', $this->insights->wps_tofw_get_shipment_status( $this->order( array( 'status' => 'completed' ) ) ) );
+	}
+
+	/**
+	 * A completed order counts as delivered whatever its last carrier status was (GitHub #127).
+	 *
+	 * @dataProvider staleCarrierStatusProvider
+	 *
+	 * @param string $carrier Last synced carrier status.
+	 */
+	public function test_completed_order_is_delivered_despite_stale_carrier_status( $carrier ) {
+		$order = $this->order(
+			array(
+				'status' => 'completed',
+				'meta'   => array(
+					'wps_tofw_carrier_status'          => $carrier,
+					'wps_tofw_package_tracking_number' => 'TRK1',
+				),
+			)
+		);
+		$this->assertSame( 'delivered', $this->insights->wps_tofw_get_shipment_status( $order ) );
+	}
+
+	/**
+	 * Carrier statuses a completed order may still have stored.
+	 *
+	 * @return array
+	 */
+	public function staleCarrierStatusProvider() {
+		return array(
+			'in transit'       => array( 'in_transit' ),
+			'out for delivery' => array( 'out_for_delivery' ),
+			'pending'          => array( 'pending' ),
+			'label created'    => array( 'info_received' ),
+			'expired'          => array( 'expired' ),
+			'failed attempt'   => array( 'failed_attempt' ),
+		);
+	}
+
+	/**
+	 * Cancelled orders stay cancelled whatever the carrier status.
+	 */
+	public function test_cancelled_order_with_carrier_status_stays_cancelled() {
+		$order = $this->order(
+			array(
+				'status' => 'cancelled',
+				'meta'   => array( 'wps_tofw_carrier_status' => 'in_transit' ),
+			)
+		);
+		$this->assertSame( 'cancelled', $this->insights->wps_tofw_get_shipment_status( $order ) );
 	}
 
 	/**
