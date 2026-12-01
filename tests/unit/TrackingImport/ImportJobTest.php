@@ -454,7 +454,7 @@ class ImportJobTest extends TestCase {
 
 		$this->assertSame( array( 'B', 'C' ), array_map(
 			static function ( $mail ) {
-				preg_match( '#<td>\s*\d+\s*</td>\s*<td>([^<]+)</td>#', $mail[2], $m );
+				preg_match( '#Tracking number</th><td[^>]*>([^<]+)</td>#', $mail[2], $m );
 				return isset( $m[1] ) ? $m[1] : '';
 			},
 			$this->sent_mails
