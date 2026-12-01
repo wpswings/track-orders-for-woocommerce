@@ -374,10 +374,11 @@ if ( ! class_exists( 'WPS_TOFW_Integrations_Manager' ) ) {
 				return false;
 			}
 
-			$data = array(
+			$service = $this->map_carrier( $carrier );
+			$data    = array(
 				'tracking_number' => $tracking_number,
-				'carrier'         => $carrier,
-				'service'         => $this->map_carrier( $carrier ),
+				'carrier'         => $this->get_carrier_display_name( $carrier, $service ),
+				'service'         => $service,
 				'source'          => $source,
 			);
 
@@ -519,6 +520,79 @@ if ( ! class_exists( 'WPS_TOFW_Integrations_Manager' ) ) {
 		}
 
 		/**
+		 * Display names of the carriers in the carrier map (service key => name).
+		 *
+		 * @return array
+		 */
+		public function get_carrier_display_names() {
+			$names = array(
+				'fedex'          => 'FedEx',
+				'usps'           => 'USPS',
+				'canada_post'    => 'Canada Post',
+				'ups'            => 'UPS',
+				'dhl'            => 'DHL',
+				'royal_mail'     => 'Royal Mail',
+				'australia_post' => 'Australia Post',
+				'postnl'         => 'PostNL',
+				'dpd'            => 'DPD',
+				'gls'            => 'GLS',
+				'ontrac'         => 'OnTrac',
+				'purolator'      => 'Purolator',
+				'colissimo'      => 'Colissimo',
+				'bpost'          => 'bpost',
+				'evri'           => 'Evri',
+				'parcelforce'    => 'Parcelforce',
+				'asendia'        => 'Asendia',
+			);
+
+			/**
+			 * Filter the carrier display names (service key => name) used for
+			 * carriers reported in lower case or as a slug (e.g. Shippo "usps").
+			 *
+			 * @since 1.3.0
+			 * @param array $names Display names.
+			 */
+			return (array) apply_filters( 'wps_tofw_auto_import_carrier_display_names', $names );
+		}
+
+		/**
+		 * Display name for a carrier reported by a shipping app.
+		 *
+		 * Shipping apps often send carrier tokens ("usps", "canada_post"). When the
+		 * name is just the carrier, or is written all in lower case, the proper name
+		 * of the mapped carrier is used; other names keep their original spelling
+		 * (e.g. "USPS Priority Mail", "Acme Freight").
+		 *
+		 * @param string $carrier Carrier name as reported.
+		 * @param string $service Mapped shipping service key.
+		 * @return string
+		 */
+		public function get_carrier_display_name( $carrier, $service ) {
+			$carrier = trim( (string) $carrier );
+			if ( '' === $carrier ) {
+				return '';
+			}
+
+			$is_lowercase = strtolower( $carrier ) === $carrier;
+			$names        = $this->get_carrier_display_names();
+			if ( '' !== (string) $service && isset( $names[ $service ] ) && '' !== (string) $names[ $service ] ) {
+				$normalised = preg_replace( '/[^a-z0-9]/', '', strtolower( $carrier ) );
+				$is_exact   = preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $service ) ) === $normalised
+					|| preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $names[ $service ] ) ) === $normalised;
+				if ( $is_exact || $is_lowercase ) {
+					return (string) $names[ $service ];
+				}
+			}
+
+			// Unknown carrier sent as a lower-case slug, e.g. "acme_freight".
+			if ( $is_lowercase && preg_match( '/[a-z]/', $carrier ) ) {
+				return ucwords( trim( (string) preg_replace( '/[\s_\-]+/', ' ', $carrier ) ) );
+			}
+
+			return $carrier;
+		}
+
+		/**
 		 * Remember carriers seen by the auto import so they are selectable in
 		 * the order metabox (otherwise saving the order would drop them).
 		 *
@@ -530,9 +604,11 @@ if ( ! class_exists( 'WPS_TOFW_Integrations_Manager' ) ) {
 			if ( '' === $service ) {
 				return;
 			}
-			$seen = (array) get_option( self::SEEN_CARRIERS_OPTION, array() );
-			if ( ! isset( $seen[ $service ] ) ) {
-				$seen[ $service ] = '' !== $carrier ? $carrier : $service;
+			$seen  = (array) get_option( self::SEEN_CARRIERS_OPTION, array() );
+			$label = $this->get_carrier_display_name( '' !== $carrier ? $carrier : $service, $service );
+			// Also replace a lower-case label stored before display names were normalised.
+			if ( ! isset( $seen[ $service ] ) || ( strtolower( (string) $seen[ $service ] ) === (string) $seen[ $service ] && $label !== $seen[ $service ] ) ) {
+				$seen[ $service ] = $label;
 				update_option( self::SEEN_CARRIERS_OPTION, $seen, false );
 			}
 		}
@@ -548,7 +624,7 @@ if ( ! class_exists( 'WPS_TOFW_Integrations_Manager' ) ) {
 			$seen = (array) get_option( self::SEEN_CARRIERS_OPTION, array() );
 			foreach ( $seen as $key => $label ) {
 				if ( ! isset( $services[ $key ] ) ) {
-					$services[ $key ] = $label;
+					$services[ $key ] = $this->get_carrier_display_name( (string) $label, (string) $key );
 				}
 			}
 			return $services;

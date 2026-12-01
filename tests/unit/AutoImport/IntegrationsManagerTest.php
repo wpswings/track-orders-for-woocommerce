@@ -275,6 +275,43 @@ class IntegrationsManagerTest extends AutoImportTestCase {
 	}
 
 	/**
+	 * Issue #128: Shippo carrier reported as "usps" (or "USPS.") is stored and shown as "USPS".
+	 */
+	public function test_shippo_lowercase_carrier_is_stored_as_display_name() {
+		$this->enableIntegrations( 'shippo' );
+
+		$order = $this->mockShopOrder( array( 'id' => 45 ) );
+		$this->stubNote( 511, 45, 'Shippo label purchased. Carrier: USPS. Tracking number: 9400111899223197428490' );
+		$this->manager->handle_order_note_added( 511, $order );
+
+		$this->assertSame( '9400111899223197428490', $this->getOrderMeta( 45, 'wps_tofw_package_tracking_number' ) );
+		$this->assertSame( 'usps', $this->getOrderMeta( 45, 'wps_tofw_selected_shipping_service' ) );
+		$this->assertSame( 'USPS', $this->getOrderMeta( 45, 'wps_tofw_selected_shipping_service_label' ) );
+
+		$order = $this->mockShopOrder( array( 'id' => 46 ) );
+		$this->stubNote( 512, 46, 'Shippo label purchased. Carrier: usps. Tracking number: 9400111899223197428491' );
+		$this->manager->handle_order_note_added( 512, $order );
+
+		$this->assertSame( 'usps', $this->getOrderMeta( 46, 'wps_tofw_selected_shipping_service' ) );
+		$this->assertSame( 'USPS', $this->getOrderMeta( 46, 'wps_tofw_selected_shipping_service_label' ) );
+		$this->assertSame( 'USPS', $this->getOrderMeta( 46, 'wps_tofw_auto_import_carrier_name' ) );
+		$this->assertStringContainsString( '(USPS)', $this->order_notes[46][0] );
+		$this->assertSame( array( 'usps' => 'USPS' ), $this->getOption( WPS_TOFW_Integrations_Manager::SEEN_CARRIERS_OPTION ) );
+	}
+
+	/**
+	 * Issue #128: a lower-case label remembered earlier is upgraded to the display name.
+	 */
+	public function test_remembered_lowercase_carrier_label_is_upgraded() {
+		$this->setOptions( array( WPS_TOFW_Integrations_Manager::SEEN_CARRIERS_OPTION => array( 'usps' => 'usps' ) ) );
+		$order = $this->mockShopOrder( array( 'id' => 47 ) );
+
+		$this->manager->import_tracking( $order, '9400111899223197428492', 'usps', 'shippo' );
+
+		$this->assertSame( array( 'usps' => 'USPS' ), $this->getOption( WPS_TOFW_Integrations_Manager::SEEN_CARRIERS_OPTION ) );
+	}
+
+	/**
 	 * The same note reported twice (note_added + wp_insert_comment) is handled once.
 	 */
 	public function test_same_note_is_handled_once() {
