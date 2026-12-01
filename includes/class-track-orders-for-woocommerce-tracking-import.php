@@ -765,6 +765,9 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 	 */
 	private static function acquire_lock( $job_id ) {
 		global $wpdb;
+		if ( ! is_object( $wpdb ) ) {
+			return true; // No database object (e.g. isolated unit tests): nothing to lock against.
+		}
 		$name = self::LOCK_OPTION_PREFIX . preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $job_id ) );
 		$now  = time();
 
@@ -791,6 +794,9 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 	 */
 	private static function release_lock( $job_id ) {
 		global $wpdb;
+		if ( ! is_object( $wpdb ) ) {
+			return;
+		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION_PREFIX . preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $job_id ) ) ) );
 	}
