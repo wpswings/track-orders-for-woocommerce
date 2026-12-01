@@ -835,8 +835,15 @@ class Track_Orders_For_Woocommerce_Wismo {
 	 * @return array
 	 */
 	public function support() {
+		// A cleared "Support e-mail" setting means no e-mail is shown. The site
+		// admin e-mail is only the default before the settings were ever saved
+		// (it is what the settings screen pre-fills).
+		$email = get_option( self::OPT . 'support_email', false );
+		if ( false === $email || null === $email ) {
+			$email = get_option( 'admin_email', '' );
+		}
 		return array(
-			'email' => sanitize_email( self::opt( 'support_email', get_option( 'admin_email' ) ) ),
+			'email' => sanitize_email( (string) $email ),
 			'url'   => esc_url_raw( self::opt( 'support_url', '' ) ),
 		);
 	}
