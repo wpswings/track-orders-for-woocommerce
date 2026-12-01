@@ -68,6 +68,14 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 	const OPTION_PENDING_DIGEST = 'wps_tofw_delivery_alerts_pending_digest';
 
 	/**
+	 * Option: fingerprints of the issues in the pending digest (order_id => fingerprints),
+	 * marked as sent on the orders only once the digest email went out.
+	 *
+	 * @since 1.3.0
+	 */
+	const OPTION_PENDING_FINGERPRINTS = 'wps_tofw_delivery_alerts_pending_fingerprints';
+
+	/**
 	 * Daily stats table schema version.
 	 *
 	 * @since 1.3.0
@@ -429,10 +437,11 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 			$status = 'cancelled';
 		} elseif ( in_array( $wc_status, $this->wps_tofw_get_exception_statuses(), true ) ) {
 			$status = 'exception';
+		} elseif ( 'completed' === $order_status ) {
+			// A completed order is done: an older carrier status (e.g. "In transit") must not keep it in transit / late.
+			$status = 'delivered';
 		} elseif ( '' !== $carrier && 'not_shipped' !== $carrier ) {
 			$status = $carrier;
-		} elseif ( 'completed' === $order_status ) {
-			$status = 'delivered';
 		} elseif ( 'not_shipped' === $carrier ) {
 			// Carrier only has the label / no scan yet.
 			$status = 'not_shipped';
@@ -827,6 +836,7 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		}
 		$this->wps_tofw_prune_active_alerts();
 		update_option( self::OPTION_PENDING_DIGEST, array(), false );
+		update_option( self::OPTION_PENDING_FINGERPRINTS, array(), false );
 		$this->wps_tofw_process_alert_batch( 1 );
 	}
 
@@ -890,6 +900,8 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		$active  = is_array( $active ) ? $active : array();
 		$pending = get_option( self::OPTION_PENDING_DIGEST, array() );
 		$pending = is_array( $pending ) ? $pending : array();
+		$prints  = get_option( self::OPTION_PENDING_FINGERPRINTS, array() );
+		$prints  = is_array( $prints ) ? $prints : array();
 
 		foreach ( $orders as $order ) {
 			$order_id = $order->get_id();
@@ -908,16 +920,17 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 			$sent = $order->get_meta( self::META_ALERTS_SENT );
 			$sent = is_array( $sent ) ? $sent : array();
 			$new  = array();
+			$fps  = array();
 			foreach ( $issues as $key => $issue ) {
 				if ( ! in_array( $issue['fingerprint'], $sent, true ) ) {
 					$new[ $key ] = $issue['label'];
-					$sent[]      = $issue['fingerprint'];
+					$fps[]       = $issue['fingerprint'];
 				}
 			}
 			if ( ! empty( $new ) ) {
+				// Marked as sent only after the digest email went out (see wps_tofw_mark_alerts_sent()).
 				$pending[ $order_id ] = $new;
-				$order->update_meta_data( self::META_ALERTS_SENT, array_slice( array_unique( $sent ), -20 ) );
-				$order->save_meta_data();
+				$prints[ $order_id ]  = $fps;
 			}
 		}
 
@@ -937,13 +950,35 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 
 		if ( count( $orders ) === self::BATCH_SIZE && $page < $max_pages && function_exists( 'as_enqueue_async_action' ) ) {
 			update_option( self::OPTION_PENDING_DIGEST, $pending, false );
+			update_option( self::OPTION_PENDING_FINGERPRINTS, $prints, false );
 			as_enqueue_async_action( self::BATCH_HOOK, array( $page + 1 ), self::AS_GROUP );
 			return;
 		}
 
 		update_option( self::OPTION_PENDING_DIGEST, array(), false );
-		if ( ! empty( $pending ) ) {
-			$this->wps_tofw_send_alert_email( $pending );
+		update_option( self::OPTION_PENDING_FINGERPRINTS, array(), false );
+		if ( ! empty( $pending ) && $this->wps_tofw_send_alert_email( $pending ) ) {
+			$this->wps_tofw_mark_alerts_sent( $prints );
+		}
+		// When the email fails nothing is marked, so the same alerts are sent again on the next run.
+	}
+
+	/**
+	 * Remember the alerted issue fingerprints on the orders so they are not emailed again.
+	 *
+	 * @since 1.3.0
+	 * @param array $prints order_id => fingerprints.
+	 */
+	protected function wps_tofw_mark_alerts_sent( $prints ) {
+		foreach ( (array) $prints as $order_id => $fps ) {
+			$order = wc_get_order( $order_id );
+			if ( ! $order ) {
+				continue;
+			}
+			$sent = $order->get_meta( self::META_ALERTS_SENT );
+			$sent = is_array( $sent ) ? $sent : array();
+			$order->update_meta_data( self::META_ALERTS_SENT, array_slice( array_values( array_unique( array_merge( $sent, (array) $fps ) ) ), -20 ) );
+			$order->save_meta_data();
 		}
 	}
 

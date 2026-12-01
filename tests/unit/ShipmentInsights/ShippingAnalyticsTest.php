@@ -171,6 +171,37 @@ class ShippingAnalyticsTest extends InsightsTestCase {
 	}
 
 	/**
+	 * A completed order whose last carrier status was "In transit" counts as delivered, not late (GitHub #127).
+	 */
+	public function test_completed_order_with_stale_in_transit_status_counts_as_delivered() {
+		$this->setOptions( array( 'wps_tofw_delivery_alerts_expected_days' => 5 ) );
+		$now          = time();
+		$this->orders = array(
+			$this->order(
+				array(
+					'id'     => 1,
+					'status' => 'completed',
+					'meta'   => array(
+						'wps_tofw_selected_shipping_service' => 'ups',
+						'wps_tofw_carrier_status'            => 'in_transit',
+						'wps_tofw_package_tracking_number'   => 'TRK1',
+						'wps_tofw_shipped_at'                => $now - 20 * DAY_IN_SECONDS,
+						'wps_tofw_delivered_at'              => $now - 17 * DAY_IN_SECONDS,
+					),
+				)
+			),
+		);
+
+		$report = $this->insights->wps_tofw_get_analytics( $this->range(), true );
+
+		$this->assertSame( 1, $report['status_counts']['delivered'] );
+		$this->assertSame( 0, $report['status_counts']['in_transit'] );
+		$this->assertSame( 0, $report['late_count'] );
+		$this->assertSame( array(), $report['late'] );
+		$this->assertSame( 3.0, $report['carriers']['Ups']['avg_days'] );
+	}
+
+	/**
 	 * Query is limited to orders created in the range.
 	 */
 	public function test_analytics_queries_orders_created_in_range() {

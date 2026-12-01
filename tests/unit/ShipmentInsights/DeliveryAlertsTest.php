@@ -193,6 +193,102 @@ class DeliveryAlertsTest extends InsightsTestCase {
 	}
 
 	/**
+	 * A completed order whose last carrier status was "In transit" leaves the alert list (GitHub #127).
+	 */
+	public function test_completed_order_with_stale_carrier_status_is_pruned() {
+		$order        = $this->order(
+			array(
+				'id'   => 402,
+				'meta' => array(
+					'wps_tofw_shipped_at'              => time() - 10 * DAY_IN_SECONDS,
+					'wps_tofw_carrier_status'          => 'in_transit',
+					'wps_tofw_package_tracking_number' => 'TRK402',
+				),
+			)
+		);
+		$this->orders = array( $order );
+		$this->insights->wps_tofw_run_daily_check();
+		$this->assertArrayHasKey( 402, $this->getOption( 'wps_tofw_delivery_active_alerts' ) );
+
+		$order->shouldReceive( 'get_status' )->andReturn( 'completed' );
+		$this->orders = array();
+		$this->insights->wps_tofw_run_daily_check();
+
+		$this->assertSame( array(), $this->getOption( 'wps_tofw_delivery_active_alerts' ) );
+	}
+
+	/**
+	 * When the email fails the alert is not marked as sent, so the next run sends it again (GitHub #127).
+	 */
+	public function test_failed_email_is_retried_on_next_run() {
+		$fail  = true;
+		$mails = &$this->mails;
+		Functions\when( 'wp_mail' )->alias(
+			static function ( $to, $subject, $body ) use ( &$mails, &$fail ) {
+				if ( $fail ) {
+					return false;
+				}
+				$mails[] = compact( 'to', 'subject', 'body' );
+				return true;
+			}
+		);
+		$this->orders = array( $this->lateOrder( 901 ) );
+
+		$this->insights->wps_tofw_run_daily_check();
+		$this->assertSame( array(), $this->mails );
+		$this->assertNull( $this->getOrderMeta( 901, 'wps_tofw_delivery_alerts_sent' ), 'not marked as sent after a failed email' );
+		$this->assertArrayHasKey( 901, $this->getOption( 'wps_tofw_delivery_active_alerts' ), 'still shown as active' );
+
+		$fail = false;
+		$this->insights->wps_tofw_run_daily_check();
+		$this->assertCount( 1, $this->mails, 'the missed alert is sent on the next run' );
+		$this->assertStringContainsString( '#901', $this->mails[0]['body'] );
+		$this->assertCount( 1, (array) $this->getOrderMeta( 901, 'wps_tofw_delivery_alerts_sent' ) );
+
+		$this->insights->wps_tofw_run_daily_check();
+		$this->assertCount( 1, $this->mails, 'and only once' );
+	}
+
+	/**
+	 * Successful email marks every alerted issue; previously sent fingerprints are kept.
+	 */
+	public function test_successful_email_marks_new_fingerprints_and_keeps_old_ones() {
+		$order = $this->lateOrder( 902 );
+		$order->update_meta_data( 'wps_tofw_delivery_alerts_sent', array( 'old-fingerprint' ) );
+		$this->orders = array( $order );
+
+		$this->insights->wps_tofw_run_daily_check();
+
+		$sent = $this->getOrderMeta( 902, 'wps_tofw_delivery_alerts_sent' );
+		$this->assertCount( 1, $this->mails );
+		$this->assertSame( 'old-fingerprint', $sent[0] );
+		$this->assertStringStartsWith( 'expected_days:', $sent[1] );
+		$this->assertSame( array(), $this->getOption( 'wps_tofw_delivery_alerts_pending_fingerprints' ) );
+	}
+
+	/**
+	 * Nothing is marked while the digest is still being collected over several batches.
+	 */
+	public function test_fingerprints_wait_for_the_last_batch() {
+		for ( $i = 1; $i <= 100; $i++ ) {
+			$this->orders[] = $this->order( array( 'id' => 2000 + $i ) );
+		}
+		$this->orders[0] = $this->lateOrder( 2001 );
+		Functions\when( 'as_enqueue_async_action' )->justReturn( 1 );
+
+		$this->insights->wps_tofw_process_alert_batch( 1 );
+
+		$this->assertNull( $this->getOrderMeta( 2001, 'wps_tofw_delivery_alerts_sent' ) );
+		$this->assertArrayHasKey( 2001, $this->getOption( 'wps_tofw_delivery_alerts_pending_fingerprints' ) );
+
+		$this->orders = array();
+		$this->insights->wps_tofw_process_alert_batch( 2 );
+
+		$this->assertCount( 1, $this->mails );
+		$this->assertCount( 1, (array) $this->getOrderMeta( 2001, 'wps_tofw_delivery_alerts_sent' ) );
+	}
+
+	/**
 	 * Deleted orders are pruned too.
 	 */
 	public function test_deleted_orders_are_pruned() {
