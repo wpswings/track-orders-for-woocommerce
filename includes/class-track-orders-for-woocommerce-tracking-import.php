@@ -95,6 +95,20 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 	const MAX_JOB_AGE_DAYS = 3;
 
 	/**
+	 * Option name prefix of the per-job processing lock.
+	 *
+	 * @var string
+	 */
+	const LOCK_OPTION_PREFIX = 'wps_tofw_tracking_import_lock_';
+
+	/**
+	 * Seconds after which a processing lock is considered stale (the run died).
+	 *
+	 * @var int
+	 */
+	const LOCK_TTL = 300;
+
+	/**
 	 * Plugin version (asset versioning).
 	 *
 	 * @var string
@@ -157,7 +171,7 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 					'uploading'     => __( 'Uploading and reading file...', 'track-orders-for-woocommerce' ),
 					'validating'    => __( 'Validating rows', 'track-orders-for-woocommerce' ),
 					'importing'     => __( 'Importing', 'track-orders-for-woocommerce' ),
-					'queued'        => __( 'Queued, waiting for the background processor...', 'track-orders-for-woocommerce' ),
+					'queued'        => __( 'Starting the import... Keep this page open to finish faster; the import also continues in the background if you leave.', 'track-orders-for-woocommerce' ),
 					'completed'     => __( 'Import completed.', 'track-orders-for-woocommerce' ),
 					'rows'          => __( 'Rows', 'track-orders-for-woocommerce' ),
 					'valid'         => __( 'Valid', 'track-orders-for-woocommerce' ),
@@ -599,6 +613,30 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 	 * @param int    $batch Batch index.
 	 */
 	public function process_batch( $job_id, $batch = 0 ) {
+		if ( ! self::get_job( $job_id ) ) {
+			return; // Unknown job.
+		}
+
+		// The batch can be run by Action Scheduler and by the progress poll: only one at a time.
+		if ( ! self::acquire_lock( $job_id ) ) {
+			return;
+		}
+
+		try {
+			$this->run_batch( $job_id, $batch );
+		} finally {
+			self::release_lock( $job_id );
+		}
+	}
+
+	/**
+	 * Process one batch (the caller holds the job lock).
+	 *
+	 * @param string $job_id Job id.
+	 * @param int    $batch Batch index.
+	 */
+	private function run_batch( $job_id, $batch ) {
+		// Read the job after taking the lock so a batch finished meanwhile is not run again.
 		$job = self::get_job( $job_id );
 		if ( ! $job || ! in_array( $job['status'], array( 'queued', 'processing' ), true ) || (int) $batch !== (int) $job['next_batch'] || ! isset( $job['queue'][ $batch ] ) ) {
 			return; // Unknown, finished, or stale/duplicated action.
@@ -707,13 +745,54 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 			wp_send_json_error( array( 'message' => __( 'Import job not found.', 'track-orders-for-woocommerce' ) ) );
 		}
 
-		// Fallback when Action Scheduler is not available: process one batch per poll.
-		if ( ! function_exists( 'as_enqueue_async_action' ) && in_array( $job['status'], array( 'queued', 'processing' ), true ) ) {
+		// Action Scheduler runs async actions through WP-Cron / the next admin page load, which can
+		// take a minute on low-traffic sites. While the import screen is open, process the next batch
+		// in this request (the job lock prevents running a batch twice). Without Action Scheduler
+		// this is the only processor.
+		if ( in_array( $job['status'], array( 'queued', 'processing' ), true ) ) {
 			$this->process_batch( $job['id'], $job['next_batch'] );
 			$job = self::get_job( $job['id'] );
 		}
 
 		wp_send_json_success( $this->get_progress( $job ) );
+	}
+
+	/**
+	 * Take the processing lock of a job (atomic insert; stale locks are taken over).
+	 *
+	 * @param string $job_id Job id.
+	 * @return bool True when the lock was acquired.
+	 */
+	private static function acquire_lock( $job_id ) {
+		global $wpdb;
+		$name = self::LOCK_OPTION_PREFIX . preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $job_id ) );
+		$now  = time();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- atomic lock, must bypass the options cache.
+		if ( $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $name, (string) $now ) ) ) {
+			return true;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$since = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name ) );
+		if ( '' !== $since && (int) $since > $now - self::LOCK_TTL ) {
+			return false; // Another request is processing this job.
+		}
+
+		// Stale lock left by a run that died: take it over (only one request can win the update).
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return (bool) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", (string) $now, $name, $since ) );
+	}
+
+	/**
+	 * Release the processing lock of a job.
+	 *
+	 * @param string $job_id Job id.
+	 */
+	private static function release_lock( $job_id ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION_PREFIX . preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $job_id ) ) ) );
 	}
 
 	/**
