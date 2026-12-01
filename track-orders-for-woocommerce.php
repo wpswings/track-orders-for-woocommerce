@@ -135,6 +135,7 @@ if (in_array('woocommerce/woocommerce.php', get_option('active_plugins', array()
 	 * admin-specific hooks, and public-facing site hooks.
 	 */
 	require plugin_dir_path(__FILE__) . 'includes/class-track-orders-for-woocommerce.php';
+	require plugin_dir_path(__FILE__) . 'includes/class-wps-tofw-theme-compat.php';
 	require plugin_dir_path(__FILE__) . 'includes/class-wps-tofw-guest-track-form.php';
 	require plugin_dir_path(__FILE__) . 'integration/class-track-orders-for-woocommerce-with-fedex.php';
 

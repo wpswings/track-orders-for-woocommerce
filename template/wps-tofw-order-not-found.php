@@ -34,7 +34,7 @@ if ( ! empty( $wps_tofw_not_found_back_url ) ) {
  */
 $wps_tofw_not_found_message = apply_filters( 'wps_tofw_track_order_not_found_message', $wps_tofw_not_found_message );
 
-get_header( 'shop' );
+Wps_Tofw_Theme_Compat::header( 'shop' );
 
 /**
  * Add content.
@@ -53,4 +53,4 @@ do_action( 'woocommerce_before_main_content' );
  * @since 1.0.0
  */
 do_action( 'woocommerce_after_main_content' );
-get_footer( 'shop' );
+Wps_Tofw_Theme_Compat::footer( 'shop' );

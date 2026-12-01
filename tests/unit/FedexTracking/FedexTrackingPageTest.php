@@ -30,6 +30,8 @@ class FedexTrackingPageTest extends TestCase {
 		parent::set_up();
 		$this->stubCommonWpFunctions();
 		$this->setOptions();
+		$this->requirePluginFile( 'includes/class-wps-tofw-theme-compat.php' );
+		Functions\when( 'wp_is_block_theme' )->justReturn( false );
 		Functions\when( 'get_header' )->justReturn( null );
 		Functions\when( 'get_footer' )->justReturn( null );
 		Functions\when( 'absint' )->alias(

@@ -14,7 +14,7 @@ if ( $current_user_id > 0 ) {
 	exit;
 }
 
-get_header( 'shop' );
+Wps_Tofw_Theme_Compat::header( 'shop' );
 
 /**
  * Woocommerce_before_main_content hook.
@@ -73,4 +73,4 @@ do_action( 'woocommerce_after_main_content' );
  * @hooked woocommerce_get_sidebar - 10
 */
 
-get_footer( 'shop' );
+Wps_Tofw_Theme_Compat::footer( 'shop' );

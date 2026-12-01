@@ -84,7 +84,7 @@ if (true == $allowed) {
 	header('Location: ' . $track_order_url);
 }
 
-get_header('shop');
+Wps_Tofw_Theme_Compat::header( 'shop' );
 
 /**
  * Add content.
@@ -94,35 +94,15 @@ get_header('shop');
 do_action('woocommerce_before_main_content');
 
 
-if ('on' !== $wps_tofw_enable_track_order_popup) {
-	get_header('shop');
-
-	/**
-	 * Add content.
-	 *
-	 * @since 1.0.0
-	 */
-	do_action('woocommerce_before_main_content');
-} elseif ('on' == $wps_tofw_enable_track_order_popup && $current_user_id > 0 && 0 != $order_id && '' != $order_id && null != $order_id) { ?>
-
-<?php
-
-
+// The header and woocommerce_before_main_content (wrapper + breadcrumb) are output once above;
+// outputting them again here duplicated the breadcrumb and left an unclosed content wrapper.
+if ('on' == $wps_tofw_enable_track_order_popup && $current_user_id > 0 && 0 != $order_id && '' != $order_id && null != $order_id) {
 	/**
 	 * Add content.
 	 *
 	 * @since 1.0.0
 	 */
 	do_action('mwb_tyo_before_popup');
-} else {
-	get_header('shop');
-
-	/**
-	 * Add content.
-	 *
-	 * @since 1.0.0
-	 */
-	do_action('woocommerce_before_main_content');
 }
 
 /**
@@ -1232,7 +1212,7 @@ if ('on' == $wps_tofw_enable_track_order_popup) {
 	 * @since 1.0.0
 	 */
 	do_action('woocommerce_after_main_content');
-	get_footer('shop');
+	Wps_Tofw_Theme_Compat::footer( 'shop' );
 } elseif ('on' == $wps_tofw_enable_track_order_popup && $current_user_id > 0 && 0 != $order_id && '' != $order_id && null != $order_id) {
 	/**
 	 * Add content.
@@ -1248,5 +1228,5 @@ if ('on' == $wps_tofw_enable_track_order_popup) {
 	 * @since 1.0.0
 	 */
 	do_action('woocommerce_after_main_content');
-	get_footer('shop');
+	Wps_Tofw_Theme_Compat::footer( 'shop' );
 }

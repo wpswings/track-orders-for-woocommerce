@@ -83,7 +83,7 @@ if ( true == $allowed ) {
 	header( 'Location: ' . $track_order_url );
 }
 
-get_header( 'shop' );
+Wps_Tofw_Theme_Compat::header( 'shop' );
 
 /**
  * Add content.
@@ -1057,7 +1057,7 @@ if ( 'on' == $wps_tofw_enable_track_order_popup ) {
 	 * @since 1.0.0
 	 */
 	do_action( 'woocommerce_after_main_content' );
-	get_footer( 'shop' );
+	Wps_Tofw_Theme_Compat::footer( 'shop' );
 } elseif ( 'on' == $wps_tofw_enable_track_order_popup && $current_user_id > 0 && 0 != $order_id && '' != $order_id && null != $order_id ) {
 
 	/**
@@ -1074,6 +1074,6 @@ if ( 'on' == $wps_tofw_enable_track_order_popup ) {
 	 * @since 1.0.0
 	 */
 	do_action( 'woocommerce_after_main_content' );
-	get_footer( 'shop' );
+	Wps_Tofw_Theme_Compat::footer( 'shop' );
 }
 ?>

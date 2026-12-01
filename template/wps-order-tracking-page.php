@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-get_header( 'shop' );
+Wps_Tofw_Theme_Compat::header( 'shop' );
 
 
 /**
@@ -104,5 +104,5 @@ if ( $flag ) {
  * @since 1.0.0
  */
 do_action( 'woocommerce_after_main_content' );
-get_footer( 'shop' );
+Wps_Tofw_Theme_Compat::footer( 'shop' );
 ?>

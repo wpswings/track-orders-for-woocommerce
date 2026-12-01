@@ -76,6 +76,9 @@ class OrderNotFoundTest extends TestCase {
 		);
 		Functions\when( 'wc_get_order_statuses' )->justReturn( array( 'wc-processing' => 'Processing' ) );
 		Functions\when( 'get_header' )->justReturn( null );
+		// The page header/footer go through the theme helper (#116); a classic theme calls get_header().
+		$this->requirePluginFile( 'includes/class-wps-tofw-theme-compat.php' );
+		Functions\when( 'wp_is_block_theme' )->justReturn( false );
 		Functions\when( 'get_footer' )->justReturn( null );
 		Functions\when( 'wp_verify_nonce' )->justReturn( false );
 		Functions\when( 'wps_tofw_can_view_order' )->alias(
