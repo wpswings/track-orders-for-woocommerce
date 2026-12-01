@@ -1639,7 +1639,7 @@ class Track_Orders_For_Woocommerce_Admin {
 						}
 						?>
 					</select>
-					<input type="hidden" name="wps_tofw_selected_shipping_services_nonce_name" value="<?php wp_create_nonce( 'wps_tofw_selected_shipping_services_nonce' ); ?>">
+					<?php wp_nonce_field( 'wps_tofw_selected_shipping_services_nonce', 'wps_tofw_selected_shipping_services_nonce_name', false ); ?>
 				</div>
 				<div class="wps_tofw_ship_tracking_wrapper">
 					<label for="wps_tofw_user_tracking_number"><?php esc_html_e( 'Tracking Number', 'track-orders-for-woocommerce' ); ?></label>
@@ -1649,6 +1649,7 @@ class Track_Orders_For_Woocommerce_Admin {
 			} elseif ( 'on' == $wps_tofwp_enable_track_17track_feature ) {
 				?>
 				<div class="wps_tyo_ship_tracking_wrapper">
+					<?php wp_nonce_field( 'wps_tofw_selected_shipping_services_nonce', 'wps_tofw_selected_shipping_services_nonce_name', false ); ?>
 					<label for="wps_tyo_user_tracking_number"><?php esc_html_e( '17Track Number', 'track-orders-for-woocommerce' ); ?></label>
 					<input type="text" name="wps_tofw_tracking_number" id="wps_tofw_tracking_number" value="<?php echo esc_attr( $wps_tofw_track_id ); ?>" placeholder="<?php esc_attr_e( 'Enter 17 Tracking Number', 'track-orders-for-woocommerce' ); ?>"></input>
 				</div>
@@ -1717,7 +1718,12 @@ class Track_Orders_For_Woocommerce_Admin {
 			$post_id = $order->id;
 			$order_obj = wc_get_order( $order->id );
 			$value_check = isset( $_POST['wps_tofw_selected_shipping_services_nonce_name'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_selected_shipping_services_nonce_name'] ) ) : '';
-			wp_verify_nonce( $value_check, 'wps_tofw_selected_shipping_services_nonce' );
+			// Only save what the admin posted from the tracking meta box; the
+			// multi-vendor manager uses the same nonce to keep that tracking
+			// from being overwritten by later vendor saves.
+			if ( ! wp_verify_nonce( $value_check, 'wps_tofw_selected_shipping_services_nonce' ) || ! current_user_can( 'edit_shop_orders' ) ) {
+				return;
+			}
 			if ( isset( $_POST['wps_tofw_selected_shipping_services'] ) && isset( $_POST['wps_tofw_tracking_number'] ) && sanitize_text_field( wp_unslash( $_POST['wps_tofw_tracking_number'] ) ) != '' && ! empty( sanitize_text_field( wp_unslash( $_POST['wps_tofw_selected_shipping_services'] ) ) ) ) {
 				// Same code path as the shipping-plugin auto import (meta + tracking email).
 				WPS_TOFW_Tracking_Service::save_tracking(
