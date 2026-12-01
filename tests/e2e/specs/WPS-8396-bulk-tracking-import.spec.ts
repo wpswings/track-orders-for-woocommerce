@@ -24,7 +24,7 @@ import {
 } from '../utils/wps-8396';
 
 const IMPORT_TAB = 'track-orders-for-woocommerce-tracking-import';
-const TRACKING_EMAIL_SUBJECT = 'Your Order Status for Order #';
+const TRACKING_EMAIL_SUBJECT = 'Your order #';
 
 interface Shipment {
 	id: string;

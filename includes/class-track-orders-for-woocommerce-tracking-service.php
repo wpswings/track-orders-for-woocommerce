@@ -700,7 +700,7 @@ class Track_Orders_For_Woocommerce_Tracking_Service {
 			return false;
 		}
 
-		$subject = __( 'Your Order Status for Order #', 'track-orders-for-woocommerce' ) . $order->get_id();
+		$subject = self::get_tracking_email_subject( $order, $shipment );
 
 		/**
 		 * Filter the tracking e-mail body (full HTML document).
@@ -716,7 +716,87 @@ class Track_Orders_For_Woocommerce_Tracking_Service {
 	}
 
 	/**
-	 * Tracking e-mail markup of the order edit screen flow, for one shipment.
+	 * Subject of the tracking e-mail, e.g. "Your order #17 has shipped".
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order    Order.
+	 * @param array    $shipment Shipment.
+	 * @return string
+	 */
+	public static function get_tracking_email_subject( $order, $shipment ) {
+		$subject = sprintf(
+			/* translators: %s: order number */
+			__( 'Your order #%s has shipped', 'track-orders-for-woocommerce' ),
+			$order->get_order_number()
+		);
+
+		/**
+		 * Filter the tracking e-mail subject.
+		 *
+		 * @since 1.3.0
+		 * @param string   $subject  Subject.
+		 * @param WC_Order $order    Order.
+		 * @param array    $shipment Shipment.
+		 */
+		return (string) apply_filters( 'wps_tofw_tracking_added_email_subject', $subject, $order, $shipment );
+	}
+
+	/**
+	 * Carrier tracking page URL for a tracking number.
+	 *
+	 * Known carriers use their public tracking page (same URLs as the vendor shipments and the
+	 * WISMO assistant); otherwise 17TRACK when that integration is enabled, otherwise the
+	 * tracking URL saved on the order (enhanced tracking). Empty when none is known.
+	 *
+	 * @since 1.3.0
+	 * @param string   $carrier         Carrier / shipping service key.
+	 * @param string   $tracking_number Tracking number.
+	 * @param WC_Order $order           Order.
+	 * @return string
+	 */
+	public static function get_tracking_url( $carrier, $tracking_number, $order ) {
+		$templates = array(
+			'fedex'          => 'https://www.fedex.com/fedextrack/?trknbr=%s',
+			'ups'            => 'https://www.ups.com/track?tracknum=%s',
+			'usps'           => 'https://tools.usps.com/go/TrackConfirmAction?tLabels=%s',
+			'dhl'            => 'https://www.dhl.com/global-en/home/tracking/tracking-express.html?submit=1&tracking-id=%s',
+			'canada_post'    => 'https://www.canadapost-postescanada.ca/track-reperage/en#/search?searchFor=%s',
+			'royal_mail'     => 'https://www.royalmail.com/track-your-item#/tracking-results/%s',
+			'australia_post' => 'https://auspost.com.au/mypost/track/#/details/%s',
+			'dpd'            => 'https://tracking.dpd.de/status/en_US/parcel/%s',
+		);
+
+		$key             = strtolower( trim( (string) $carrier ) );
+		$tracking_number = trim( (string) $tracking_number );
+		$url             = '';
+		if ( '' !== $tracking_number ) {
+			if ( isset( $templates[ $key ] ) ) {
+				$url = sprintf( $templates[ $key ], rawurlencode( $tracking_number ) );
+			} elseif ( 'on' === get_option( 'wps_tofwp_enable_17track_integration', '' ) ) {
+				$url = 'https://t.17track.net/en#nums=' . rawurlencode( $tracking_number );
+			} else {
+				$enhanced = (string) $order->get_meta( 'wps_tofw_enhanced_order_company', true );
+				if ( 0 === stripos( $enhanced, 'http' ) ) {
+					$url = $enhanced;
+				}
+			}
+		}
+
+		/**
+		 * Filter the carrier tracking URL used in the tracking e-mail.
+		 *
+		 * @since 1.3.0
+		 * @param string   $url             URL ('' when unknown).
+		 * @param string   $carrier         Carrier key.
+		 * @param string   $tracking_number Tracking number.
+		 * @param WC_Order $order           Order.
+		 */
+		return (string) apply_filters( 'wps_tofw_tracking_url', $url, $carrier, $tracking_number, $order );
+	}
+
+	/**
+	 * Tracking e-mail markup for one shipment: order number, carrier, tracking number and a
+	 * "Track your package" button.
 	 *
 	 * @since 1.3.0
 	 * @param WC_Order $order Order.
@@ -724,141 +804,115 @@ class Track_Orders_For_Woocommerce_Tracking_Service {
 	 * @return string
 	 */
 	public static function get_tracking_email_html( $order, $shipment ) {
-		$order_id            = $order->get_id();
-		$wps_tracking_url    = (string) $order->get_meta( 'wps_tofw_enhanced_order_company', true );
-		$wps_tracking_number = (string) $order->get_meta( 'wps_tofw_enhanced_tracking_no', true );
-		$mail_header         = __( 'Current Order Status is ', 'track-orders-for-woocommerce' ) . wc_get_order_status_name( $order->get_status() );
-		$mail_footer         = '';
+		$tracking_number = isset( $shipment['tracking_number'] ) ? (string) $shipment['tracking_number'] : '';
+		$carrier_key     = isset( $shipment['carrier'] ) ? (string) $shipment['carrier'] : '';
+		$carrier_label   = self::get_carrier_display_label( $carrier_key, isset( $shipment['carrier_label'] ) && '' !== (string) $shipment['carrier_label'] ? (string) $shipment['carrier_label'] : $carrier_key );
+		$tracking_url    = self::get_tracking_url( $carrier_key, $tracking_number, $order );
+		$cell            = 'padding:10px 12px;border:1px solid #e5e5e5;text-align:left;';
 
-		$message = '<html>
-				<body>
-					<style>
-						body {
-							box-shadow: 2px 2px 10px #ccc;
-							color: #767676;
-							font-family: Arial,sans-serif;
-							margin: 80px auto;
-							max-width: 700px;
-							padding-bottom: 30px;
-							width: 100%;
-						}
+		$rows = array(
+			__( 'Order number', 'track-orders-for-woocommerce' )    => '#' . $order->get_order_number(),
+			__( 'Carrier', 'track-orders-for-woocommerce' )         => $carrier_label,
+			__( 'Tracking number', 'track-orders-for-woocommerce' ) => $tracking_number,
+		);
+		if ( ! empty( $shipment['ship_date'] ) ) {
+			$rows[ __( 'Ship date', 'track-orders-for-woocommerce' ) ] = (string) $shipment['ship_date'];
+		}
 
-						h2 {
-							font-size: 30px;
-							margin-top: 0;
-							color: #fff;
-							padding: 40px;
-							background-color: #557da1;
-						}
+		$message  = '<html><body style="margin:0;padding:0;background:#f6f6f6;">';
+		$message .= '<div style="max-width:600px;margin:30px auto;background:#fff;color:#3c3c3c;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;">';
+		$message .= '<div style="padding:30px 40px;background-color:#557da1;color:#fff;font-size:26px;font-weight:300;">' . esc_html__( 'Your order is on its way', 'track-orders-for-woocommerce' ) . '</div>';
+		$message .= '<div style="padding:30px 40px;">';
+		$message .= '<p>' . esc_html(
+			sprintf(
+				/* translators: %s: order number */
+				__( 'Good news! Your order #%s has shipped.', 'track-orders-for-woocommerce' ),
+				$order->get_order_number()
+			)
+		) . '</p>';
+		$message .= '<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%;margin:20px 0;"><tbody>';
+		foreach ( $rows as $label => $value ) {
+			if ( '' === (string) $value ) {
+				continue;
+			}
+			$message .= '<tr><th style="' . $cell . 'width:40%;">' . esc_html( $label ) . '</th><td style="' . $cell . '">' . esc_html( $value ) . '</td></tr>';
+		}
+		$message .= '</tbody></table>';
 
-						h4 {
-							color: #557da1;
-							font-size: 20px;
-							margin-bottom: 10px;
-						}
-
-						.content {
-							padding: 0 40px;
-						}
-
-						.Customer-detail ul li p {
-							margin: 0;
-						}
-
-						.details .Shipping-detail {
-							width: 40%;
-							float: right;
-						}
-
-						.details .Billing-detail {
-							width: 60%;
-							float: left;
-						}
-
-						.details .Shipping-detail ul li,.details .Billing-detail ul li {
-							list-style-type: none;
-							margin: 0;
-						}
-
-						.details .Billing-detail ul,.details .Shipping-detail ul {
-							margin: 0;
-							padding: 0;
-						}
-
-						.clear {
-							clear: both;
-						}
-
-						table,td,th {
-							border: 2px solid #ccc;
-							padding: 15px;
-							text-align: left;
-						}
-
-						table {
-							border-collapse: collapse;
-							width: 100%;
-						}
-
-						.info {
-							display: inline-block;
-						}
-
-						.bold {
-							font-weight: bold;
-						}
-
-						.footer {
-							margin-top: 30px;
-							text-align: center;
-							color: #99B1D8;
-							font-size: 12px;
-						}
-						dl.variation dd {
-							font-size: 12px;
-							margin: 0;
-						}
-					</style>
-
-					<div style="padding: 36px 48px; background-color:#557DA1;color: #fff; font-size: 30px; font-weight: 300; font-family:helvetica;" class="header">
-						' . esc_html( $mail_header ) . '
-					</div>
-
-					<div class="content">
-
-						<div class="Order">
-							<h4>Order #' . esc_html( $order_id ) . '</h4>
-							<table>
-								<tbody>
-									<tr>
-										<th>' . esc_html__( 'Order Id', 'track-orders-for-woocommerce' ) . '</th>
-										<th>' . esc_html__( 'Tracking Number ', 'track-orders-for-woocommerce' ) . '</th>
-									</tr>';
-		$message .= '<tr>
-									<td>' . esc_html( $order_id ) . '</td>
-									<td>' . esc_html( $shipment['tracking_number'] ) . '</td>
-								</tr>';
-		$message .= '</tbody>
-							</table>';
-		if ( ! empty( $shipment['items'] ) ) {
+		if ( ! empty( $shipment['items'] ) && is_array( $shipment['items'] ) ) {
 			$list = array();
 			foreach ( $shipment['items'] as $item ) {
 				$list[] = esc_html( $item['name'] ) . ' &times; ' . absint( $item['qty'] );
 			}
 			$message .= '<p>' . esc_html__( 'Items in this shipment', 'track-orders-for-woocommerce' ) . ': ' . implode( ', ', $list ) . '</p>';
 		}
-		$message .= '<div>
-								<a href="' . esc_url( $wps_tracking_url ) . '">' . esc_html( $wps_tracking_number ) . '</a>
-							</div>
-						</div>
-					</div>
-					<div style="text-align: center; padding: 10px;" class="footer">
-						' . $mail_footer . '
-					</div>
-				</body>
-				</html>';
+
+		if ( '' !== $tracking_url ) {
+			$message .= '<p style="margin:30px 0;text-align:center;"><a href="' . esc_url( $tracking_url ) . '" style="display:inline-block;padding:12px 24px;background-color:#557da1;color:#fff;text-decoration:none;border-radius:4px;font-weight:bold;">' . esc_html__( 'Track your package', 'track-orders-for-woocommerce' ) . '</a></p>';
+			$message .= '<p style="font-size:12px;color:#767676;">' . esc_html__( 'If the button does not work, copy this link into your browser:', 'track-orders-for-woocommerce' ) . ' <a href="' . esc_url( $tracking_url ) . '" style="color:#557da1;">' . esc_html( $tracking_url ) . '</a></p>';
+		} elseif ( '' !== $carrier_label ) {
+			$message .= '<p>' . esc_html(
+				sprintf(
+					/* translators: %s: carrier name */
+					__( 'Use the tracking number above on the %s website to follow your package.', 'track-orders-for-woocommerce' ),
+					$carrier_label
+				)
+			) . '</p>';
+		}
+
+		$message .= '</div></div></body></html>';
 
 		return $message;
+	}
+
+	/**
+	 * Readable carrier name: a label that is just the lower-case service key (e.g. "usps",
+	 * "canada_post") is replaced by the carrier's name; other labels are kept.
+	 *
+	 * @since 1.3.0
+	 * @param string $key   Carrier key.
+	 * @param string $label Carrier label.
+	 * @return string
+	 */
+	public static function get_carrier_display_label( $key, $label ) {
+		$label = (string) $label;
+		if ( '' === $label || strtolower( $label ) !== $label || strtolower( (string) $key ) !== $label ) {
+			return $label;
+		}
+		$names = array(
+			'fedex'          => 'FedEx',
+			'ups'            => 'UPS',
+			'usps'           => 'USPS',
+			'dhl'            => 'DHL',
+			'dpd'            => 'DPD',
+			'canada_post'    => 'Canada Post',
+			'royal_mail'     => 'Royal Mail',
+			'australia_post' => 'Australia Post',
+		);
+		return isset( $names[ $label ] ) ? $names[ $label ] : ucwords( str_replace( array( '_', '-' ), ' ', $label ) );
+	}
+
+	/**
+	 * Shipment array for the tracking saved in the legacy order keys (order edit screen and
+	 * shipping-plugin auto import), used to build the tracking e-mail.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order Order.
+	 * @return array
+	 */
+	public static function get_current_shipment( $order ) {
+		$carrier = self::normalize_carrier( (string) $order->get_meta( 'wps_tofw_selected_shipping_service', true ) );
+		$label   = (string) $order->get_meta( 'wps_tofw_selected_shipping_service_label', true );
+		if ( '' === $label ) {
+			$label = $carrier['label'];
+		}
+		return array(
+			'carrier'         => $carrier['key'],
+			'carrier_label'   => self::get_carrier_display_label( $carrier['key'], $label ),
+			'tracking_number' => (string) $order->get_meta( 'wps_tofw_package_tracking_number', true ),
+			'ship_date'       => '',
+			'items'           => array(),
+		);
 	}
 
 	/**
