@@ -483,7 +483,7 @@ class TextDomainAndPotTest extends TestCase {
 			'Order #%s'                 => array( 'Order #%s', 'common/class-track-orders-for-woocommerce-common.php' ),
 			'Subtotal:'                 => array( 'Subtotal:', 'common/class-track-orders-for-woocommerce-common.php' ),
 			'Send Delay Email to Admin' => array( 'Send Delay Email to Admin', 'admin/class-track-orders-for-woocommerce-admin.php' ),
-			'JS Shortcode Output:'      => array( 'Shortcode Output:', 'admin/js/tofw-embed-block.js' ),
+			'JS deprecated notice'      => array( 'This block is deprecated. Please use the Track Order block instead.', 'admin/js/tofw-embed-block.js' ),
 			'JS WPSwings Tracking Info' => array( 'WPSwings Tracking Info', 'admin/js/tofw-embed-block.js' ),
 		);
 	}
