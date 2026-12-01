@@ -226,7 +226,8 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 	 */
 	public static function map_header( $header ) {
 		$aliases = array(
-			'order_id'        => array( 'order_id', 'order id', 'orderid', 'order', 'order_number', 'order number' ),
+			'order_id'        => array( 'order_id', 'order id', 'orderid', 'order' ),
+			'order_number'    => array( 'order_number', 'order number', 'order_no', 'order no', 'order #', 'order_num' ),
 			'carrier'         => array( 'carrier', 'shipping_service', 'shipping service', 'courier', 'provider' ),
 			'tracking_number' => array( 'tracking_number', 'tracking number', 'tracking', 'tracking_no', 'tracking no', 'tracking_id' ),
 			'ship_date'       => array( 'ship_date', 'ship date', 'shipped_date', 'date_shipped', 'shipping_date' ),
@@ -247,6 +248,10 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 		}
 
 		$missing = array_diff( array( 'order_id', 'carrier', 'tracking_number' ), array_keys( $map ) );
+		if ( isset( $map['order_number'] ) ) {
+			// Orders can be identified by their visible order number instead of the ID.
+			$missing = array_diff( $missing, array( 'order_id' ) );
+		}
 		if ( ! empty( $missing ) ) {
 			return new WP_Error(
 				'wps_tofw_csv_missing_columns',
@@ -308,6 +313,9 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 				$data[ $column ] = isset( $map[ $column ], $cells[ $map[ $column ] ] ) ? sanitize_text_field( trim( (string) $cells[ $map[ $column ] ] ) ) : '';
 			}
 			$data['order_id'] = ltrim( $data['order_id'], '#' );
+			if ( isset( $map['order_number'] ) ) {
+				$data['order_number'] = isset( $cells[ $map['order_number'] ] ) ? ltrim( sanitize_text_field( trim( (string) $cells[ $map['order_number'] ] ) ), '#' ) : '';
+			}
 
 			$rows[] = array(
 				'line'   => $line,
@@ -412,7 +420,29 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 			$data   = $row['data'];
 			$errors = array();
 
-			if ( '' === $data['order_id'] || ! ctype_digit( $data['order_id'] ) ) {
+			// Visible order number (custom / sequential order numbers): resolve it to the order ID.
+			$order_number = isset( $data['order_number'] ) ? trim( (string) $data['order_number'] ) : '';
+			if ( '' !== $order_number ) {
+				$resolved = self::resolve_order_number( $order_number );
+				if ( is_wp_error( $resolved ) ) {
+					$errors = array_merge( $errors, $resolved->get_error_messages() );
+				} elseif ( '' !== $data['order_id'] && (string) $resolved !== $data['order_id'] ) {
+					$errors[] = sprintf(
+						/* translators: 1: order number, 2: order ID */
+						__( 'Order number %1$s does not belong to order ID %2$s.', 'track-orders-for-woocommerce' ),
+						$order_number,
+						$data['order_id']
+					);
+				} else {
+					$data['order_id']                      = (string) $resolved;
+					$job['rows'][ $i ]['data']['order_id'] = $data['order_id'];
+				}
+			}
+
+			if ( ! empty( $errors ) ) {
+				// Order could not be identified: nothing else to check.
+				$data['order_id'] = '';
+			} elseif ( '' === $data['order_id'] || ! ctype_digit( $data['order_id'] ) ) {
 				$errors[] = __( 'Order ID must be a number.', 'track-orders-for-woocommerce' );
 			} else {
 				$seen_key = $data['order_id'] . '|' . strtolower( $data['tracking_number'] );
@@ -459,6 +489,115 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 		}
 
 		wp_send_json_success( $response );
+	}
+
+	/**
+	 * Find the order whose visible order number (WC_Order::get_order_number()) is $number.
+	 *
+	 * Stores using custom or sequential order numbers show numbers that differ from the
+	 * internal ID. Candidates come from the `woocommerce_shortcode_order_tracking_order_id`
+	 * filter (used by sequential order number plugins to map a number to an ID), the order
+	 * number meta keys those plugins store, and finally the ID itself. A candidate is only
+	 * accepted when its get_order_number() equals $number, and exactly one order must match.
+	 *
+	 * @since 1.3.0
+	 * @param string $number Order number as shown to customers ("#" prefix allowed).
+	 * @return int|WP_Error Order ID or error.
+	 */
+	public static function resolve_order_number( $number ) {
+		$number = ltrim( trim( sanitize_text_field( (string) $number ) ), '#' );
+		if ( '' === $number ) {
+			return new WP_Error( 'wps_tofw_missing_order_number', __( 'Order number is required.', 'track-orders-for-woocommerce' ) );
+		}
+
+		/**
+		 * Short-circuit the order number lookup. Return an order ID (int) or a WP_Error.
+		 *
+		 * @since 1.3.0
+		 * @param int|WP_Error|null $order_id Null to use the default lookup.
+		 * @param string            $number   Order number.
+		 */
+		$pre = apply_filters( 'wps_tofw_tracking_import_pre_resolve_order_number', null, $number );
+		if ( null !== $pre ) {
+			return is_wp_error( $pre ) ? $pre : absint( $pre );
+		}
+
+		$candidates = array();
+
+		/**
+		 * Order number => order ID, as used by WooCommerce's order tracking shortcode.
+		 * Sequential order number plugins hook here.
+		 *
+		 * @since 1.3.0
+		 */
+		$filtered = apply_filters( 'woocommerce_shortcode_order_tracking_order_id', $number );
+		if ( is_numeric( $filtered ) && (int) $filtered > 0 ) {
+			$candidates[] = (int) $filtered;
+		}
+
+		/**
+		 * Order meta keys holding custom order numbers.
+		 *
+		 * @since 1.3.0
+		 * @param string[] $meta_keys Meta keys.
+		 */
+		$meta_keys = array_filter( (array) apply_filters( 'wps_tofw_tracking_import_order_number_meta_keys', array( '_order_number', '_order_number_formatted', '_alg_wc_full_custom_order_number', '_alg_wc_custom_order_number' ) ) );
+		if ( ! empty( $meta_keys ) && function_exists( 'wc_get_orders' ) ) {
+			$meta_query = array( 'relation' => 'OR' );
+			foreach ( $meta_keys as $meta_key ) {
+				$meta_query[] = array(
+					'key'   => (string) $meta_key,
+					'value' => $number,
+				);
+			}
+			$ids = wc_get_orders(
+				array(
+					'type'       => 'shop_order',
+					'limit'      => 10,
+					'return'     => 'ids',
+					'meta_query' => $meta_query, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+				)
+			);
+			foreach ( (array) $ids as $id ) {
+				$candidates[] = (int) ( is_object( $id ) && method_exists( $id, 'get_id' ) ? $id->get_id() : $id );
+			}
+		}
+
+		// Plain ID, only accepted when the order really shows this number.
+		if ( ctype_digit( $number ) ) {
+			$candidates[] = (int) $number;
+		}
+
+		$matches = array();
+		foreach ( array_unique( array_filter( $candidates ) ) as $id ) {
+			$order = wc_get_order( $id );
+			if ( ! $order || ! $order instanceof WC_Order || 'shop_order_refund' === $order->get_type() ) {
+				continue;
+			}
+			if ( 0 === strcasecmp( ltrim( (string) $order->get_order_number(), '#' ), $number ) ) {
+				$matches[ (int) $order->get_id() ] = true;
+			}
+		}
+
+		if ( empty( $matches ) ) {
+			return new WP_Error(
+				'wps_tofw_order_number_not_found',
+				/* translators: %s: order number */
+				sprintf( __( 'No order found with order number %s.', 'track-orders-for-woocommerce' ), $number ),
+				array( 'status' => 404 )
+			);
+		}
+
+		if ( count( $matches ) > 1 ) {
+			return new WP_Error(
+				'wps_tofw_order_number_ambiguous',
+				/* translators: 1: order number, 2: list of order IDs */
+				sprintf( __( 'Order number %1$s matches more than one order (IDs %2$s). Use the order_id column instead.', 'track-orders-for-woocommerce' ), $number, implode( ', ', array_keys( $matches ) ) ),
+				array( 'status' => 409 )
+			);
+		}
+
+		return (int) key( $matches );
 	}
 
 	/**
@@ -795,13 +934,17 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 			wp_die( esc_html__( 'Import job not found or expired.', 'track-orders-for-woocommerce' ) );
 		}
 
-		$rows = array( array_merge( array( 'line' ), self::COLUMNS, array( 'error' ) ) );
+		// The order_number column is kept so the report can be fixed and uploaded again.
+		$columns = self::COLUMNS;
+		array_splice( $columns, 1, 0, array( 'order_number' ) );
+
+		$rows = array( array_merge( array( 'line' ), $columns, array( 'error' ) ) );
 		foreach ( $job['rows'] as $row ) {
 			if ( true === $row['valid'] && 'failed' !== $row['result'] ) {
 				continue;
 			}
 			$out = array( $row['line'] );
-			foreach ( self::COLUMNS as $column ) {
+			foreach ( $columns as $column ) {
 				$out[] = isset( $row['data'][ $column ] ) ? $row['data'][ $column ] : '';
 			}
 			$out[]  = implode( ' ', $row['errors'] );
