@@ -47,6 +47,9 @@ $wps_tofw_edd_toggles  = array(
 </div>
 <?php if ( Track_Orders_For_Woocommerce_Estimated_Delivery::$settings_saved ) : ?>
 	<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'track-orders-for-woocommerce' ); ?></p></div>
+	<?php foreach ( Track_Orders_For_Woocommerce_Estimated_Delivery::get_save_warnings() as $wps_tofw_edd_warning ) : ?>
+		<div class="notice notice-warning is-dismissible"><p><?php echo esc_html( $wps_tofw_edd_warning ); ?></p></div>
+	<?php endforeach; ?>
 <?php endif; ?>
 <form action="" method="POST" class="wps-tofw-gen-section-form wps-tofw-edd-form">
 	<div class="tofw-secion-wrap">

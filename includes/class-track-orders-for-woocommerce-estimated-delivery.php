@@ -83,6 +83,16 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 	public static $settings_saved = false;
 
 	/**
+	 * Problems found while saving the settings (for the admin warning).
+	 *
+	 * Keys: 'invalid_holidays' (list of rejected entries), 'all_days_off' (bool).
+	 *
+	 * @since 1.3.0
+	 * @var array
+	 */
+	public static $save_problems = array();
+
+	/**
 	 * Whether the product page estimate was already printed for this request.
 	 *
 	 * @since 1.3.0
@@ -1047,6 +1057,11 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 			}
 			$settings['non_working_days'] = array_values( array_unique( $settings['non_working_days'] ) );
 		}
+		// The calculation ignores non-working days when all 7 are ticked (see is_business_day()).
+		$problems = array(
+			'invalid_holidays' => array(),
+			'all_days_off'     => count( $settings['non_working_days'] ) >= 7,
+		);
 
 		if ( isset( $post['wps_tofw_edd_holidays'] ) ) {
 			$lines = preg_split( '/[\r\n,]+/', sanitize_textarea_field( $post['wps_tofw_edd_holidays'] ) );
@@ -1055,6 +1070,8 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 				$date = DateTimeImmutable::createFromFormat( '!Y-m-d', $line );
 				if ( $date && $date->format( 'Y-m-d' ) === $line ) {
 					$settings['holidays'][] = $line;
+				} elseif ( '' !== $line ) {
+					$problems['invalid_holidays'][] = $line;
 				}
 			}
 			$settings['holidays'] = array_values( array_unique( $settings['holidays'] ) );
@@ -1082,5 +1099,44 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 
 		update_option( self::OPTION, $settings );
 		self::$settings_saved = true;
+		self::$save_problems  = $problems;
+	}
+
+	/**
+	 * Warnings to show after saving the settings.
+	 *
+	 * @since 1.3.0
+	 * @return string[] Plain text messages (escape on output).
+	 */
+	public static function get_save_warnings() {
+		$warnings = array();
+		$problems = wp_parse_args(
+			self::$save_problems,
+			array(
+				'invalid_holidays' => array(),
+				'all_days_off'     => false,
+			)
+		);
+
+		$invalid = (array) $problems['invalid_holidays'];
+		if ( ! empty( $invalid ) ) {
+			$warnings[] = sprintf(
+				/* translators: 1: number of rejected holiday lines, 2: the rejected values. */
+				_n(
+					'%1$d holiday line was not saved (%2$s). Holidays must use the YYYY-MM-DD format, for example 2026-12-25.',
+					'%1$d holiday lines were not saved (%2$s). Holidays must use the YYYY-MM-DD format, for example 2026-12-25.',
+					count( $invalid ),
+					'track-orders-for-woocommerce'
+				),
+				count( $invalid ),
+				implode( ', ', $invalid )
+			);
+		}
+
+		if ( ! empty( $problems['all_days_off'] ) ) {
+			$warnings[] = __( 'All 7 days are marked as non-working. At least one working day is needed, so non-working days are ignored when calculating the estimate until you untick at least one day.', 'track-orders-for-woocommerce' );
+		}
+
+		return $warnings;
 	}
 }

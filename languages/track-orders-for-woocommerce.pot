@@ -2246,6 +2246,18 @@ msgstr ""
 msgid "%1$s – %2$s"
 msgstr ""
 
+#. translators: 1: number of rejected holiday lines, 2: the rejected values.
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:1126
+#, php-format
+msgid "%1$d holiday line was not saved (%2$s). Holidays must use the YYYY-MM-DD format, for example 2026-12-25."
+msgid_plural "%1$d holiday lines were not saved (%2$s). Holidays must use the YYYY-MM-DD format, for example 2026-12-25."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:1137
+msgid "All 7 days are marked as non-working. At least one working day is needed, so non-working days are ignored when calculating the estimate until you untick at least one day."
+msgstr ""
+
 #. translators: 1: label, 2: date range.
 #: includes/class-track-orders-for-woocommerce-estimated-delivery.php:422
 #, php-format
