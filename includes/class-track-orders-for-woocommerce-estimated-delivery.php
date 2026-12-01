@@ -981,6 +981,24 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 	}
 
 	/**
+	 * Will wps_tofw_edd_order_details() print the estimate for this order?
+	 *
+	 * Other order details output (e.g. the "Tracking Info" box) uses this to avoid
+	 * showing the same date twice on the thank-you / view-order page.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order Order.
+	 * @return bool
+	 */
+	public static function shows_on_order_details( $order ) {
+		if ( ! $order instanceof WC_Order || ! self::is_enabled( 'tracking' ) || ! self::is_displayable_status( $order ) ) {
+			return false;
+		}
+		$edd = self::get_order_edd( $order );
+		return ! empty( $edd ) && '' !== (string) $edd['text'];
+	}
+
+	/**
 	 * Show the estimate on the thank-you / view-order page.
 	 *
 	 * @since 1.3.0
@@ -988,13 +1006,10 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 	 * @return void
 	 */
 	public function wps_tofw_edd_order_details( $order ) {
-		if ( ! $order instanceof WC_Order || ! self::is_enabled( 'tracking' ) || ! self::is_displayable_status( $order ) ) {
+		if ( ! self::shows_on_order_details( $order ) ) {
 			return;
 		}
 		$edd = self::get_order_edd( $order );
-		if ( empty( $edd ) ) {
-			return;
-		}
 		echo '<p class="wps-tofw-edd wps-tofw-edd--order"><strong>' . esc_html( self::display_text( $edd['text'] ) ) . '</strong></p>';
 	}
 
