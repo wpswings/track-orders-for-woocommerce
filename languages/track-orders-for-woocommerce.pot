@@ -4151,8 +4151,14 @@ msgstr ""
 msgid "Enter Alignment (e.g., right)"
 msgstr ""
 
-#: admin/js/tofw-embed-block.js:28
-msgid "Shortcode Output:"
+#: admin/js/tofw-embed-block.js:31
+msgid "This block is deprecated. Please use the Track Order block instead."
+msgstr ""
+
+#. translators: %s: order number.
+#: admin/class-track-orders-for-woocommerce-admin.php:1965
+#, php-format
+msgid "Track order #%s"
 msgstr ""
 
 #: includes/blocks/track-order/index.js:34

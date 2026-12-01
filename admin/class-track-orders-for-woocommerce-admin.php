@@ -1903,10 +1903,23 @@ class Track_Orders_For_Woocommerce_Admin {
 
 		wp_set_script_translations( 'tofw-embed-block', 'track-orders-for-woocommerce', TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'languages' );
 
+		// The saved markup holds a [wps_tracking_info] shortcode that is not registered, so render
+		// the block on the server instead of printing that text to visitors.
 		register_block_type(
 			'wpswings/tofw-embed-block',
 			array(
-				'editor_script' => 'tofw-embed-block',
+				'editor_script'   => 'tofw-embed-block',
+				'attributes'      => array(
+					'id'   => array(
+						'type'    => 'string',
+						'default' => 'Order ID', // Same default as the editor script.
+					),
+					'alig' => array(
+						'type'    => 'string',
+						'default' => 'right',
+					),
+				),
+				'render_callback' => array( $this, 'render_legacy_tracking_info_block' ),
 			)
 		);
 
@@ -1920,6 +1933,54 @@ class Track_Orders_For_Woocommerce_Admin {
 		);
 	}
 
+
+	/**
+	 * Server-side render of the legacy "WPSwings Tracking Info" block.
+	 *
+	 * Its saved content is the text [wps_tracking_info order_id="17" align="right"], a shortcode
+	 * that does not exist, so it is never printed. A visitor allowed to view the order (its
+	 * customer, a guest who verified the billing e-mail, or anyone when tracking by order id only
+	 * is enabled) gets a link to the order's tracking page; everyone else gets the Track Order
+	 * form, as rendered by the Track Order block that replaces this one.
+	 *
+	 * @since 1.2.9
+	 * @param array  $attributes Block attributes (id, alig).
+	 * @param string $content    Saved block markup (the shortcode text, ignored).
+	 * @return string
+	 */
+	public function render_legacy_tracking_info_block( $attributes = array(), $content = '' ) {
+		if ( 'on' !== get_option( 'wps_tofw_is_plugin_enable' ) || 'on' !== get_option( 'tofw_enable_track_order', 'no' ) ) {
+			return '';
+		}
+
+		$attributes = is_array( $attributes ) ? $attributes : array();
+		$order_id   = isset( $attributes['id'] ) ? trim( (string) $attributes['id'] ) : '';
+		$align      = isset( $attributes['alig'] ) ? sanitize_key( $attributes['alig'] ) : '';
+		$align      = in_array( $align, array( 'left', 'center', 'right' ), true ) ? $align : 'left';
+
+		if ( '' !== $order_id && ctype_digit( $order_id ) && function_exists( 'wps_tofw_can_view_order' ) && wps_tofw_can_view_order( $order_id ) ) {
+			$wps_tofw_pages = get_option( 'wps_tofw_tracking_page' );
+			$page_id        = isset( $wps_tofw_pages['pages']['wps_track_order_page'] ) ? $wps_tofw_pages['pages']['wps_track_order_page'] : 0;
+			$track_url      = $page_id ? get_permalink( $page_id ) : '';
+			if ( $track_url ) {
+				return sprintf(
+					'<div class="wps-tofw-tracking-info-block" style="text-align:%1$s"><a class="button wps-tofw-tracking-info-link" href="%2$s">%3$s</a></div>',
+					esc_attr( $align ),
+					esc_url( $track_url . '?' . absint( $order_id ) ),
+					/* translators: %s: order number. */
+					esc_html( sprintf( __( 'Track order #%s', 'track-orders-for-woocommerce' ), absint( $order_id ) ) )
+				);
+			}
+		}
+
+		if ( ! class_exists( 'Track_Orders_For_Woocommerce_Blocks' ) ) {
+			include_once TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'includes/class-track-orders-for-woocommerce-blocks.php';
+		}
+		$blocks = new Track_Orders_For_Woocommerce_Blocks( $this->plugin_name, $this->version );
+		$form   = $blocks->wps_tofw_get_track_order_form_html( true );
+
+		return '' === trim( $form ) ? '' : '<div class="wps-tofw-tracking-info-block">' . $form . '</div>';
+	}
 
 	/**
 	 * Add line item status header to the order edit screen.
