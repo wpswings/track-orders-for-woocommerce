@@ -112,7 +112,23 @@ class Track_Orders_For_Woocommerce {
 		$this->track_orders_for_woocommerce_shipment_insights_hooks();
 
 		$this->track_orders_for_woocommerce_tracking_import_hooks();
+		$this->track_orders_for_woocommerce_review_notice_hooks();
 
+	}
+
+	/**
+	 * Refresh the review notice's tracked-orders count whenever tracking is saved, whatever
+	 * added it (order edit screen, CSV import, REST API, shipping-app auto import). Registered
+	 * in every context because imports run from WP-Cron / Action Scheduler and REST requests.
+	 *
+	 * @since 1.3.0
+	 */
+	private function track_orders_for_woocommerce_review_notice_hooks() {
+		if ( ! class_exists( 'Track_Orders_For_Woocommerce_Review_Notice' ) ) {
+			return;
+		}
+		$tofw_review_count = new Track_Orders_For_Woocommerce_Review_Notice();
+		$this->loader->add_action( 'wps_tofw_tracking_saved', $tofw_review_count, 'wps_tofw_flush_tracked_count', 99, 0 );
 	}
 
 	/**
@@ -148,6 +164,10 @@ class Track_Orders_For_Woocommerce {
 		// RMA return/exchange button on tracking pages.
 		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-wps-tofw-rma-return-link.php';
 
+		// Admin review request notice. Loaded in every context: tracking added through the CSV
+		// import (Action Scheduler / WP-Cron), the REST API or shipping apps refreshes its count.
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-review-notice.php';
+
 		if ( is_admin() ) {
 
 			// The class responsible for defining all actions that occur in the admin area.
@@ -159,9 +179,6 @@ class Track_Orders_For_Woocommerce {
 			}
 
 			include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-talk-to-expert-form.php';
-
-			// The class responsible for the admin review request notice.
-			include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-review-notice.php';
 
 			if ( class_exists( 'Track_Orders_For_Woocommerce_Onboarding_Steps' ) ) {
 				$msp_onboard_steps = new Track_Orders_For_Woocommerce_Onboarding_Steps();

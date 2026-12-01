@@ -186,9 +186,11 @@ class Track_Orders_For_Woocommerce_Review_Notice {
 	}
 
 	/**
-	 * Invalidate the cached count when an order is saved from the admin.
+	 * Invalidate the cached count when tracking is added to an order.
 	 *
-	 * Hooked to woocommerce_process_shop_order_meta after the tracking number is saved.
+	 * Hooked to woocommerce_process_shop_order_meta (order edit screen) and to
+	 * wps_tofw_tracking_saved, fired by every tracking save path (manual, CSV import,
+	 * REST API, shipping-app auto import).
 	 *
 	 * @since 1.3.0
 	 * @return void

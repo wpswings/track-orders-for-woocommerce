@@ -414,6 +414,57 @@ class ReviewNoticeTest extends TestCase {
 	}
 
 	/**
+	 * Issue #118: tracking added through the CSV import, REST API or a shipping app (all fire
+	 * wps_tofw_tracking_saved) refreshes the cached count, so the notice appears without
+	 * saving an order manually or waiting for the 12h cache.
+	 */
+	public function test_tracking_added_outside_order_screen_refreshes_count() {
+		$this->tracked_orders = 9;
+		$this->assertFalse( ( new Notice() )->wps_tofw_should_show(), '9 orders: hidden, count cached' );
+		$this->assertSame( 9, $this->transients[ Notice::COUNT_TRANSIENT ] );
+
+		// 10th order gets tracking from a CSV import: the stale cache would keep the notice hidden.
+		$this->tracked_orders = 10;
+		$this->assertFalse( ( new Notice() )->wps_tofw_should_show(), 'stale cache before the fix' );
+
+		// What the wps_tofw_tracking_saved listener runs (extra hook arguments are ignored).
+		( new Notice() )->wps_tofw_flush_tracked_count( 'order', 'ups', '1Z1', array( 'source' => 'csv' ) );
+
+		$this->assertTrue( ( new Notice() )->wps_tofw_should_show() );
+	}
+
+	/**
+	 * Issue #118: the listener is registered in every context (not only wp-admin) and the class
+	 * is loaded outside the is_admin() block, because imports run from WP-Cron / REST requests.
+	 */
+	public function test_count_flush_is_wired_to_every_tracking_save() {
+		$source = (string) file_get_contents( TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'includes/class-track-orders-for-woocommerce.php' );
+
+		$this->assertStringContainsString( "add_action( 'wps_tofw_tracking_saved', \$tofw_review_count, 'wps_tofw_flush_tracked_count', 99, 0 )", $source );
+		$this->assertStringContainsString( "add_action( 'woocommerce_process_shop_order_meta', \$tofw_review_notice, 'wps_tofw_flush_tracked_count', 99 )", $source );
+
+		// Hooks method is called from the constructor outside the admin/public split.
+		$constructor = substr( $source, strpos( $source, 'public function __construct()' ), 2000 );
+		$this->assertMatchesRegularExpression( '#\}\s*\n(?:.*\n)*?\s*\$this->track_orders_for_woocommerce_review_notice_hooks\(\);#', $constructor );
+
+		// Class file included before the is_admin() block of the dependencies.
+		$deps     = substr( $source, strpos( $source, 'private function track_orders_for_woocommerce_dependencies()' ) );
+		$include  = strpos( $deps, "class-track-orders-for-woocommerce-review-notice.php'" );
+		$is_admin = strpos( $deps, 'if ( is_admin() )' );
+		$this->assertNotFalse( $include );
+		$this->assertLessThan( $is_admin, $include );
+	}
+
+	/**
+	 * Issue #118: both tracking save paths fire the action the listener uses.
+	 */
+	public function test_tracking_save_paths_fire_tracking_saved() {
+		foreach ( array( 'includes/class-wps-tofw-tracking-service.php', 'includes/class-track-orders-for-woocommerce-tracking-service.php' ) as $file ) {
+			$this->assertStringContainsString( "'wps_tofw_tracking_saved'", (string) file_get_contents( TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . $file ), $file );
+		}
+	}
+
+	/**
 	 * A corrupt (non-array) option is treated as the default state.
 	 */
 	public function test_corrupt_state_falls_back_to_defaults() {
