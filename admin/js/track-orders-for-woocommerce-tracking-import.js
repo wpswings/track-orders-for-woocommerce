@@ -130,7 +130,7 @@
 			html += '<tr>' +
 				'<td>' + esc( row.line ) + '</td>' +
 				'<td class="' + ( row.valid ? 'is-valid' : 'is-invalid' ) + '">' + esc( row.valid ? i18n.valid : i18n.invalid ) + '</td>' +
-				'<td>' + esc( row.order_id ) + '</td>' +
+				'<td>' + esc( row.order_number ? ( row.order_id ? row.order_number + ' (ID ' + row.order_id + ')' : row.order_number ) : row.order_id ) + '</td>' +
 				'<td>' + esc( row.carrier ) + '</td>' +
 				'<td>' + esc( row.tracking_number ) + '</td>' +
 				'<td>' + esc( row.ship_date ) + '</td>' +
