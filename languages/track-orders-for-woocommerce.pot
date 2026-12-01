@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Track Orders for WooCommerce 1.2.9\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/track-orders-for-woocommerce\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wt-m\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24T07:18:50+00:00\n"
+"POT-Creation-Date: 2026-12-01T10:55:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: track-orders-for-woocommerce\n"
@@ -42,7 +42,7 @@ msgid "https://wpswings.com/"
 msgstr ""
 
 #: admin/class-track-orders-for-woocommerce-admin.php:131
-#: admin/class-track-orders-for-woocommerce-admin.php:2536
+#: admin/class-track-orders-for-woocommerce-admin.php:2603
 #: includes/wismo/class-track-orders-for-woocommerce-wismo.php:361
 msgid "Close"
 msgstr ""
@@ -122,7 +122,7 @@ msgstr ""
 #: onboarding/templates/track-orders-for-woocommerce-deactivation-template.php:41
 #: track-orders-for-woocommerce.php:98
 #: track-orders-for-woocommerce.php:104
-#: track-orders-for-woocommerce.php:478
+#: track-orders-for-woocommerce.php:441
 msgid "Track Orders For Woocommerce"
 msgstr ""
 
@@ -155,11 +155,11 @@ msgstr ""
 #: admin/class-track-orders-for-woocommerce-admin.php:986
 #: admin/class-track-orders-for-woocommerce-admin.php:998
 #: admin/partials/track-orders-for-woocommerce-welcome.php:57
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:895
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:925
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:313
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:362
-#: includes/integrations/class-wps-tofw-integrations-manager.php:579
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1139
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1169
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:329
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:378
+#: includes/integrations/class-wps-tofw-integrations-manager.php:698
 #: includes/wismo/class-track-orders-for-woocommerce-wismo.php:132
 msgid "YES"
 msgstr ""
@@ -185,11 +185,11 @@ msgstr ""
 #: admin/class-track-orders-for-woocommerce-admin.php:987
 #: admin/class-track-orders-for-woocommerce-admin.php:999
 #: admin/partials/track-orders-for-woocommerce-welcome.php:58
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:896
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:926
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:314
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:363
-#: includes/integrations/class-wps-tofw-integrations-manager.php:580
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1140
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1170
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:330
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:379
+#: includes/integrations/class-wps-tofw-integrations-manager.php:699
 #: includes/wismo/class-track-orders-for-woocommerce-wismo.php:133
 msgid "NO"
 msgstr ""
@@ -272,10 +272,10 @@ msgstr ""
 #: admin/class-track-orders-for-woocommerce-admin.php:875
 #: admin/class-track-orders-for-woocommerce-admin.php:962
 #: admin/class-track-orders-for-woocommerce-admin.php:1059
-#: admin/class-track-orders-for-woocommerce-admin.php:2535
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:190
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:942
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:370
+#: admin/class-track-orders-for-woocommerce-admin.php:2602
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:193
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1186
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:386
 #: includes/wismo/class-track-orders-for-woocommerce-wismo.php:256
 msgid "Save Settings"
 msgstr ""
@@ -306,22 +306,22 @@ msgstr ""
 
 #: admin/class-track-orders-for-woocommerce-admin.php:601
 #: admin/class-track-orders-for-woocommerce-admin.php:815
-#: common/class-track-orders-for-woocommerce-common.php:1355
-#: common/class-track-orders-for-woocommerce-common.php:1447
+#: common/class-track-orders-for-woocommerce-common.php:1359
+#: common/class-track-orders-for-woocommerce-common.php:1451
 msgid "Order Packed"
 msgstr ""
 
 #: admin/class-track-orders-for-woocommerce-admin.php:602
 #: admin/class-track-orders-for-woocommerce-admin.php:816
-#: common/class-track-orders-for-woocommerce-common.php:1368
-#: common/class-track-orders-for-woocommerce-common.php:1445
+#: common/class-track-orders-for-woocommerce-common.php:1372
+#: common/class-track-orders-for-woocommerce-common.php:1449
 msgid "Order Dispatched"
 msgstr ""
 
 #: admin/class-track-orders-for-woocommerce-admin.php:603
 #: admin/class-track-orders-for-woocommerce-admin.php:817
-#: common/class-track-orders-for-woocommerce-common.php:1385
-#: common/class-track-orders-for-woocommerce-common.php:1446
+#: common/class-track-orders-for-woocommerce-common.php:1389
+#: common/class-track-orders-for-woocommerce-common.php:1450
 msgid "Order Shipped"
 msgstr ""
 
@@ -359,7 +359,7 @@ msgstr ""
 
 #: admin/class-track-orders-for-woocommerce-admin.php:666
 #: admin/class-track-orders-for-woocommerce-admin.php:667
-#: includes/class-wps-tofw-rma-return-link.php:216
+#: includes/class-wps-tofw-rma-return-link.php:287
 msgid "Return / Exchange"
 msgstr ""
 
@@ -380,12 +380,12 @@ msgstr ""
 #: admin/class-track-orders-for-woocommerce-admin.php:706
 #: admin/partials/track-orders-for-woocommerce-track-order.php:26
 #: includes/class-track-orders-for-woocommerce-activator.php:46
-#: includes/class-track-orders-for-woocommerce.php:754
+#: includes/class-track-orders-for-woocommerce.php:751
 #: public/class-track-orders-for-woocommerce-public.php:140
 #: public/class-track-orders-for-woocommerce-public.php:172
-#: public/class-track-orders-for-woocommerce-public.php:621
-#: public/class-track-orders-for-woocommerce-public.php:625
-#: template/wps-track-order-myaccount-page-template1.php:370
+#: public/class-track-orders-for-woocommerce-public.php:634
+#: public/class-track-orders-for-woocommerce-public.php:638
+#: template/wps-track-order-myaccount-page-template1.php:376
 msgid "Track Order"
 msgstr ""
 
@@ -427,10 +427,10 @@ msgid "Select Custom status to enhance tracking."
 msgstr ""
 
 #: admin/class-track-orders-for-woocommerce-admin.php:722
-#: template/wps-track-order-myaccount-page-template1.php:561
-#: template/wps-track-order-myaccount-page-template2.php:424
-#: template/wps-track-order-myaccount-page-template2.php:435
-#: template/wps-track-order-myaccount-page-template2.php:561
+#: template/wps-track-order-myaccount-page-template1.php:567
+#: template/wps-track-order-myaccount-page-template2.php:430
+#: template/wps-track-order-myaccount-page-template2.php:441
+#: template/wps-track-order-myaccount-page-template2.php:567
 msgid "Approval"
 msgstr ""
 
@@ -439,9 +439,9 @@ msgid "Select Custom Order Status for the Approval Stage."
 msgstr ""
 
 #: admin/class-track-orders-for-woocommerce-admin.php:732
-#: template/wps-track-order-myaccount-page-template2.php:448
-#: template/wps-track-order-myaccount-page-template2.php:459
-#: template/wps-track-order-myaccount-page-template2.php:469
+#: template/wps-track-order-myaccount-page-template2.php:454
+#: template/wps-track-order-myaccount-page-template2.php:465
+#: template/wps-track-order-myaccount-page-template2.php:475
 msgid "Processing"
 msgstr ""
 
@@ -450,11 +450,11 @@ msgid "Select Custom Order Status for the Processing Stage."
 msgstr ""
 
 #: admin/class-track-orders-for-woocommerce-admin.php:742
-#: template/wps-track-order-myaccount-page-template1.php:814
-#: template/wps-track-order-myaccount-page-template2.php:485
-#: template/wps-track-order-myaccount-page-template2.php:496
-#: template/wps-track-order-myaccount-page-template2.php:507
-#: template/wps-track-order-myaccount-page-template2.php:817
+#: template/wps-track-order-myaccount-page-template1.php:820
+#: template/wps-track-order-myaccount-page-template2.php:491
+#: template/wps-track-order-myaccount-page-template2.php:502
+#: template/wps-track-order-myaccount-page-template2.php:513
+#: template/wps-track-order-myaccount-page-template2.php:823
 msgid "Shipping"
 msgstr ""
 
@@ -650,129 +650,135 @@ msgstr ""
 msgid "Enter Tracking Number"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:1652
+#: admin/class-track-orders-for-woocommerce-admin.php:1653
 msgid "17Track Number"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:1653
+#: admin/class-track-orders-for-woocommerce-admin.php:1654
 msgid "Enter 17 Tracking Number"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:1926
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:136
+#. translators: %s: order number.
+#: admin/class-track-orders-for-woocommerce-admin.php:1971
+#, php-format
+msgid "Track order #%s"
+msgstr ""
+
+#: admin/class-track-orders-for-woocommerce-admin.php:1993
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:141
 msgid "Status"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2002
+#: admin/class-track-orders-for-woocommerce-admin.php:2069
 msgid "Status updated from parent order"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2113
+#: admin/class-track-orders-for-woocommerce-admin.php:2180
 msgid "Bulk Status Update:"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2117
+#: admin/class-track-orders-for-woocommerce-admin.php:2184
 msgid "Select status…"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2128
+#: admin/class-track-orders-for-woocommerce-admin.php:2195
 msgid "Apply to All"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2182
+#: admin/class-track-orders-for-woocommerce-admin.php:2249
 #: admin/partials/track-orders-for-woocommerce-partial-shipement.php:26
-#: includes/class-track-orders-for-woocommerce.php:769
+#: includes/class-track-orders-for-woocommerce.php:766
 msgid "Partial Shipments"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2257
+#: admin/class-track-orders-for-woocommerce-admin.php:2324
 msgid "Open child order ↗"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2371
+#: admin/class-track-orders-for-woocommerce-admin.php:2438
 msgid "Auto-completed because parent order was completed."
 msgstr ""
 
 #. translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated.
-#: admin/class-track-orders-for-woocommerce-admin.php:2446
+#: admin/class-track-orders-for-woocommerce-admin.php:2513
 msgid "Delivery Delay Notification - Order {order_id}"
 msgstr ""
 
 #. translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated.
-#: admin/class-track-orders-for-woocommerce-admin.php:2447
+#: admin/class-track-orders-for-woocommerce-admin.php:2514
 msgid "Your delivery has been delayed."
 msgstr ""
 
 #. translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated.
-#: admin/class-track-orders-for-woocommerce-admin.php:2449
-#: admin/class-track-orders-for-woocommerce-admin.php:2838
+#: admin/class-track-orders-for-woocommerce-admin.php:2516
+#: admin/class-track-orders-for-woocommerce-admin.php:2905
 msgid "Order Delay - {order_id}"
 msgstr ""
 
 #. translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated.
-#: admin/class-track-orders-for-woocommerce-admin.php:2450
+#: admin/class-track-orders-for-woocommerce-admin.php:2517
 msgid "An order has been delayed."
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2458
+#: admin/class-track-orders-for-woocommerce-admin.php:2525
 msgid "Delay Notification"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2464
+#: admin/class-track-orders-for-woocommerce-admin.php:2531
 msgid "Send Delay Email to Admin"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2468
+#: admin/class-track-orders-for-woocommerce-admin.php:2535
 msgid "Customer Email Template"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2470
-#: admin/class-track-orders-for-woocommerce-admin.php:2503
+#: admin/class-track-orders-for-woocommerce-admin.php:2537
+#: admin/class-track-orders-for-woocommerce-admin.php:2570
 msgid "Subject"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2474
-#: admin/class-track-orders-for-woocommerce-admin.php:2507
+#: admin/class-track-orders-for-woocommerce-admin.php:2541
+#: admin/class-track-orders-for-woocommerce-admin.php:2574
 msgid "Email Body (HTML Allowed)"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2478
-#: admin/class-track-orders-for-woocommerce-admin.php:2511
+#: admin/class-track-orders-for-woocommerce-admin.php:2545
+#: admin/class-track-orders-for-woocommerce-admin.php:2578
 msgid "Placeholders:"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2488
+#: admin/class-track-orders-for-woocommerce-admin.php:2555
 msgid "Preview Customer Email"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2501
+#: admin/class-track-orders-for-woocommerce-admin.php:2568
 msgid "Admin Email Template"
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2521
+#: admin/class-track-orders-for-woocommerce-admin.php:2588
 msgid "Preview Admin Email"
 msgstr ""
 
 #. translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated.
-#: admin/class-track-orders-for-woocommerce-admin.php:2796
+#: admin/class-track-orders-for-woocommerce-admin.php:2863
 msgid "Delivery Delay - Order {order_id}"
 msgstr ""
 
 #. translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated.
-#: admin/class-track-orders-for-woocommerce-admin.php:2797
+#: admin/class-track-orders-for-woocommerce-admin.php:2864
 msgid "Your delivery is delayed."
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2813
+#: admin/class-track-orders-for-woocommerce-admin.php:2880
 msgid "Delivery Delay Notification"
 msgstr ""
 
 #. translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated.
-#: admin/class-track-orders-for-woocommerce-admin.php:2839
+#: admin/class-track-orders-for-woocommerce-admin.php:2906
 msgid "An order is delayed."
 msgstr ""
 
-#: admin/class-track-orders-for-woocommerce-admin.php:2854
+#: admin/class-track-orders-for-woocommerce-admin.php:2921
 msgid "Order Delay Notice"
 msgstr ""
 
@@ -853,12 +859,12 @@ msgid "Watch Video"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-admin-dashboard.php:120
-#: track-orders-for-woocommerce.php:239
+#: track-orders-for-woocommerce.php:240
 msgid "Documentation"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-admin-dashboard.php:121
-#: track-orders-for-woocommerce.php:243
+#: track-orders-for-woocommerce.php:244
 msgid "Support"
 msgstr ""
 
@@ -942,7 +948,7 @@ msgid "SECTION"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-carrier-sync.php:33
-#: includes/class-track-orders-for-woocommerce.php:789
+#: includes/class-track-orders-for-woocommerce.php:786
 msgid "Carrier Status Sync"
 msgstr ""
 
@@ -965,72 +971,80 @@ msgstr ""
 msgid "Read Documentation"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:41
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:42
 msgid "A sync batch has been queued and will run in the background shortly."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:43
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:44
+msgid "The sync was not started: no carrier account is set up. Add a 17TRACK API key or turn on FedEx first."
+msgstr ""
+
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:46
 msgid "Enable the carrier status sync and save the settings first."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:48
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:51
+msgid "No carrier account is set up, so no shipment status can be synced. Add a 17TRACK API key or turn on FedEx first."
+msgstr ""
+
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:55
 msgid "Monthly Usage"
 msgstr ""
 
 #. translators: 1: lookups used, 2: monthly limit.
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:53
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:60
 #, php-format
 msgid "Lookups used this month: %1$s / %2$s"
 msgstr ""
 
 #. translators: %s: date the counter resets.
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:66
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:73
 #, php-format
 msgid "The counter resets on %s."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:70
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:77
 msgid "The monthly lookup limit has been reached. Statuses will be updated again next month, or upgrade to Pro for unlimited lookups."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:74
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:81
 msgid "Last run:"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:75
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:82
 msgid "Never"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:77
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:84
 msgid "Next run:"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:78
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:85
 msgid "Not scheduled"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:81
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:88
 msgid "Providers:"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:87
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:94
 msgid "Ready"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:89
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:96
 msgid "Not configured"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:97
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:104
 msgid "Run Sync Now"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:99
+#: admin/partials/track-orders-for-woocommerce-carrier-sync.php:106
 msgid "FedEx shipments use the FedEx credentials from the Shipping Services tab; every other carrier is tracked via 17TRACK."
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-custom-order-status.php:25
-#: includes/class-track-orders-for-woocommerce.php:759
+#: includes/class-track-orders-for-woocommerce.php:756
 msgid "Custom Order Status"
 msgstr ""
 
@@ -1049,7 +1063,7 @@ msgid "Review and update the settings available in this section."
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-delivery-alerts.php:30
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:281
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:297
 msgid "Delivery Alerts"
 msgstr ""
 
@@ -1059,7 +1073,7 @@ msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-delivery-alerts.php:33
 #: admin/partials/track-orders-for-woocommerce-shipping-analytics.php:44
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:286
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:302
 msgid "Shipping Analytics"
 msgstr ""
 
@@ -1084,7 +1098,7 @@ msgid "Shipments currently needing attention: %d"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-developer.php:31
-#: includes/class-track-orders-for-woocommerce.php:811
+#: includes/class-track-orders-for-woocommerce.php:808
 msgid "Developer"
 msgstr ""
 
@@ -1175,7 +1189,7 @@ msgid "Show on order details & tracking page"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:44
-#: includes/class-track-orders-for-woocommerce.php:779
+#: includes/class-track-orders-for-woocommerce.php:776
 msgid "Estimated Delivery"
 msgstr ""
 
@@ -1187,115 +1201,115 @@ msgstr ""
 msgid "Settings saved."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:56
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:59
 msgid "Display"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:67
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:70
 msgid "Label"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:70
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:73
 msgid "Shown before the date range, e.g. \"Estimated delivery: Mon, Dec 1 – Wed, Dec 3\"."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:74
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:77
 msgid "Date format"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:77
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:80
 msgid "PHP date format. Default: D, M j"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:81
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:84
 msgid "Default rule"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:83
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:141
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:86
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:144
 msgid "Processing days"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:87
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:142
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:90
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:145
 msgid "Transit days (min)"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:91
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:143
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:94
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:146
 msgid "Transit days (max)"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:94
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:97
 msgid "Used for any shipping method without its own values below. All values are business days."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:98
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:101
 msgid "Order cut-off time"
 msgstr ""
 
 #. translators: %s: site timezone string.
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:104
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:107
 #, php-format
 msgid "Orders placed after this time start processing on the next business day. Site timezone: %s. Leave empty to disable."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:110
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:113
 msgid "Non-working days"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:118
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:121
 msgid "These days are skipped for processing and transit."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:122
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:125
 msgid "Holidays"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:125
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:128
 msgid "One date per line in YYYY-MM-DD format. Holidays are skipped like non-working days."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:131
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:134
 msgid "Rules per shipping zone & method"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:132
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:135
 msgid "Leave a field empty to use the default rule. Check \"Hide\" to not show an estimate for that method (e.g. local pickup)."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:134
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:137
 msgid "No WooCommerce shipping zones found."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:139
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:142
 msgid "Zone"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:140
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:143
 msgid "Shipping method"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:144
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:147
 msgid "Hide"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:152
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:155
 msgid "No shipping methods in this zone."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:185
+#: admin/partials/track-orders-for-woocommerce-estimated-delivery.php:188
 msgid "Shortcode: [wps_tofw_estimated_delivery product_id=\"123\"] (product_id is optional on product pages)."
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-general.php:25
-#: includes/class-track-orders-for-woocommerce.php:749
+#: includes/class-track-orders-for-woocommerce.php:746
 msgid "General Setting"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-order-api.php:80
 #: admin/partials/track-orders-for-woocommerce-order-api.php:275
-#: includes/class-track-orders-for-woocommerce.php:794
+#: includes/class-track-orders-for-woocommerce.php:791
 msgid "Order API"
 msgstr ""
 
@@ -1380,7 +1394,7 @@ msgid "Copied"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-overview.php:21
-#: includes/class-track-orders-for-woocommerce.php:806
+#: includes/class-track-orders-for-woocommerce.php:803
 msgid "Overview"
 msgstr ""
 
@@ -1551,8 +1565,8 @@ msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-shipping-analytics.php:166
 #: admin/partials/track-orders-for-woocommerce-shipping-analytics.php:224
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:132
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:995
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:137
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1038
 #: includes/class-track-orders-for-woocommerce-tracking-service.php:1017
 #: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:458
 #: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:533
@@ -1560,15 +1574,15 @@ msgid "Carrier"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-shipping-analytics.php:168
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:184
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:402
-#: template/wps-track-order-myaccount-page-template1.php:484
-#: template/wps-track-order-myaccount-page-template1.php:930
-#: template/wps-track-order-myaccount-page-template1.php:963
-#: template/wps-track-order-myaccount-page-template2.php:524
-#: template/wps-track-order-myaccount-page-template2.php:934
-#: template/wps-track-order-myaccount-page-template2.php:976
-#: template/wps-track-order-myaccount-page-template3.php:824
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:206
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:418
+#: template/wps-track-order-myaccount-page-template1.php:490
+#: template/wps-track-order-myaccount-page-template1.php:936
+#: template/wps-track-order-myaccount-page-template1.php:969
+#: template/wps-track-order-myaccount-page-template2.php:530
+#: template/wps-track-order-myaccount-page-template2.php:940
+#: template/wps-track-order-myaccount-page-template2.php:982
+#: template/wps-track-order-myaccount-page-template3.php:830
 msgid "Delivered"
 msgstr ""
 
@@ -1597,14 +1611,14 @@ msgid "No late shipments in this period."
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-shipping-analytics.php:223
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:131
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:994
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:136
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1037
 msgid "Order"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-shipping-analytics.php:225
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:133
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:996
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:138
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1039
 #: includes/class-track-orders-for-woocommerce-tracking-service.php:1018
 #: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:475
 #: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:534
@@ -1613,17 +1627,17 @@ msgid "Tracking number"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-shipping-analytics.php:226
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:997
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1040
 msgid "Shipment status"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-shipping-analytics.php:227
-#: template/wps-track-order-myaccount-page-template1.php:464
+#: template/wps-track-order-myaccount-page-template1.php:470
 msgid "Shipped"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-shipping-analytics.php:228
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:998
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1041
 msgid "Issue"
 msgstr ""
 
@@ -1644,7 +1658,7 @@ msgid "Date"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-shipping-services.php:25
-#: includes/class-track-orders-for-woocommerce.php:784
+#: includes/class-track-orders-for-woocommerce.php:781
 msgid "Shipping Services"
 msgstr ""
 
@@ -1671,7 +1685,7 @@ msgid "Activated"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-template.php:53
-#: includes/class-track-orders-for-woocommerce.php:764
+#: includes/class-track-orders-for-woocommerce.php:761
 msgid "Template"
 msgstr ""
 
@@ -1694,12 +1708,12 @@ msgid "Elegant Flow"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-track-your-order-with-google-map.php:25
-#: includes/class-track-orders-for-woocommerce.php:774
+#: includes/class-track-orders-for-woocommerce.php:771
 msgid "Track Order with Google Maps"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-tracking-import.php:25
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:121
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:135
 msgid "Bulk Tracking Import"
 msgstr ""
 
@@ -1732,122 +1746,130 @@ msgid "Description"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-tracking-import.php:68
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:73
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:78
-#: includes/class-track-orders-for-woocommerce.php:917
-#: includes/class-track-orders-for-woocommerce.php:920
-#: includes/class-track-orders-for-woocommerce.php:923
-msgid "Yes"
+msgid "Yes, unless order_number is given"
 msgstr ""
 
 #: admin/partials/track-orders-for-woocommerce-tracking-import.php:69
-msgid "WooCommerce order ID."
+msgid "WooCommerce order ID (internal ID, as in the order edit URL)."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:74
-msgid "Shipping service key or name (e.g. fedex, UPS, DHL). Known services from the Shipping Services settings are matched automatically."
-msgstr ""
-
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:79
-msgid "Tracking number. A tracking number already present on the order is rejected as a duplicate, so re-uploading the same file is safe."
-msgstr ""
-
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:83
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:73
 #: admin/partials/track-orders-for-woocommerce-tracking-import.php:88
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:97
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:93
 #: admin/partials/track-orders-for-woocommerce-tracking-import.php:102
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:107
+#: includes/class-track-orders-for-woocommerce.php:914
 #: includes/class-track-orders-for-woocommerce.php:917
 #: includes/class-track-orders-for-woocommerce.php:920
-#: includes/class-track-orders-for-woocommerce.php:923
 msgid "No"
 msgstr ""
 
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:74
+msgid "Order number shown to customers (for stores using custom or sequential order numbers). Use it instead of order_id; rows whose number matches no order, or more than one order, are rejected."
+msgstr ""
+
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:78
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:83
+#: includes/class-track-orders-for-woocommerce.php:914
+#: includes/class-track-orders-for-woocommerce.php:917
+#: includes/class-track-orders-for-woocommerce.php:920
+msgid "Yes"
+msgstr ""
+
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:79
+msgid "Shipping service key or name (e.g. fedex, UPS, DHL). Known services from the Shipping Services settings are matched automatically."
+msgstr ""
+
 #: admin/partials/track-orders-for-woocommerce-tracking-import.php:84
+msgid "Tracking number. A tracking number already present on the order is rejected as a duplicate, so re-uploading the same file is safe."
+msgstr ""
+
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:89
 msgid "Date shipped in YYYY-MM-DD format. Defaults to today."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:90
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:95
 msgid "Partial shipment. Leave empty when the tracking number covers the whole order. Otherwise list entries separated by \"|\", each entry is SKU:quantity, for example:"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:92
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:97
 msgid "Use #<order item id> instead of a SKU for products without SKU (e.g. #57:1). Omitting \":quantity\" ships all remaining quantity of that item. Quantities cannot exceed what is still unshipped."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:98
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:103
 msgid "New order status after adding tracking (e.g. completed, wc-completed or a custom status slug). Leave empty to keep the current status."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:103
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:108
 msgid "yes / no. \"no\" skips the tracking e-mail for this row, \"yes\" always sends it. Leave empty to send it once per order, like tracking added from the order edit screen."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:110
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:115
 msgid "1. Upload file"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:113
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:118
 msgid "Upload & Preview"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:123
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:128
 msgid "2. Preview (dry run)"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:129
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:134
 msgid "Line"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:130
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:135
 msgid "Result"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:134
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:139
 #: includes/class-track-orders-for-woocommerce-tracking-service.php:1019
 msgid "Ship date"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:135
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:140
 #: includes/class-track-orders-for-woocommerce-tracking-service.php:1020
 #: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:535
 msgid "Items"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:137
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:142
 #: includes/class-track-orders-for-woocommerce-onboarding-steps.php:492
 msgid "Reason"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:145
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:150
 msgid "Customer tracking e-mail"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:147
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:152
 msgid "Send once per order, unless the row sets notify_customer to no"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:148
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:153
 msgid "Do not send tracking e-mails"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:150
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:155
 msgid "Import valid rows"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:151
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:162
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:156
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:167
 msgid "Download error report"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:153
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:158
 msgid "Order status changes always send the usual WooCommerce / plugin status e-mails according to their own settings."
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:157
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:162
 msgid "3. Import progress"
 msgstr ""
 
-#: admin/partials/track-orders-for-woocommerce-tracking-import.php:163
+#: admin/partials/track-orders-for-woocommerce-tracking-import.php:168
 msgid "Start a new import"
 msgstr ""
 
@@ -1876,131 +1898,131 @@ msgstr ""
 msgid "The order id and email you provided do not match. Please try again."
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:354
-#: common/class-track-orders-for-woocommerce-common.php:365
+#: common/class-track-orders-for-woocommerce-common.php:358
+#: common/class-track-orders-for-woocommerce-common.php:369
 #: includes/class-track-orders-for-woocommerce-tracking-service.php:703
 #: includes/class-wps-tofw-tracking-service.php:107
 msgid "Your Order Status for Order #"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:355
-#: common/class-track-orders-for-woocommerce-common.php:366
+#: common/class-track-orders-for-woocommerce-common.php:359
+#: common/class-track-orders-for-woocommerce-common.php:370
 msgid "Your Order Status is "
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:356
-#: common/class-track-orders-for-woocommerce-common.php:367
+#: common/class-track-orders-for-woocommerce-common.php:360
+#: common/class-track-orders-for-woocommerce-common.php:371
 #: includes/class-track-orders-for-woocommerce-tracking-service.php:730
 #: includes/class-wps-tofw-tracking-service.php:108
 msgid "Current Order Status is "
 msgstr ""
 
 #. translators: %s: order ID.
-#: common/class-track-orders-for-woocommerce-common.php:462
-#: common/class-track-orders-for-woocommerce-common.php:608
-#: common/class-track-orders-for-woocommerce-common.php:824
-#: common/class-track-orders-for-woocommerce-common.php:1134
+#: common/class-track-orders-for-woocommerce-common.php:466
+#: common/class-track-orders-for-woocommerce-common.php:612
+#: common/class-track-orders-for-woocommerce-common.php:828
+#: common/class-track-orders-for-woocommerce-common.php:1138
 #: includes/class-wps-tofw-tracking-service.php:207
 #, php-format
 msgid "Order #%s"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:466
-#: common/class-track-orders-for-woocommerce-common.php:613
-#: common/class-track-orders-for-woocommerce-common.php:829
-#: common/class-track-orders-for-woocommerce-common.php:1138
+#: common/class-track-orders-for-woocommerce-common.php:470
+#: common/class-track-orders-for-woocommerce-common.php:617
+#: common/class-track-orders-for-woocommerce-common.php:833
+#: common/class-track-orders-for-woocommerce-common.php:1142
 msgid "Product"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:467
-#: common/class-track-orders-for-woocommerce-common.php:614
-#: common/class-track-orders-for-woocommerce-common.php:830
-#: common/class-track-orders-for-woocommerce-common.php:1139
-#: template/wps-track-order-myaccount-page-template1.php:980
-#: template/wps-track-order-myaccount-page-template3.php:294
+#: common/class-track-orders-for-woocommerce-common.php:471
+#: common/class-track-orders-for-woocommerce-common.php:618
+#: common/class-track-orders-for-woocommerce-common.php:834
+#: common/class-track-orders-for-woocommerce-common.php:1143
+#: template/wps-track-order-myaccount-page-template1.php:986
+#: template/wps-track-order-myaccount-page-template3.php:300
 msgid "Quantity"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:468
-#: common/class-track-orders-for-woocommerce-common.php:615
-#: common/class-track-orders-for-woocommerce-common.php:831
-#: common/class-track-orders-for-woocommerce-common.php:1140
+#: common/class-track-orders-for-woocommerce-common.php:472
+#: common/class-track-orders-for-woocommerce-common.php:619
+#: common/class-track-orders-for-woocommerce-common.php:835
+#: common/class-track-orders-for-woocommerce-common.php:1144
 msgid "Price"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:873
+#: common/class-track-orders-for-woocommerce-common.php:877
 msgid "Privacy Policy"
 msgstr ""
 
 #. translators: %s: order ID.
-#: common/class-track-orders-for-woocommerce-common.php:993
+#: common/class-track-orders-for-woocommerce-common.php:997
 #, php-format
 msgid "Order Confirmation: #%s"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1012
+#: common/class-track-orders-for-woocommerce-common.php:1016
 msgid "Subtotal:"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1016
+#: common/class-track-orders-for-woocommerce-common.php:1020
 msgid "Tax:"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1020
+#: common/class-track-orders-for-woocommerce-common.php:1024
 msgid "Total:"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1232
+#: common/class-track-orders-for-woocommerce-common.php:1236
 #: includes/class-track-orders-for-woocommerce-tracking-service.php:834
 #: includes/class-wps-tofw-tracking-service.php:211
-#: template/wps-track-order-myaccount-page-template1.php:1136
+#: template/wps-track-order-myaccount-page-template1.php:1142
 msgid "Order Id"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1233
+#: common/class-track-orders-for-woocommerce-common.php:1237
 msgid "Order Status"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1234
+#: common/class-track-orders-for-woocommerce-common.php:1238
 msgid "Order Total"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1235
+#: common/class-track-orders-for-woocommerce-common.php:1239
 msgid "Order Items"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1236
+#: common/class-track-orders-for-woocommerce-common.php:1240
 msgid "Payment Method"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1237
+#: common/class-track-orders-for-woocommerce-common.php:1241
 msgid "Billing Name"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1238
+#: common/class-track-orders-for-woocommerce-common.php:1242
 msgid "Billing Email"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1239
+#: common/class-track-orders-for-woocommerce-common.php:1243
 msgid "Billing Address"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1240
+#: common/class-track-orders-for-woocommerce-common.php:1244
 msgid "Billing Contact"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1241
-#: template/wps-track-order-myaccount-page-template1.php:1137
+#: common/class-track-orders-for-woocommerce-common.php:1245
+#: template/wps-track-order-myaccount-page-template1.php:1143
 msgid "Order date"
 msgstr ""
 
-#: common/class-track-orders-for-woocommerce-common.php:1337
-#: common/class-track-orders-for-woocommerce-common.php:1430
+#: common/class-track-orders-for-woocommerce-common.php:1341
+#: common/class-track-orders-for-woocommerce-common.php:1434
 msgid "Partially Shipped"
 msgstr ""
 
 #. translators: %s: count
-#: common/class-track-orders-for-woocommerce-common.php:1374
+#: common/class-track-orders-for-woocommerce-common.php:1378
 #, php-format
 msgid "Order Dispatched <span class=\"count\">(%s)</span>"
 msgid_plural "Order Dispatched <span class=\"count\">(%s)</span>"
@@ -2061,7 +2083,7 @@ msgstr ""
 #: includes/class-track-orders-for-woocommerce-activator.php:54
 #: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:420
 #: includes/multi-vendor/class-track-orders-for-woocommerce-vendor-wcvendors.php:105
-#: template/wps-order-tracking-page.php:33
+#: template/wps-order-tracking-page.php:46
 msgid "Shipment Tracking"
 msgstr ""
 
@@ -2073,67 +2095,67 @@ msgstr ""
 msgid "Enable Multi-Carrier Tracking in the plugin settings to display the multi-carrier tracking form."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:154
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:176
 msgid "Every hour"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:155
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:177
 msgid "Every 3 hours"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:156
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:178
 msgid "Every 6 hours"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:157
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:179
 msgid "Every 12 hours"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:158
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:180
 msgid "Once a day"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:178
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:200
 msgid "Awaiting carrier update"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:179
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:201
 msgid "Label created"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:180
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:400
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:202
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:416
 msgid "In transit"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:181
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:401
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:203
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:417
 msgid "Out for delivery"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:182
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:204
 msgid "Available for pickup"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:183
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:205
 msgid "Delivery attempt failed"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:185
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:403
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:207
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:419
 msgid "Exception"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:186
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:208
 msgid "Tracking expired"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:319
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:341
 msgid "Unlimited"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:696
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1027
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:742
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1274
 #: includes/class-track-orders-for-woocommerce-tracking-service.php:363
 #: package/rest-api/class-track-orders-for-woocommerce-rest-api.php:364
 #: package/rest-api/class-track-orders-for-woocommerce-rest-api.php:721
@@ -2141,129 +2163,141 @@ msgstr ""
 msgid "Order not found."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:701
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:747
 msgid "The order has no tracking number."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:706
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:752
 msgid "No configured carrier status provider supports this carrier."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:713
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:759
 msgid "The monthly carrier status lookup limit has been reached."
 msgstr ""
 
 #. translators: 1: provider name, 2: carrier status.
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:797
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:892
 #, php-format
 msgid "Carrier status updated via %1$s: %2$s"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:828
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:981
 msgid "Order completed automatically: the carrier reported the shipment as delivered."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:888
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1132
 msgid "Enable Automatic Carrier Status Sync"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:890
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1134
 msgid "Periodically fetch the shipment status (In transit, Out for delivery, Delivered, Exception) of orders with a tracking number."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:900
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:906
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1144
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1150
 msgid "17TRACK API Key"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:902
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1146
 msgid "Security key from your 17TRACK API account (api.17track.net). Used for all carriers that have no dedicated provider."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:909
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1153
 msgid "Sync Interval"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:911
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1155
 msgid "How often tracking statuses are refreshed."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:918
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1162
 msgid "Auto-complete Order When Delivered"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:920
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1164
 msgid "Mark the order as Completed when the carrier reports the shipment as delivered."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:989
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1020
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1234
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1267
 #: includes/class-track-orders-for-woocommerce-review-notice.php:358
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1101
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:771
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:790
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1157
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:995
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:1014
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1049
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1296
 msgid "Carrier Status"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1086
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1333
 msgid "Status:"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1087
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1334
 msgid "Not synced yet"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1090
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1337
 msgid "Last checked:"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1093
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1340
 msgid "Latest event:"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1098
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1345
 msgid "Sync status now"
 msgstr ""
 
 #. translators: 1: used lookups, 2: monthly limit.
-#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1103
+#: includes/class-track-orders-for-woocommerce-carrier-sync.php:1350
 #, php-format
 msgid "Lookups this month: %1$s / %2$s"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:106
-#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:420
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:116
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:451
 msgid "Estimated delivery"
 msgstr ""
 
 #. translators: 1: earliest delivery date, 2: latest delivery date.
-#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:405
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:416
 #, php-format
 msgid "%1$s – %2$s"
 msgstr ""
 
 #. translators: %s: estimated delivery date or date range.
-#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:455
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:466
 #, php-format
 msgid "Your order is expected to be delivered by %s"
 msgstr ""
 
 #. translators: 1: label, 2: date range.
-#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:422
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:481
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:982
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:1108
 msgid "Locations not covered by your other zones"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:990
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:1116
 msgid "(disabled)"
+msgstr ""
+
+#. translators: 1: number of rejected holiday lines, 2: the rejected values.
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:1241
+#, php-format
+msgid "%1$d holiday line was not saved (%2$s). Holidays must use the YYYY-MM-DD format, for example 2026-12-25."
+msgid_plural "%1$d holiday lines were not saved (%2$s). Holidays must use the YYYY-MM-DD format, for example 2026-12-25."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:1253
+msgid "All 7 days are marked as non-working. At least one working day is needed, so non-working days are ignored when calculating the estimate until you untick at least one day."
 msgstr ""
 
 #: includes/class-track-orders-for-woocommerce-onboarding-steps.php:219
@@ -2337,140 +2371,140 @@ msgstr ""
 msgid "Invalid action."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:203
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:219
 msgid "Shipment is in Exception"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:204
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:220
 msgid "Shipped longer ago than the expected delivery days"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:205
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:221
 msgid "Estimated delivery date has passed"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:306
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:322
 msgid "Enable Delivery Alerts"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:308
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:324
 msgid "Check shipments daily and alert the store admin about delivery exceptions and late shipments."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:318
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:334
 msgid "Alert Recipients"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:320
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:336
 msgid "Comma separated email addresses. Leave empty to use the site admin email."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:327
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:343
 msgid "Expected Delivery Days"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:329
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:345
 msgid "A shipment is late when it is not delivered this many days after it was shipped (tracking added or shipping status reached)."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:335
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:351
 msgid "Alert Conditions"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:337
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:353
 msgid "Choose which conditions trigger an alert."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:345
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:361
 msgid "Exception Order Statuses"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:347
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:363
 msgid "Order statuses (e.g. a custom \"Delivery Failed\" status) that mean the shipment is in Exception. The carrier statuses \"exception\", \"failed attempt\" and \"expired\" are always treated as Exception."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:355
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:371
 msgid "Show Dashboard Notice & Widget"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:357
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:373
 msgid "Show an admin notice and a WordPress dashboard widget listing shipments that need attention."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:399
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:415
 msgid "Not shipped"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:404
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:420
 msgid "Cancelled / Refunded"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:605
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:622
 msgid "Unspecified"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:637
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:654
 msgid "Delivery exception"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:650
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:667
 #, php-format
 msgid "Not delivered %d days after shipping"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:662
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:679
 msgid "Estimated delivery date passed"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:990
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1033
 #, php-format
 msgid "[%s] Shipments need attention"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:991
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1034
 msgid "Delivery exceptions & late shipments"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:992
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1035
 msgid "The following shipments have a delivery exception or are running late:"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1000
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1043
 msgid "Open shipping analytics"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1076
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1130
 msgid "Track Orders:"
 msgstr ""
 
 #. translators: %d: number of shipments.
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1081
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1135
 #, php-format
 msgid "%d shipment has a delivery exception or is running late."
 msgid_plural "%d shipments have a delivery exception or are running late."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1086
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1141
 msgid "View late shipments"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1088
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1144
 msgid "Dismiss"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1119
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1175
 msgid "Shipments Needing Attention"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1131
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1187
 msgid "No delivery exceptions or late shipments detected."
 msgstr ""
 
 #. translators: %d: number of shipments.
-#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1160
+#: includes/class-track-orders-for-woocommerce-shipment-insights.php:1219
 #, php-format
 msgid "View all (%d)"
 msgstr ""
@@ -2567,135 +2601,157 @@ msgstr ""
 msgid "The request could not be sent right now. Please try again shortly."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:156
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:337
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:170
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:359
 msgid "Please choose a CSV file."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:157
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:171
 msgid "Uploading and reading file..."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:158
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:172
 msgid "Validating rows"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:159
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:173
 msgid "Importing"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:160
-msgid "Queued, waiting for the background processor..."
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:174
+msgid "Starting the import... Keep this page open to finish faster; the import also continues in the background if you leave."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:161
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:175
 msgid "Import completed."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:162
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:176
 msgid "Rows"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:163
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:177
 msgid "Valid"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:164
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:178
 msgid "Invalid"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:165
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:179
 msgid "Imported"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:166
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:180
 msgid "Failed"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:167
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:562
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:181
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:715
 msgid "There are no valid rows to import."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:168
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:182
 msgid "Request failed. Please try again."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:169
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:183
 msgid "Start importing the valid rows now?"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:170
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:184
 msgid "Only the first rows are displayed. Download the error report for the full list of invalid rows."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:181
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:195
 msgid "Security check failed. Reload the page and try again."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:184
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:198
 msgid "You are not allowed to import tracking."
 msgstr ""
 
 #. translators: %s: missing column names
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:254
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:273
 #, php-format
 msgid "Missing required column(s): %s."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:271
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:290
 msgid "The uploaded file could not be read."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:281
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:300
 msgid "The CSV file is empty."
 msgstr ""
 
 #. translators: %d: max rows
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:302
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:321
 #, php-format
 msgid "The file has more than %d rows. Split it into smaller files."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:323
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:345
 msgid "The CSV file has no data rows."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:345
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:367
 msgid "Upload failed."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:348
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:370
 msgid "Only .csv files are allowed."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:351
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:373
 msgid "The file is too large (max 5 MB)."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:404
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:426
 msgid "Import job not found or already validated."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:416
+#. translators: 1: order number, 2: order ID
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:446
+#, php-format
+msgid "Order number %1$s does not belong to order ID %2$s."
+msgstr ""
+
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:460
 msgid "Order ID must be a number."
 msgstr ""
 
 #. translators: %d: line number
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:421
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:465
 #, php-format
 msgid "Duplicate of line %d in this file."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:549
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:524
+msgid "Order number is required."
+msgstr ""
+
+#. translators: %s: order number
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:600
+#, php-format
+msgid "No order found with order number %s."
+msgstr ""
+
+#. translators: 1: order number, 2: list of order IDs
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:609
+#, php-format
+msgid "Order number %1$s matches more than one order (IDs %2$s). Use the order_id column instead."
+msgstr ""
+
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:702
 msgid "Import job not found or already started."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:707
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:884
 msgid "Import job not found."
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce-tracking-import.php:795
+#: includes/class-track-orders-for-woocommerce-tracking-import.php:1019
 msgid "Import job not found or expired."
 msgstr ""
 
@@ -2814,70 +2870,79 @@ msgstr ""
 msgid "All items"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:722
+#: includes/class-track-orders-for-woocommerce.php:719
 msgid "Pro Active"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:722
+#: includes/class-track-orders-for-woocommerce.php:719
 msgid "Free Active"
 msgstr ""
 
 #. translators: %s: file path
-#: includes/class-track-orders-for-woocommerce.php:835
+#: includes/class-track-orders-for-woocommerce.php:832
 #, php-format
 msgid "Unable to locate file at location \"%s\". Some features may not work properly in this plugin. Please contact us!"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:893
+#: includes/class-track-orders-for-woocommerce.php:890
 msgid "N/A (phpversion function does not exist)"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:902
-#: includes/class-track-orders-for-woocommerce.php:935
-#: includes/class-track-orders-for-woocommerce.php:956
-#: includes/class-track-orders-for-woocommerce.php:965
-#: includes/class-track-orders-for-woocommerce.php:975
+#: includes/class-track-orders-for-woocommerce.php:899
+#: includes/class-track-orders-for-woocommerce.php:932
+#: includes/class-track-orders-for-woocommerce.php:953
+#: includes/class-track-orders-for-woocommerce.php:962
+#: includes/class-track-orders-for-woocommerce.php:972
 msgid "N/A"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:905
+#: includes/class-track-orders-for-woocommerce.php:902
 msgid "N/A (ABSPATH constant not defined)"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:908
+#: includes/class-track-orders-for-woocommerce.php:905
 msgid "N/A (php_uname function does not exist)"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:911
+#: includes/class-track-orders-for-woocommerce.php:908
 msgid "N/A (get_bloginfo function does not exist)"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:914
+#: includes/class-track-orders-for-woocommerce.php:911
 msgid "N/A (get_option function does not exist)"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:926
+#: includes/class-track-orders-for-woocommerce.php:923
 msgid "N/A (count_users function does not exist)"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:929
+#: includes/class-track-orders-for-woocommerce.php:926
 msgid "0"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:932
+#: includes/class-track-orders-for-woocommerce.php:929
+#: includes/class-track-orders-for-woocommerce.php:935
 #: includes/class-track-orders-for-woocommerce.php:938
-#: includes/class-track-orders-for-woocommerce.php:941
+#: includes/class-track-orders-for-woocommerce.php:966
 #: includes/class-track-orders-for-woocommerce.php:969
-#: includes/class-track-orders-for-woocommerce.php:972
 msgid "N/A (ini_get function does not exist)"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:953
+#: includes/class-track-orders-for-woocommerce.php:950
 msgid "N/A (gethostname function does not exist)"
 msgstr ""
 
-#: includes/class-track-orders-for-woocommerce.php:1264
+#: includes/class-track-orders-for-woocommerce.php:1261
 msgid "Configure"
+msgstr ""
+
+#: includes/class-wps-tofw-guest-track-form.php:85
+msgid "We could not find an order with those details. Please check them and try again."
+msgstr ""
+
+#: includes/class-wps-tofw-guest-track-form.php:94
+#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:416
+msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
 #: includes/integrations/abstract-class-wps-tofw-shipping-integration.php:93
@@ -2933,17 +2998,17 @@ msgid "WooCommerce Shipping"
 msgstr ""
 
 #. translators: 1: tracking number, 2: carrier, 3: integration name.
-#: includes/integrations/class-wps-tofw-integrations-manager.php:424
+#: includes/integrations/class-wps-tofw-integrations-manager.php:439
 #, php-format
 msgid "Track Orders: tracking number %1$s (%2$s) imported automatically from %3$s."
 msgstr ""
 
-#: includes/integrations/class-wps-tofw-integrations-manager.php:426
+#: includes/integrations/class-wps-tofw-integrations-manager.php:441
 msgid "unknown carrier"
 msgstr ""
 
 #. translators: %s: integration name.
-#: includes/integrations/class-wps-tofw-integrations-manager.php:570
+#: includes/integrations/class-wps-tofw-integrations-manager.php:689
 #, php-format
 msgid "Auto-import tracking from %s"
 msgstr ""
@@ -3045,16 +3110,16 @@ msgid "Shipment deleted."
 msgstr ""
 
 #. translators: 1: store name, 2: carrier name, 3: tracking number.
-#: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:862
+#: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:866
 #, php-format
 msgid "Items from %1$s have been shipped with %2$s. Tracking number: %3$s"
 msgstr ""
 
-#: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:950
+#: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:973
 msgid "Shipments by seller"
 msgstr ""
 
-#: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:967
+#: includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php:990
 msgid "Awaiting shipment:"
 msgstr ""
 
@@ -3400,7 +3465,7 @@ msgid "Checking..."
 msgstr ""
 
 #: includes/wismo/class-track-orders-for-woocommerce-wismo.php:374
-#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:555
+#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:558
 msgid "Your session has expired. Please verify your order again."
 msgstr ""
 
@@ -3440,27 +3505,23 @@ msgstr ""
 msgid "I want to cancel or return my order."
 msgstr ""
 
-#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:415
-msgid "Too many attempts. Please wait a few minutes and try again."
-msgstr ""
-
-#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:418
+#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:419
 msgid "We could not verify that order. Please check the order number and billing e-mail."
 msgstr ""
 
-#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:494
+#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:496
 msgid "Please log in."
 msgstr ""
 
-#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:545
+#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:548
 msgid "Too many questions. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:605
+#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:608
 msgid "Your session has expired. Please reload the page."
 msgstr ""
 
-#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:617
+#: includes/wismo/class-track-orders-for-woocommerce-wismo.php:620
 msgid "The order assistant is not available."
 msgstr ""
 
@@ -3619,39 +3680,39 @@ msgstr ""
 msgid "Export Orders"
 msgstr ""
 
-#: public/class-track-orders-for-woocommerce-public.php:422
+#: public/class-track-orders-for-woocommerce-public.php:426
 msgid "Tracking Info"
 msgstr ""
 
-#: public/class-track-orders-for-woocommerce-public.php:424
+#: public/class-track-orders-for-woocommerce-public.php:429
 msgid "Order picked up by "
 msgstr ""
 
-#: public/class-track-orders-for-woocommerce-public.php:436
+#: public/class-track-orders-for-woocommerce-public.php:447
 msgid "Estimated Delivery Date : "
 msgstr ""
 
-#: public/class-track-orders-for-woocommerce-public.php:438
+#: public/class-track-orders-for-woocommerce-public.php:450
 msgid "Tracking Code : "
 msgstr ""
 
-#: public/class-track-orders-for-woocommerce-public.php:440
+#: public/class-track-orders-for-woocommerce-public.php:453
 msgid "track your order"
 msgstr ""
 
-#: public/class-track-orders-for-woocommerce-public.php:493
+#: public/class-track-orders-for-woocommerce-public.php:506
 msgid "Enter tracking id"
 msgstr ""
 
-#: public/class-track-orders-for-woocommerce-public.php:496
+#: public/class-track-orders-for-woocommerce-public.php:509
 msgid "-----Select Carrier------"
 msgstr ""
 
-#: public/class-track-orders-for-woocommerce-public.php:512
+#: public/class-track-orders-for-woocommerce-public.php:525
 msgid "No carriers found"
 msgstr ""
 
-#: public/class-track-orders-for-woocommerce-public.php:517
+#: public/class-track-orders-for-woocommerce-public.php:530
 msgid "Track"
 msgstr ""
 
@@ -3682,114 +3743,127 @@ msgstr ""
 msgid "Enter Email"
 msgstr ""
 
-#: template/wps-map-new-template.php:46
-#: template/wps-track-order-myaccount-page-template1.php:49
-#: template/wps-track-order-myaccount-page-template2.php:48
-#: template/wps-track-order-myaccount-page-template3.php:49
+#: template/wps-map-new-template.php:52
+#: template/wps-track-order-myaccount-page-template1.php:55
+#: template/wps-track-order-myaccount-page-template2.php:54
+#: template/wps-track-order-myaccount-page-template3.php:55
 msgid "Please choose an Order."
 msgstr ""
 
-#: template/wps-map-new-template.php:46
-#: template/wps-track-order-myaccount-page-template1.php:49
-#: template/wps-track-order-myaccount-page-template2.php:48
-#: template/wps-track-order-myaccount-page-template3.php:49
+#: template/wps-map-new-template.php:52
+#: template/wps-tofw-order-not-found.php:26
+#: template/wps-track-order-myaccount-page-template1.php:55
+#: template/wps-track-order-myaccount-page-template2.php:54
+#: template/wps-track-order-myaccount-page-template3.php:55
 msgid "Click Here"
 msgstr ""
 
-#: template/wps-map-new-template.php:62
-#: template/wps-track-order-myaccount-page-template1.php:65
-#: template/wps-track-order-myaccount-page-template2.php:64
-#: template/wps-track-order-myaccount-page-template3.php:65
+#: template/wps-map-new-template.php:68
+#: template/wps-track-order-myaccount-page-template1.php:71
+#: template/wps-track-order-myaccount-page-template2.php:70
+#: template/wps-track-order-myaccount-page-template3.php:71
 msgid "This order #"
 msgstr ""
 
-#: template/wps-map-new-template.php:62
-#: template/wps-track-order-myaccount-page-template1.php:65
-#: template/wps-track-order-myaccount-page-template2.php:64
-#: template/wps-track-order-myaccount-page-template3.php:65
+#: template/wps-map-new-template.php:68
+#: template/wps-track-order-myaccount-page-template1.php:71
+#: template/wps-track-order-myaccount-page-template2.php:70
+#: template/wps-track-order-myaccount-page-template3.php:71
 msgid " is not associated to your account."
 msgstr ""
 
-#: template/wps-map-new-template.php:62
-#: template/wps-track-order-myaccount-page-template1.php:65
-#: template/wps-track-order-myaccount-page-template2.php:64
-#: template/wps-track-order-myaccount-page-template3.php:65
+#: template/wps-map-new-template.php:68
+#: template/wps-track-order-myaccount-page-template1.php:71
+#: template/wps-track-order-myaccount-page-template2.php:70
+#: template/wps-track-order-myaccount-page-template3.php:71
 msgid "Click Here "
 msgstr ""
 
-#: template/wps-map-new-template.php:148
+#: template/wps-map-new-template.php:155
 msgid "Order Placed Successfully"
 msgstr ""
 
-#: template/wps-map-new-template.php:149
-#: template/wps-map-new-template.php:180
-#: template/wps-map-new-template.php:185
-#: template/wps-map-new-template.php:212
-#: template/wps-map-new-template.php:216
+#: template/wps-map-new-template.php:156
+#: template/wps-map-new-template.php:187
+#: template/wps-map-new-template.php:192
+#: template/wps-map-new-template.php:219
+#: template/wps-map-new-template.php:223
 msgid " On "
 msgstr ""
 
-#: template/wps-map-new-template.php:155
+#: template/wps-map-new-template.php:162
 msgid "United States"
 msgstr ""
 
-#: template/wps-map-new-template.php:207
+#: template/wps-map-new-template.php:214
 msgid "Product Delivered"
 msgstr ""
 
-#: template/wps-map-new-template.php:221
+#: template/wps-map-new-template.php:228
 msgid " -- "
 msgstr ""
 
-#: template/wps-map-new-template.php:266
-#: template/wps-map-new-template.php:335
+#: template/wps-map-new-template.php:273
+#: template/wps-map-new-template.php:342
 msgid "order id : "
 msgstr ""
 
-#: template/wps-map-new-template.php:271
-#: template/wps-map-new-template.php:340
+#: template/wps-map-new-template.php:278
+#: template/wps-map-new-template.php:347
 msgid "seller : "
 msgstr ""
 
-#: template/wps-map-new-template.php:279
-#: template/wps-map-new-template.php:348
-#: template/wps-track-order-myaccount-page-template1.php:1023
-#: template/wps-track-order-myaccount-page-template1.php:1086
-#: template/wps-track-order-myaccount-page-template3.php:336
-#: template/wps-track-order-myaccount-page-template3.php:399
+#: template/wps-map-new-template.php:286
+#: template/wps-map-new-template.php:355
+#: template/wps-track-order-myaccount-page-template1.php:1029
+#: template/wps-track-order-myaccount-page-template1.php:1092
+#: template/wps-track-order-myaccount-page-template3.php:342
+#: template/wps-track-order-myaccount-page-template3.php:405
 msgid "Placeholder"
 msgstr ""
 
-#: template/wps-map-new-template.php:288
-#: template/wps-map-new-template.php:357
+#: template/wps-map-new-template.php:295
+#: template/wps-map-new-template.php:364
 msgid "Quantity : "
 msgstr ""
 
-#: template/wps-map-new-template.php:441
+#: template/wps-map-new-template.php:448
 msgid "Places Where Your Package Travel"
 msgstr ""
 
-#: template/wps-map-new-template.php:462
-#: template/wps-track-order-myaccount-page-template1.php:1189
-#: template/wps-track-order-myaccount-page-template2.php:1014
-#: template/wps-track-order-myaccount-page-template3.php:912
+#: template/wps-map-new-template.php:469
+#: template/wps-track-order-myaccount-page-template1.php:1195
+#: template/wps-track-order-myaccount-page-template2.php:1020
+#: template/wps-track-order-myaccount-page-template3.php:918
 msgid "Tracking Request can't be send. "
 msgstr ""
 
-#: template/wps-order-tracking-page.php:38
+#: template/wps-order-tracking-page.php:37
+msgid "No tracking details were found for this order. Please check the order id, or log in to the account that placed the order."
+msgstr ""
+
+#: template/wps-order-tracking-page.php:40
+msgid "Your session has expired. Please enter the order id and submit the form again."
+msgstr ""
+
+#: template/wps-order-tracking-page.php:54
 msgid " Enter Order Id "
 msgstr ""
 
-#: template/wps-order-tracking-page.php:39
+#: template/wps-order-tracking-page.php:55
 msgid "Enter Order id"
 msgstr ""
 
-#: template/wps-order-tracking-page.php:42
+#: template/wps-order-tracking-page.php:58
 msgid "Submit"
 msgstr ""
 
-#: template/wps-order-tracking-page.php:70
+#: template/wps-order-tracking-page.php:86
 msgid "Service Not Available"
+msgstr ""
+
+#: template/wps-tofw-order-not-found.php:24
+msgid "Order not found. Please check the order number and try again."
 msgstr ""
 
 #: template/wps-tofw-track-order-form.php:53
@@ -3808,326 +3882,317 @@ msgstr ""
 msgid "TRACK ORDER"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:233
-#: template/wps-track-order-myaccount-page-template1.php:234
-#: template/wps-track-order-myaccount-page-template1.php:236
-#: template/wps-track-order-myaccount-page-template1.php:237
 #: template/wps-track-order-myaccount-page-template1.php:239
-#: template/wps-track-order-myaccount-page-template1.php:241
+#: template/wps-track-order-myaccount-page-template1.php:240
 #: template/wps-track-order-myaccount-page-template1.php:242
-#: template/wps-track-order-myaccount-page-template1.php:244
+#: template/wps-track-order-myaccount-page-template1.php:243
 #: template/wps-track-order-myaccount-page-template1.php:245
 #: template/wps-track-order-myaccount-page-template1.php:247
 #: template/wps-track-order-myaccount-page-template1.php:248
 #: template/wps-track-order-myaccount-page-template1.php:250
-#: template/wps-track-order-myaccount-page-template1.php:252
+#: template/wps-track-order-myaccount-page-template1.php:251
+#: template/wps-track-order-myaccount-page-template1.php:253
+#: template/wps-track-order-myaccount-page-template1.php:254
+#: template/wps-track-order-myaccount-page-template1.php:256
 #: template/wps-track-order-myaccount-page-template1.php:258
-#: template/wps-track-order-myaccount-page-template3.php:212
-#: template/wps-track-order-myaccount-page-template3.php:213
-#: template/wps-track-order-myaccount-page-template3.php:215
-#: template/wps-track-order-myaccount-page-template3.php:216
-#: template/wps-track-order-myaccount-page-template3.php:217
+#: template/wps-track-order-myaccount-page-template1.php:264
 #: template/wps-track-order-myaccount-page-template3.php:218
 #: template/wps-track-order-myaccount-page-template3.php:219
-#: template/wps-track-order-myaccount-page-template3.php:220
+#: template/wps-track-order-myaccount-page-template3.php:221
 #: template/wps-track-order-myaccount-page-template3.php:222
 #: template/wps-track-order-myaccount-page-template3.php:223
+#: template/wps-track-order-myaccount-page-template3.php:224
 #: template/wps-track-order-myaccount-page-template3.php:225
 #: template/wps-track-order-myaccount-page-template3.php:226
-#: template/wps-track-order-myaccount-page-template3.php:227
 #: template/wps-track-order-myaccount-page-template3.php:228
 #: template/wps-track-order-myaccount-page-template3.php:229
-#: template/wps-track-order-myaccount-page-template3.php:230
+#: template/wps-track-order-myaccount-page-template3.php:231
+#: template/wps-track-order-myaccount-page-template3.php:232
+#: template/wps-track-order-myaccount-page-template3.php:233
+#: template/wps-track-order-myaccount-page-template3.php:234
+#: template/wps-track-order-myaccount-page-template3.php:235
+#: template/wps-track-order-myaccount-page-template3.php:236
 msgid "Not available"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:369
-#: template/wps-track-order-myaccount-page-template1.php:1132
-#: template/wps-track-order-myaccount-page-template3.php:242
+#: template/wps-track-order-myaccount-page-template1.php:375
+#: template/wps-track-order-myaccount-page-template1.php:1138
+#: template/wps-track-order-myaccount-page-template3.php:248
 msgid "Order Details"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:390
-#: template/wps-track-order-myaccount-page-template2.php:337
-#: template/wps-track-order-myaccount-page-template3.php:141
+#: template/wps-track-order-myaccount-page-template1.php:396
+#: template/wps-track-order-myaccount-page-template2.php:343
+#: template/wps-track-order-myaccount-page-template3.php:147
 msgid "Whatsapp"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:409
-#: template/wps-track-order-myaccount-page-template2.php:413
+#: template/wps-track-order-myaccount-page-template1.php:415
+#: template/wps-track-order-myaccount-page-template2.php:419
 msgid "Placed"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:422
+#: template/wps-track-order-myaccount-page-template1.php:428
 msgid "Approved"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:432
-#: template/wps-track-order-myaccount-page-template1.php:454
-#: template/wps-track-order-myaccount-page-template1.php:473
-#: template/wps-track-order-myaccount-page-template1.php:650
-#: template/wps-track-order-myaccount-page-template1.php:742
-#: template/wps-track-order-myaccount-page-template1.php:764
-#: template/wps-track-order-myaccount-page-template1.php:882
-#: template/wps-track-order-myaccount-page-template1.php:903
-#: template/wps-track-order-myaccount-page-template2.php:537
-#: template/wps-track-order-myaccount-page-template2.php:656
-#: template/wps-track-order-myaccount-page-template2.php:745
-#: template/wps-track-order-myaccount-page-template2.php:766
-#: template/wps-track-order-myaccount-page-template2.php:884
-#: template/wps-track-order-myaccount-page-template2.php:905
+#: template/wps-track-order-myaccount-page-template1.php:438
+#: template/wps-track-order-myaccount-page-template1.php:460
+#: template/wps-track-order-myaccount-page-template1.php:479
+#: template/wps-track-order-myaccount-page-template1.php:656
+#: template/wps-track-order-myaccount-page-template1.php:748
+#: template/wps-track-order-myaccount-page-template1.php:770
+#: template/wps-track-order-myaccount-page-template1.php:888
+#: template/wps-track-order-myaccount-page-template1.php:909
+#: template/wps-track-order-myaccount-page-template2.php:543
+#: template/wps-track-order-myaccount-page-template2.php:662
+#: template/wps-track-order-myaccount-page-template2.php:751
+#: template/wps-track-order-myaccount-page-template2.php:772
+#: template/wps-track-order-myaccount-page-template2.php:890
+#: template/wps-track-order-myaccount-page-template2.php:911
 msgid "Cancelled"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:445
+#: template/wps-track-order-myaccount-page-template1.php:451
 msgid "Processed"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:494
-#: template/wps-track-order-myaccount-page-template2.php:551
+#: template/wps-track-order-myaccount-page-template1.php:500
+#: template/wps-track-order-myaccount-page-template2.php:557
 msgid "Delivery"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:563
-#: template/wps-track-order-myaccount-page-template2.php:566
+#: template/wps-track-order-myaccount-page-template1.php:569
+#: template/wps-track-order-myaccount-page-template2.php:572
 msgid "placed"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:570
-#: template/wps-track-order-myaccount-page-template2.php:577
-#: template/wps-track-order-myaccount-page-template3.php:504
+#: template/wps-track-order-myaccount-page-template1.php:576
+#: template/wps-track-order-myaccount-page-template2.php:583
+#: template/wps-track-order-myaccount-page-template3.php:510
 msgid "Your Order is Successfully Placed"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:581
-#: template/wps-track-order-myaccount-page-template1.php:604
-#: template/wps-track-order-myaccount-page-template1.php:683
-#: template/wps-track-order-myaccount-page-template1.php:705
-#: template/wps-track-order-myaccount-page-template1.php:818
-#: template/wps-track-order-myaccount-page-template1.php:841
-#: template/wps-track-order-myaccount-page-template2.php:589
-#: template/wps-track-order-myaccount-page-template2.php:609
-#: template/wps-track-order-myaccount-page-template2.php:689
-#: template/wps-track-order-myaccount-page-template2.php:709
-#: template/wps-track-order-myaccount-page-template2.php:821
-#: template/wps-track-order-myaccount-page-template2.php:844
-#: template/wps-track-order-myaccount-page-template3.php:514
-#: template/wps-track-order-myaccount-page-template3.php:527
-#: template/wps-track-order-myaccount-page-template3.php:593
-#: template/wps-track-order-myaccount-page-template3.php:604
-#: template/wps-track-order-myaccount-page-template3.php:699
-#: template/wps-track-order-myaccount-page-template3.php:716
+#: template/wps-track-order-myaccount-page-template1.php:587
+#: template/wps-track-order-myaccount-page-template1.php:610
+#: template/wps-track-order-myaccount-page-template1.php:689
+#: template/wps-track-order-myaccount-page-template1.php:711
+#: template/wps-track-order-myaccount-page-template1.php:824
+#: template/wps-track-order-myaccount-page-template1.php:847
+#: template/wps-track-order-myaccount-page-template2.php:595
+#: template/wps-track-order-myaccount-page-template2.php:615
+#: template/wps-track-order-myaccount-page-template2.php:695
+#: template/wps-track-order-myaccount-page-template2.php:715
+#: template/wps-track-order-myaccount-page-template2.php:827
+#: template/wps-track-order-myaccount-page-template2.php:850
+#: template/wps-track-order-myaccount-page-template3.php:520
+#: template/wps-track-order-myaccount-page-template3.php:533
+#: template/wps-track-order-myaccount-page-template3.php:599
+#: template/wps-track-order-myaccount-page-template3.php:610
+#: template/wps-track-order-myaccount-page-template3.php:705
+#: template/wps-track-order-myaccount-page-template3.php:722
 msgid "Your Order status is "
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:639
-#: template/wps-track-order-myaccount-page-template1.php:731
-#: template/wps-track-order-myaccount-page-template1.php:871
-#: template/wps-track-order-myaccount-page-template2.php:645
-#: template/wps-track-order-myaccount-page-template2.php:734
-#: template/wps-track-order-myaccount-page-template2.php:873
-#: template/wps-track-order-myaccount-page-template3.php:563
-#: template/wps-track-order-myaccount-page-template3.php:648
-#: template/wps-track-order-myaccount-page-template3.php:767
+#: template/wps-track-order-myaccount-page-template1.php:645
+#: template/wps-track-order-myaccount-page-template1.php:737
+#: template/wps-track-order-myaccount-page-template1.php:877
+#: template/wps-track-order-myaccount-page-template2.php:651
+#: template/wps-track-order-myaccount-page-template2.php:740
+#: template/wps-track-order-myaccount-page-template2.php:879
+#: template/wps-track-order-myaccount-page-template3.php:569
+#: template/wps-track-order-myaccount-page-template3.php:654
+#: template/wps-track-order-myaccount-page-template3.php:773
 msgid "Your Order is Cancelled"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:679
-#: template/wps-track-order-myaccount-page-template2.php:685
+#: template/wps-track-order-myaccount-page-template1.php:685
+#: template/wps-track-order-myaccount-page-template2.php:691
 msgid "processing"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:753
-#: template/wps-track-order-myaccount-page-template1.php:893
-#: template/wps-track-order-myaccount-page-template2.php:756
-#: template/wps-track-order-myaccount-page-template2.php:895
-#: template/wps-track-order-myaccount-page-template3.php:673
-#: template/wps-track-order-myaccount-page-template3.php:788
+#: template/wps-track-order-myaccount-page-template1.php:759
+#: template/wps-track-order-myaccount-page-template1.php:899
+#: template/wps-track-order-myaccount-page-template2.php:762
+#: template/wps-track-order-myaccount-page-template2.php:901
+#: template/wps-track-order-myaccount-page-template3.php:679
+#: template/wps-track-order-myaccount-page-template3.php:794
 msgid "Your Order is cancelled"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:789
-#: template/wps-track-order-myaccount-page-template2.php:792
+#: template/wps-track-order-myaccount-page-template1.php:795
+#: template/wps-track-order-myaccount-page-template2.php:798
 msgid "Your Order is processed"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:844
-#: template/wps-track-order-myaccount-page-template2.php:847
-#: template/wps-track-order-myaccount-page-template3.php:719
+#: template/wps-track-order-myaccount-page-template1.php:850
+#: template/wps-track-order-myaccount-page-template2.php:853
+#: template/wps-track-order-myaccount-page-template3.php:725
 msgid "Custom Order Status Not Set."
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:861
-#: template/wps-track-order-myaccount-page-template2.php:863
+#: template/wps-track-order-myaccount-page-template1.php:867
+#: template/wps-track-order-myaccount-page-template2.php:869
 msgid "Custom Order Status Not Set"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:918
-#: template/wps-track-order-myaccount-page-template2.php:921
+#: template/wps-track-order-myaccount-page-template1.php:924
+#: template/wps-track-order-myaccount-page-template2.php:927
 msgid "Your Order is Shipped"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:934
-#: template/wps-track-order-myaccount-page-template2.php:938
-#: template/wps-track-order-myaccount-page-template3.php:822
+#: template/wps-track-order-myaccount-page-template1.php:940
+#: template/wps-track-order-myaccount-page-template2.php:944
+#: template/wps-track-order-myaccount-page-template3.php:828
 msgid "Order Cancelled"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:936
-#: template/wps-track-order-myaccount-page-template2.php:940
+#: template/wps-track-order-myaccount-page-template1.php:942
+#: template/wps-track-order-myaccount-page-template2.php:946
 msgid "Not Delivered"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:938
-#: template/wps-track-order-myaccount-page-template2.php:942
-#: template/wps-track-order-myaccount-page-template2.php:947
-#: template/wps-track-order-myaccount-page-template2.php:955
+#: template/wps-track-order-myaccount-page-template1.php:944
+#: template/wps-track-order-myaccount-page-template2.php:948
+#: template/wps-track-order-myaccount-page-template2.php:953
+#: template/wps-track-order-myaccount-page-template2.php:961
 msgid "Your order is completed and delivered on "
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:947
-#: template/wps-track-order-myaccount-page-template2.php:961
+#: template/wps-track-order-myaccount-page-template1.php:953
+#: template/wps-track-order-myaccount-page-template2.php:967
 msgid "Your order is Cancelled"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:958
+#: template/wps-track-order-myaccount-page-template1.php:964
 msgid "Your order is Completed on "
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:979
-#: template/wps-track-order-myaccount-page-template3.php:293
+#: template/wps-track-order-myaccount-page-template1.php:985
+#: template/wps-track-order-myaccount-page-template3.php:299
 msgid "Product Details"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:981
-#: template/wps-track-order-myaccount-page-template3.php:295
+#: template/wps-track-order-myaccount-page-template1.php:987
+#: template/wps-track-order-myaccount-page-template3.php:301
 msgid "Sub Total"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:1112
-#: template/wps-track-order-myaccount-page-template3.php:423
+#: template/wps-track-order-myaccount-page-template1.php:1118
+#: template/wps-track-order-myaccount-page-template3.php:429
 msgid "Total"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:1136
+#: template/wps-track-order-myaccount-page-template1.php:1142
 msgid " items"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:1148
+#: template/wps-track-order-myaccount-page-template1.php:1154
 msgid "Amount paid"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template1.php:1174
-#: template/wps-track-order-myaccount-page-template2.php:999
-#: template/wps-track-order-myaccount-page-template3.php:881
+#: template/wps-track-order-myaccount-page-template1.php:1180
+#: template/wps-track-order-myaccount-page-template2.php:1005
+#: template/wps-track-order-myaccount-page-template3.php:887
 msgid "Customer Note :-"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template2.php:971
+#: template/wps-track-order-myaccount-page-template2.php:977
 msgid "Your Order is Completed on "
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:248
+#: template/wps-track-order-myaccount-page-template3.php:254
 msgid "Order Id:"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:257
+#: template/wps-track-order-myaccount-page-template3.php:263
 msgid "("
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:257
+#: template/wps-track-order-myaccount-page-template3.php:263
 msgid " items)"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:260
+#: template/wps-track-order-myaccount-page-template3.php:266
 msgid "Order Date:"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:273
+#: template/wps-track-order-myaccount-page-template3.php:279
 msgid "Amount Paid:"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:478
+#: template/wps-track-order-myaccount-page-template3.php:484
 msgid "APPROVAL"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:479
+#: template/wps-track-order-myaccount-page-template3.php:485
 msgid "PROCESSING"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:480
+#: template/wps-track-order-myaccount-page-template3.php:486
 msgid "SHIPPING"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:482
+#: template/wps-track-order-myaccount-page-template3.php:488
 msgid "DELIVERY"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:534
-#: template/wps-track-order-myaccount-page-template3.php:543
-#: template/wps-track-order-myaccount-page-template3.php:612
-#: template/wps-track-order-myaccount-page-template3.php:621
-#: template/wps-track-order-myaccount-page-template3.php:729
-#: template/wps-track-order-myaccount-page-template3.php:739
-#: template/wps-track-order-myaccount-page-template3.php:825
+#: template/wps-track-order-myaccount-page-template3.php:540
+#: template/wps-track-order-myaccount-page-template3.php:549
+#: template/wps-track-order-myaccount-page-template3.php:618
+#: template/wps-track-order-myaccount-page-template3.php:627
+#: template/wps-track-order-myaccount-page-template3.php:735
+#: template/wps-track-order-myaccount-page-template3.php:745
+#: template/wps-track-order-myaccount-page-template3.php:831
 msgid " on "
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:635
-#: template/wps-track-order-myaccount-page-template3.php:754
+#: template/wps-track-order-myaccount-page-template3.php:641
+#: template/wps-track-order-myaccount-page-template3.php:760
 msgid "Your Order is Sent back"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:662
+#: template/wps-track-order-myaccount-page-template3.php:668
 msgid "Your Order Is Processed"
 msgstr ""
 
-#: template/wps-track-order-myaccount-page-template3.php:837
-#: template/wps-track-order-myaccount-page-template3.php:841
+#: template/wps-track-order-myaccount-page-template3.php:843
+#: template/wps-track-order-myaccount-page-template3.php:847
 msgid "by "
 msgstr ""
 
-#: track-orders-for-woocommerce.php:200
-#: track-orders-for-woocommerce.php:221
+#: track-orders-for-woocommerce.php:201
+#: track-orders-for-woocommerce.php:222
 msgid "Settings"
 msgstr ""
 
-#: track-orders-for-woocommerce.php:237
+#: track-orders-for-woocommerce.php:238
 msgid "Demo"
 msgstr ""
 
-#: track-orders-for-woocommerce.php:241
+#: track-orders-for-woocommerce.php:242
 msgid "Video"
 msgstr ""
 
-#: track-orders-for-woocommerce.php:245
+#: track-orders-for-woocommerce.php:246
 msgid "Services"
 msgstr ""
 
-#: track-orders-for-woocommerce.php:270
-#: track-orders-for-woocommerce.php:310
-msgid "OrderId is Invalid"
-msgstr ""
-
-#: track-orders-for-woocommerce.php:299
-msgid "OrderId or Email is Invalidss"
-msgstr ""
-
-#: track-orders-for-woocommerce.php:479
+#: track-orders-for-woocommerce.php:442
 msgid "WooCommerce"
 msgstr ""
 
 #. translators: %s: dependency checks
-#: track-orders-for-woocommerce.php:482
+#: track-orders-for-woocommerce.php:445
 #, php-format
 msgid "%1$s requires %2$s to function correctly. Please activate %2$s before activating %1$s. For now, the plugin has been deactivated."
 msgstr ""
 
-#: track-orders-for-woocommerce.php:505
+#: track-orders-for-woocommerce.php:468
 msgid "Missing tracking_number or courier_code"
 msgstr ""
 
-#: track-orders-for-woocommerce.php:546
+#: track-orders-for-woocommerce.php:509
 msgid "Tracking information not found"
 msgstr ""
 
@@ -4135,19 +4200,19 @@ msgstr ""
 msgid "WPSwings Tracking Info"
 msgstr ""
 
-#: admin/js/tofw-embed-block.js:17
+#: admin/js/tofw-embed-block.js:20
 msgid "Order ID"
 msgstr ""
 
-#: admin/js/tofw-embed-block.js:20
+#: admin/js/tofw-embed-block.js:23
 msgid "Enter Order ID"
 msgstr ""
 
-#: admin/js/tofw-embed-block.js:23
+#: admin/js/tofw-embed-block.js:26
 msgid "Alignment"
 msgstr ""
 
-#: admin/js/tofw-embed-block.js:26
+#: admin/js/tofw-embed-block.js:29
 msgid "Enter Alignment (e.g., right)"
 msgstr ""
 
@@ -4155,45 +4220,39 @@ msgstr ""
 msgid "This block is deprecated. Please use the Track Order block instead."
 msgstr ""
 
-#. translators: %s: order number.
-#: admin/class-track-orders-for-woocommerce-admin.php:1965
-#, php-format
-msgid "Track order #%s"
-msgstr ""
-
-#: includes/blocks/track-order/index.js:34
+#: includes/blocks/track-order/index.js:33
 msgid "Form type"
 msgstr ""
 
-#: includes/blocks/track-order/index.js:37
+#: includes/blocks/track-order/index.js:36
 msgid "Order tracking (order ID and email)"
 msgstr ""
 
-#: includes/blocks/track-order/index.js:38
+#: includes/blocks/track-order/index.js:37
 msgid "Multi-carrier tracking (tracking number)"
 msgstr ""
 
-#: includes/blocks/track-order/index.js:51
+#: includes/blocks/track-order/index.js:50
 msgid "Position"
 msgstr ""
 
-#: includes/blocks/track-order/index.js:54
+#: includes/blocks/track-order/index.js:53
 msgid "Left"
 msgstr ""
 
-#: includes/blocks/track-order/index.js:55
+#: includes/blocks/track-order/index.js:54
 msgid "Center"
 msgstr ""
 
-#: includes/blocks/track-order/index.js:56
+#: includes/blocks/track-order/index.js:55
 msgid "Right"
 msgstr ""
 
-#: includes/blocks/track-order/index.js:68
+#: includes/blocks/track-order/index.js:67
 msgid "Show heading"
 msgstr ""
 
-#: includes/blocks/track-order/index.js:84
+#: includes/blocks/track-order/index.js:83
 msgid "Tracking form"
 msgstr ""
 
