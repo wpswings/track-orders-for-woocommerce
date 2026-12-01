@@ -882,7 +882,26 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 		 * @param array    $shipment  Shipment.
 		 */
 		$notify = apply_filters( 'wps_tofw_vendor_shipment_notify_customer', true, $order, $vendor_id, $shipment );
-		$order->add_order_note( $note, $notify ? 1 : 0 );
+
+		// This note names a carrier and a tracking number, so the shipping app auto-import
+		// (e.g. Shippo, which also accepts notes without its name) would read it as a new
+		// shipment and replace the admin's tracking on the order. It is our own note: skip it.
+		add_filter( 'wps_tofw_auto_import_accept_note', array( __CLASS__, 'reject_auto_import_note' ), PHP_INT_MAX );
+		try {
+			$order->add_order_note( $note, $notify ? 1 : 0 );
+		} finally {
+			remove_filter( 'wps_tofw_auto_import_accept_note', array( __CLASS__, 'reject_auto_import_note' ), PHP_INT_MAX );
+		}
+	}
+
+	/**
+	 * Keeps the shipping app auto-import from parsing the vendor shipment note added above.
+	 *
+	 * @since 1.2.9
+	 * @return bool Always false.
+	 */
+	public static function reject_auto_import_note() {
+		return false;
 	}
 
 	/**

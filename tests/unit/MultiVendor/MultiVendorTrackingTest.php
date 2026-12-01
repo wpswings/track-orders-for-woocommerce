@@ -1014,6 +1014,20 @@ class MultiVendorTrackingTest extends TestCase {
 		);
 	}
 
+	public function test_vendor_note_is_never_auto_imported_as_a_shipping_app_note() {
+		$this->marketplaceOrder( 500 );
+		Filters\expectAdded( 'wps_tofw_auto_import_accept_note' )
+			->once()
+			->with( array( \Track_Orders_For_Woocommerce_Multi_Vendor::class, 'reject_auto_import_note' ), PHP_INT_MAX );
+
+		$this->ajaxSave( $this->manager(), array( 'carrier' => 'fedex', 'tracking_number' => 'FX-9' ) );
+
+		$this->assertCount( 1, $this->notes[500] );
+		$this->assertFalse( \Track_Orders_For_Woocommerce_Multi_Vendor::reject_auto_import_note() );
+		// Removed again right after the note, so real shipping app notes are still imported.
+		$this->assertFalse( has_filter( 'wps_tofw_auto_import_accept_note', array( \Track_Orders_For_Woocommerce_Multi_Vendor::class, 'reject_auto_import_note' ) ) );
+	}
+
 	public function test_customer_note_can_be_private() {
 		Filters\expectApplied( 'wps_tofw_vendor_shipment_notify_customer' )->andReturn( false );
 		$this->marketplaceOrder( 500 );
