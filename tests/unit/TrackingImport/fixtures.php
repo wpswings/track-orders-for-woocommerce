@@ -149,6 +149,49 @@ namespace Tests\Unit\TrackingImport {
 	}
 
 	/**
+	 * Minimal $wpdb for the import job lock (INSERT IGNORE / SELECT / UPDATE / DELETE on options).
+	 */
+	class LockWpdb {
+		public $options = 'wp_options';
+		public $rows    = array();
+		public $queries = array();
+
+		public function prepare( $query, ...$args ) {
+			return array( $query, $args );
+		}
+
+		public function query( $prepared ) {
+			list( $sql, $args ) = $prepared;
+			$this->queries[]    = $sql;
+			if ( 0 === strpos( $sql, 'INSERT IGNORE' ) ) {
+				if ( isset( $this->rows[ $args[0] ] ) ) {
+					return 0;
+				}
+				$this->rows[ $args[0] ] = $args[1];
+				return 1;
+			}
+			if ( 0 === strpos( $sql, 'UPDATE' ) ) {
+				if ( isset( $this->rows[ $args[1] ] ) && $this->rows[ $args[1] ] === $args[2] ) {
+					$this->rows[ $args[1] ] = $args[0];
+					return 1;
+				}
+				return 0;
+			}
+			if ( 0 === strpos( $sql, 'DELETE' ) ) {
+				$existed = isset( $this->rows[ $args[0] ] );
+				unset( $this->rows[ $args[0] ] );
+				return (int) $existed;
+			}
+			return false;
+		}
+
+		public function get_var( $prepared ) {
+			list( , $args ) = $prepared;
+			return isset( $this->rows[ $args[0] ] ) ? $this->rows[ $args[0] ] : null;
+		}
+	}
+
+	/**
 	 * Thrown by the wp_die stub.
 	 */
 	class WpDie extends \Exception {

@@ -48,6 +48,8 @@ class ImportJobTest extends TestCase {
 		Functions\when( 'current_user_can' )->justReturn( true );
 		Functions\when( 'wp_set_current_user' )->justReturn( null );
 
+		$GLOBALS['wpdb'] = new LockWpdb();
+
 		$this->enqueued = array();
 		$enqueued       = &$this->enqueued;
 		Functions\when( 'as_enqueue_async_action' )->alias(
@@ -475,9 +477,11 @@ class ImportJobTest extends TestCase {
 	}
 
 	/**
-	 * Progress endpoint reports counters.
+	 * Progress endpoint reports counters (batch locked by a running background action, so the
+	 * poll does not process it).
 	 */
 	public function test_progress_payload() {
+		$GLOBALS['wpdb']->rows['wps_tofw_tracking_import_lock_job1'] = (string) time();
 		$this->queuedJob(
 			array(
 				array( 'order_id' => '1' ),
@@ -566,5 +570,100 @@ class ImportJobTest extends TestCase {
 		$this->assertArrayHasKey( 'track-orders-for-woocommerce-tracking-import', $tabs );
 		$this->assertStringEndsWith( 'admin/partials/track-orders-for-woocommerce-tracking-import.php', $tabs['track-orders-for-woocommerce-tracking-import']['file_path'] );
 		$this->assertFileExists( $tabs['track-orders-for-woocommerce-tracking-import']['file_path'] );
+	}
+
+	/**
+	 * Issue #122: the progress poll processes the next batch right away instead of waiting for
+	 * WP-Cron / Action Scheduler, and the lock is released afterwards.
+	 */
+	public function test_progress_poll_processes_next_batch_immediately() {
+		$this->mockTrackableOrder( array( 'id' => 100 ) );
+		$this->mockTrackableOrder( array( 'id' => 101 ) );
+		$this->queuedJob(
+			array(
+				array( 'order_id' => '100', 'carrier' => 'UPS', 'tracking_number' => '1Z100' ),
+				array( 'order_id' => '101', 'carrier' => 'UPS', 'tracking_number' => '1Z101' ),
+			),
+			array( array( 0 ), array( 1 ) )
+		);
+		$_REQUEST['job_id'] = 'job1';
+
+		$first = $this->ajax( 'ajax_progress' );
+		$this->assertSame( 'processing', $first->data['status'] );
+		$this->assertSame( 1, $first->data['processed'] );
+		$this->assertSame( '1Z100', $this->getOrderMeta( 100, 'wps_tofw_package_tracking_number' ) );
+		$this->assertSame( array( array( 'wps_tofw_tracking_import_batch', array( 'job_id' => 'job1', 'batch' => 1 ), 'wps-tofw-tracking-import' ) ), $this->enqueued, 'background chain continues' );
+
+		$second = $this->ajax( 'ajax_progress' );
+		$this->assertTrue( $second->data['done'] );
+		$this->assertSame( 2, $second->data['succeeded'] );
+		$this->assertSame( array(), $GLOBALS['wpdb']->rows, 'lock released' );
+
+		// The background action for the batch the poll already ran is ignored.
+		( new \Track_Orders_For_Woocommerce_Tracking_Import( '1.0.0' ) )->process_batch( 'job1', 1 );
+		$this->assertSame( 2, $this->job()['processed'] );
+	}
+
+	/**
+	 * Issue #122: while another request holds the lock the batch is not run twice; a stale lock
+	 * (run that died more than LOCK_TTL seconds ago) is taken over.
+	 */
+	public function test_batch_lock_prevents_double_processing_and_expires() {
+		$this->mockTrackableOrder( array( 'id' => 100 ) );
+		$this->queuedJob(
+			array( array( 'order_id' => '100', 'carrier' => 'UPS', 'tracking_number' => '1Z100' ) ),
+			array( array( 0 ) )
+		);
+		$import = new \Track_Orders_For_Woocommerce_Tracking_Import( '1.0.0' );
+
+		$GLOBALS['wpdb']->rows['wps_tofw_tracking_import_lock_job1'] = (string) ( time() - 10 );
+		$import->process_batch( 'job1', 0 );
+		$this->assertSame( 0, $this->job()['processed'], 'locked: skipped' );
+		$this->assertSame( (string) ( time() - 10 ), $GLOBALS['wpdb']->rows['wps_tofw_tracking_import_lock_job1'], 'lock of the other request kept' );
+
+		$GLOBALS['wpdb']->rows['wps_tofw_tracking_import_lock_job1'] = (string) ( time() - \Track_Orders_For_Woocommerce_Tracking_Import::LOCK_TTL - 5 );
+		$import->process_batch( 'job1', 0 );
+		$this->assertSame( 1, $this->job()['processed'], 'stale lock taken over' );
+		$this->assertSame( 'completed', $this->job()['status'] );
+		$this->assertArrayNotHasKey( 'wps_tofw_tracking_import_lock_job1', $GLOBALS['wpdb']->rows );
+	}
+
+	/**
+	 * Issue #122: the lock is released even when the batch throws, and unknown jobs never take a lock.
+	 */
+	public function test_lock_released_on_error_and_unknown_job() {
+		$this->queuedJob(
+			array( array( 'order_id' => '100', 'carrier' => 'UPS', 'tracking_number' => '1Z100' ) ),
+			array( array( 0 ) )
+		);
+		Functions\when( 'wp_set_current_user' )->alias(
+			static function () {
+				throw new \RuntimeException( 'boom' );
+			}
+		);
+		$import = new \Track_Orders_For_Woocommerce_Tracking_Import( '1.0.0' );
+		try {
+			$import->process_batch( 'job1', 0 );
+			$this->fail( 'exception expected' );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 'boom', $e->getMessage() );
+		}
+		$this->assertSame( array(), $GLOBALS['wpdb']->rows );
+
+		$GLOBALS['wpdb']->queries = array();
+		$import->process_batch( 'nope', 0 );
+		$this->assertSame( array(), $GLOBALS['wpdb']->queries );
+	}
+
+	/**
+	 * Issue #122: completed jobs are not processed again by the poll.
+	 */
+	public function test_progress_poll_ignores_completed_job() {
+		$this->queuedJob( array( array( 'order_id' => '1' ) ), array( array( 0 ) ), array( 'status' => 'completed', 'processed' => 1, 'succeeded' => 1 ) );
+		$_REQUEST['job_id'] = 'job1';
+
+		$response = $this->ajax( 'ajax_progress' );
+		$this->assertTrue( $response->data['done'] );
+		$this->assertSame( array(), $GLOBALS['wpdb']->queries );
 	}
 }
