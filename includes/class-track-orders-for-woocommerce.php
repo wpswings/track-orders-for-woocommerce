@@ -500,6 +500,9 @@ class Track_Orders_For_Woocommerce {
 		$this->loader->add_action( Track_Orders_For_Woocommerce_Carrier_Sync::RECURRING_HOOK, $tofw_carrier_sync, 'run_scheduled' );
 		$this->loader->add_action( Track_Orders_For_Woocommerce_Carrier_Sync::BATCH_HOOK, $tofw_carrier_sync, 'run_batch', 10, 1 );
 
+		// A new / changed tracking number must be checked again even if the previous one was delivered.
+		$this->loader->add_action( 'wps_tofw_tracking_saved', $tofw_carrier_sync, 'reset_on_tracking_change', 30, 3 );
+
 		if ( is_admin() ) {
 			$this->loader->add_filter( 'tofw_carrier_sync_settings_array', $tofw_carrier_sync, 'settings_array', 10 );
 			$this->loader->add_action( 'admin_init', $tofw_carrier_sync, 'maybe_schedule' );

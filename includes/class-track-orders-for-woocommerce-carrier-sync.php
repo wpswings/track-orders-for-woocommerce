@@ -106,6 +106,28 @@ class Track_Orders_For_Woocommerce_Carrier_Sync {
 	const META_ERROR = 'wps_tofw_carrier_status_error';
 
 	/**
+	 * Order meta: tracking number the stored status belongs to.
+	 *
+	 * @since 1.3.0
+	 */
+	const META_NUMBER = 'wps_tofw_carrier_status_number';
+
+	/**
+	 * Order meta: last known status of every tracking number of the order (number => status).
+	 *
+	 * @since 1.3.0
+	 */
+	const META_NUMBERS = 'wps_tofw_carrier_status_numbers';
+
+	/**
+	 * Order meta: set to 1 while the latest shipment is delivered but other shipments of the
+	 * order are not, so the order keeps being synced until auto-complete can decide.
+	 *
+	 * @since 1.3.0
+	 */
+	const META_RECHECK = 'wps_tofw_carrier_sync_recheck';
+
+	/**
 	 * Cached provider instances.
 	 *
 	 * @since 1.3.0
@@ -655,6 +677,10 @@ class Track_Orders_For_Woocommerce_Carrier_Sync {
 						'value'   => $final,
 						'compare' => 'NOT IN',
 					),
+					array(
+						'key'   => self::META_RECHECK,
+						'value' => '1',
+					),
 				),
 				array(
 					'relation' => 'OR',
@@ -738,8 +764,45 @@ class Track_Orders_For_Woocommerce_Carrier_Sync {
 			return $result;
 		}
 
-		$this->apply_result( $order, (array) $result, $provider );
+		$this->apply_result( $order, (array) $result, $provider, $number );
 		return $result;
+	}
+
+	/**
+	 * Clear the synced status when a different tracking number is saved on the order, so the
+	 * new shipment is checked again even when the previous one was already delivered.
+	 *
+	 * Hooked to `wps_tofw_tracking_saved` ( WC_Order|int $order, string $service, string $tracking_number ).
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order|int $order           Order or id.
+	 * @param string       $service         Shipping service key.
+	 * @param string       $tracking_number Tracking number.
+	 * @return bool True when the synced status was reset.
+	 */
+	public function reset_on_tracking_change( $order, $service = '', $tracking_number = '' ) {
+		$order = $order instanceof WC_Order ? $order : wc_get_order( absint( $order ) );
+		if ( ! $order ) {
+			return false;
+		}
+
+		$tracking_number = trim( (string) $tracking_number );
+		$synced_number   = trim( (string) $order->get_meta( self::META_NUMBER, true ) );
+		if ( '' === $tracking_number || 0 === strcasecmp( $synced_number, $tracking_number ) ) {
+			return false;
+		}
+
+		$status       = (string) $order->get_meta( self::META_STATUS, true );
+		$last_checked = (string) $order->get_meta( self::META_LAST_CHECKED, true );
+		if ( '' === $status && '' === $last_checked ) {
+			return false; // Never synced: nothing to reset.
+		}
+
+		foreach ( array( self::META_STATUS, self::META_EVENTS, self::META_LAST_CHECKED, self::META_UPDATED, self::META_ERROR, self::META_NUMBER, self::META_RECHECK ) as $key ) {
+			$order->delete_meta_data( $key );
+		}
+		$order->save();
+		return true;
 	}
 
 	/**
@@ -763,15 +826,22 @@ class Track_Orders_For_Woocommerce_Carrier_Sync {
 	 * @param WC_Order                   $order    Order.
 	 * @param array                      $result   Provider result.
 	 * @param Wps_Tofw_Tracking_Provider $provider Provider.
+	 * @param string                     $number   Tracking number that was looked up.
 	 * @return void
 	 */
-	protected function apply_result( $order, $result, $provider ) {
+	protected function apply_result( $order, $result, $provider, $number = '' ) {
 		$labels     = self::get_status_labels();
 		$new_status = isset( $result['status'] ) ? sanitize_key( $result['status'] ) : 'pending';
 		if ( ! isset( $labels[ $new_status ] ) ) {
 			$new_status = 'pending';
 		}
 		$old_status = (string) $order->get_meta( self::META_STATUS, true );
+
+		// The stored status belongs to another (older) tracking number: start over for this one.
+		$synced_number = (string) $order->get_meta( self::META_NUMBER, true );
+		if ( '' !== $number && '' !== $synced_number && 0 !== strcasecmp( $synced_number, $number ) ) {
+			$old_status = '';
+		}
 
 		// Do not downgrade a known status to "pending" (e.g. temporary empty reply).
 		if ( 'pending' === $new_status && '' !== $old_status && 'pending' !== $old_status ) {
@@ -786,8 +856,13 @@ class Track_Orders_For_Woocommerce_Carrier_Sync {
 		if ( ! empty( $events ) || '' === $old_status ) {
 			$order->update_meta_data( self::META_EVENTS, $events );
 		}
+		if ( '' !== $number ) {
+			$order->update_meta_data( self::META_NUMBER, $number );
+			$this->set_number_status( $order, $number, $new_status );
+		}
 
 		$changed = $new_status !== $old_status;
+		$recheck = '1' === (string) $order->get_meta( self::META_RECHECK, true );
 		if ( $changed ) {
 			$order->update_meta_data( self::META_STATUS, $new_status );
 			$order->update_meta_data( self::META_UPDATED, time() );
@@ -823,11 +898,160 @@ class Track_Orders_For_Woocommerce_Carrier_Sync {
 			 * @param string $status   New normalized status.
 			 */
 			do_action( 'wps_tofw_carrier_status_updated', $order->get_id(), $new_status );
+		}
 
-			if ( 'delivered' === $new_status && 'on' === get_option( 'wps_tofw_carrier_sync_auto_complete' ) && ! $order->has_status( array( 'completed', 'cancelled', 'refunded', 'failed' ) ) ) {
-				$order->update_status( 'completed', __( 'Order completed automatically: the carrier reported the shipment as delivered.', 'track-orders-for-woocommerce' ) );
+		if ( 'delivered' === $new_status && ( $changed || $recheck ) ) {
+			$this->maybe_auto_complete( $order, $number );
+		} elseif ( $recheck && 'delivered' !== $new_status ) {
+			$order->delete_meta_data( self::META_RECHECK );
+			$order->save();
+		}
+	}
+
+	/**
+	 * Remember the last known status of one tracking number of the order.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order  Order.
+	 * @param string   $number Tracking number.
+	 * @param string   $status Normalized status.
+	 * @return void
+	 */
+	protected function set_number_status( $order, $number, $status ) {
+		$numbers = $order->get_meta( self::META_NUMBERS, true );
+		$numbers = is_array( $numbers ) ? $numbers : array();
+
+		$numbers[ strtoupper( $number ) ] = $status;
+		$order->update_meta_data( self::META_NUMBERS, $numbers );
+	}
+
+	/**
+	 * Complete a delivered order when auto-complete is on, every tracking number of the order
+	 * is delivered and no item is left unshipped.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order  Order.
+	 * @param string   $number Tracking number just reported as delivered.
+	 * @return bool True when the order was completed.
+	 */
+	protected function maybe_auto_complete( $order, $number ) {
+		if ( 'on' !== get_option( 'wps_tofw_carrier_sync_auto_complete' ) || $order->has_status( array( 'completed', 'cancelled', 'refunded', 'failed' ) ) ) {
+			if ( '' !== (string) $order->get_meta( self::META_RECHECK, true ) ) {
+				$order->delete_meta_data( self::META_RECHECK );
+				$order->save();
+			}
+			return false;
+		}
+
+		$undelivered = $this->get_undelivered_numbers( $order, $number );
+		if ( ! empty( $undelivered ) ) {
+			// Keep syncing the order until the other shipments are delivered too.
+			$order->update_meta_data( self::META_RECHECK, '1' );
+			$order->save();
+			return false;
+		}
+
+		$order->delete_meta_data( self::META_RECHECK );
+		$order->save();
+
+		if ( $this->has_unshipped_items( $order ) ) {
+			return false;
+		}
+
+		$order->update_status( 'completed', __( 'Order completed automatically: the carrier reported the shipment as delivered.', 'track-orders-for-woocommerce' ) );
+		return true;
+	}
+
+	/**
+	 * Shipments (carrier, tracking number) saved on the order.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order Order.
+	 * @return array List of array( carrier, tracking_number ).
+	 */
+	protected function get_order_shipments( $order ) {
+		if ( ! class_exists( 'Track_Orders_For_Woocommerce_Tracking_Service' ) ) {
+			return array();
+		}
+		$list = array();
+		foreach ( Track_Orders_For_Woocommerce_Tracking_Service::get_shipments( $order ) as $shipment ) {
+			$tracking_number = isset( $shipment['tracking_number'] ) ? trim( (string) $shipment['tracking_number'] ) : '';
+			if ( '' !== $tracking_number ) {
+				$list[] = array( isset( $shipment['carrier'] ) ? sanitize_key( (string) $shipment['carrier'] ) : '', $tracking_number );
 			}
 		}
+		return $list;
+	}
+
+	/**
+	 * Other tracking numbers of the order that are not delivered yet. Numbers without a known
+	 * delivered status are looked up (within the monthly quota) before being counted.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order  Order.
+	 * @param string   $number Tracking number already known as delivered.
+	 * @return string[]
+	 */
+	protected function get_undelivered_numbers( $order, $number ) {
+		$known       = $order->get_meta( self::META_NUMBERS, true );
+		$known       = is_array( $known ) ? $known : array();
+		$undelivered = array();
+		$labels      = self::get_status_labels();
+
+		foreach ( $this->get_order_shipments( $order ) as $shipment ) {
+			list( $carrier, $tracking_number ) = $shipment;
+			$key                               = strtoupper( $tracking_number );
+			if ( 0 === strcasecmp( $tracking_number, (string) $number ) || ( isset( $known[ $key ] ) && 'delivered' === $known[ $key ] ) || in_array( $tracking_number, $undelivered, true ) ) {
+				continue;
+			}
+
+			$provider = $this->get_provider_for( $carrier, $order );
+			if ( $provider && $this->has_quota() ) {
+				$this->increment_usage();
+				$result = $provider->get_status( $carrier, $tracking_number );
+				if ( ! is_wp_error( $result ) && isset( $result['status'] ) && isset( $labels[ sanitize_key( $result['status'] ) ] ) ) {
+					$this->set_number_status( $order, $tracking_number, sanitize_key( $result['status'] ) );
+					if ( 'delivered' === sanitize_key( $result['status'] ) ) {
+						continue;
+					}
+				}
+			}
+			$undelivered[] = $tracking_number;
+		}
+
+		return $undelivered;
+	}
+
+	/**
+	 * Whether the order still has items that no shipment covers. Only known when every
+	 * shipment lists its items (a shipment without items is a whole-order shipment).
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order Order.
+	 * @return bool
+	 */
+	protected function has_unshipped_items( $order ) {
+		if ( ! class_exists( 'Track_Orders_For_Woocommerce_Tracking_Service' ) ) {
+			return false;
+		}
+		$shipments = Track_Orders_For_Woocommerce_Tracking_Service::get_shipments( $order );
+		if ( empty( $shipments ) ) {
+			return false;
+		}
+		foreach ( $shipments as $shipment ) {
+			if ( empty( $shipment['items'] ) || ! is_array( $shipment['items'] ) ) {
+				return false;
+			}
+		}
+
+		$shipped = Track_Orders_For_Woocommerce_Tracking_Service::get_shipped_quantities( $shipments );
+		foreach ( $order->get_items( 'line_item' ) as $item_id => $item ) {
+			$qty = (int) $item->get_quantity() - absint( $order->get_qty_refunded_for_item( $item_id ) );
+			if ( $qty > ( isset( $shipped[ (int) $item_id ] ) ? (int) $shipped[ (int) $item_id ] : 0 ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
