@@ -37,11 +37,18 @@ $tofw_percent      = ( ! $tofw_usage['unlimited'] && $tofw_usage['limit'] > 0 ) 
 </div>
 
 <?php if ( isset( $_GET['wps_tofw_sync_queued'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
-	<?php if ( '1' === sanitize_text_field( wp_unslash( $_GET['wps_tofw_sync_queued'] ) ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+	<?php $tofw_sync_queued = sanitize_key( wp_unslash( $_GET['wps_tofw_sync_queued'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+	<?php if ( '1' === $tofw_sync_queued ) : ?>
 		<div class="notice notice-success inline"><p><?php esc_html_e( 'A sync batch has been queued and will run in the background shortly.', 'track-orders-for-woocommerce' ); ?></p></div>
+	<?php elseif ( 'no_provider' === $tofw_sync_queued ) : ?>
+		<div class="notice notice-error inline"><p><?php esc_html_e( 'The sync was not started: no carrier account is set up. Add a 17TRACK API key or turn on FedEx first.', 'track-orders-for-woocommerce' ); ?></p></div>
 	<?php else : ?>
 		<div class="notice notice-warning inline"><p><?php esc_html_e( 'Enable the carrier status sync and save the settings first.', 'track-orders-for-woocommerce' ); ?></p></div>
 	<?php endif; ?>
+<?php endif; ?>
+
+<?php if ( ! $tofw_usage['has_provider'] ) : ?>
+	<div class="notice notice-warning inline wps-tofw-carrier-sync-no-provider"><p><?php esc_html_e( 'No carrier account is set up, so no shipment status can be synced. Add a 17TRACK API key or turn on FedEx first.', 'track-orders-for-woocommerce' ); ?></p></div>
 <?php endif; ?>
 
 <div class="wps-tofw-carrier-sync-usage" style="border:1px solid #dcdcde;border-radius:8px;padding:16px;margin:16px 0;background:#fff;">
@@ -94,7 +101,7 @@ $tofw_percent      = ( ! $tofw_usage['unlimited'] && $tofw_usage['limit'] > 0 ) 
 	<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="POST">
 		<input type="hidden" name="action" value="wps_tofw_carrier_sync_run_now">
 		<?php wp_nonce_field( 'wps_tofw_carrier_sync_run_now' ); ?>
-		<button type="submit" class="button" <?php disabled( ! $tofw_usage['enabled'] ); ?>><?php esc_html_e( 'Run Sync Now', 'track-orders-for-woocommerce' ); ?></button>
+		<button type="submit" class="button" <?php disabled( ! $tofw_usage['enabled'] || ! $tofw_usage['has_provider'] ); ?>><?php esc_html_e( 'Run Sync Now', 'track-orders-for-woocommerce' ); ?></button>
 	</form>
 	<p class="description"><?php esc_html_e( 'FedEx shipments use the FedEx credentials from the Shipping Services tab; every other carrier is tracked via 17TRACK.', 'track-orders-for-woocommerce' ); ?></p>
 </div>

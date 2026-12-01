@@ -7,6 +7,9 @@ registerBlockType('wpswings/tofw-embed-block', {
     title: __( 'WPSwings Tracking Info', 'track-orders-for-woocommerce' ),
     icon: 'location-alt',
     category: 'widgets',
+    // Replaced by the "Track Order" block: hidden from the inserter, existing blocks keep working
+    // (rendered on the server, so the saved shortcode text is never shown to visitors).
+    supports: { inserter: false },
     attributes: {
         id: { type: 'string', default: 'Order ID' },
         alig: { type: 'string', default: 'right' },
@@ -25,7 +28,7 @@ registerBlockType('wpswings/tofw-embed-block', {
                 onChange: function (alig) { props.setAttributes({ alig: alig }) },
                 placeholder: __( 'Enter Alignment (e.g., right)', 'track-orders-for-woocommerce' )
             }),
-            wp.element.createElement('p', {}, __( 'Shortcode Output:', 'track-orders-for-woocommerce' ) + ` [wps_tracking_info order_id="${props.attributes.id}" align="${props.attributes.alig}"]`)
+            wp.element.createElement('p', {}, __( 'This block is deprecated. Please use the Track Order block instead.', 'track-orders-for-woocommerce' ))
         );
     },
     save: function (props) {

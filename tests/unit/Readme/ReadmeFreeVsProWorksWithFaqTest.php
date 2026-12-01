@@ -81,18 +81,53 @@ class ReadmeFreeVsProWorksWithFaqTest extends TestCase {
 	}
 
 	/**
-	 * Bullet items that follow a bold "**Label:**" line in the Free vs Pro section.
+	 * Rows of the "| Feature | Free | Pro |" table in the Free vs Pro section.
 	 *
-	 * @param string $label List label, e.g. "Free includes".
+	 * @return array<int,array{0:string,1:string,2:string}> Feature, Free cell, Pro cell.
+	 */
+	private function freeVsProRows() {
+		$lines = preg_grep( '/^\|.*\|\s*$/', explode( "\n", $this->subSection( 'Free vs Pro' ) ) );
+		$lines = array_values( $lines );
+		$this->assertGreaterThanOrEqual( 3, count( $lines ), 'Free vs Pro must be a markdown table' );
+
+		$header = array_map( 'trim', explode( '|', trim( $lines[0], " |\t" ) ) );
+		$this->assertSame( array( 'Feature', 'Free', 'Pro' ), $header, 'Free vs Pro table header' );
+		$this->assertMatchesRegularExpression( '/^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*$/', $lines[1], 'Free vs Pro table separator row' );
+
+		$rows = array();
+		foreach ( array_slice( $lines, 2 ) as $line ) {
+			$cells = array_map( 'trim', explode( '|', trim( $line, " |\t" ) ) );
+			$this->assertCount( 3, $cells, "Table row must have 3 cells: $line" );
+			$rows[] = $cells;
+		}
+		return $rows;
+	}
+
+	/**
+	 * Whether a Free/Pro cell means "included".
+	 *
+	 * @param string $cell Cell text.
+	 * @return bool
+	 */
+	private function isIncluded( $cell ) {
+		return in_array( $cell, array( '✓', 'Yes' ), true );
+	}
+
+	/**
+	 * Features in Free ("Free includes") or Pro only ("Pro adds"), taken from the table.
+	 *
+	 * @param string $label "Free includes" or "Pro adds".
 	 * @return string[]
 	 */
 	private function freeVsProList( $label ) {
-		$section = $this->subSection( 'Free vs Pro' );
-		$found   = preg_match( '/^\*\*' . preg_quote( $label, '/' ) . ':\*\*\s*$\n(.*?)(?=^\*\*|^>|\z)/ms', $section, $m );
-		$this->assertSame( 1, $found, "List '$label' not found in Free vs Pro" );
-
-		preg_match_all( '/^\*\s+(.+?)\s*$/m', $m[1], $items );
-		return $items[1];
+		$items = array();
+		foreach ( $this->freeVsProRows() as $row ) {
+			$in_free = $this->isIncluded( $row[1] );
+			if ( ( 'Free includes' === $label ) === $in_free ) {
+				$items[] = $row[0];
+			}
+		}
+		return $items;
 	}
 
 	/**
@@ -133,6 +168,26 @@ class ReadmeFreeVsProWorksWithFaqTest extends TestCase {
 	}
 
 	/**
+	 * Every row is a known value and Pro includes every row (Pro is a superset of Free).
+	 */
+	public function test_table_cells_valid_and_pro_includes_everything() {
+		foreach ( $this->freeVsProRows() as $row ) {
+			$this->assertNotSame( '', $row[0] );
+			$this->assertContains( $row[1], array( '✓', '–' ), "Free cell of '{$row[0]}'" );
+			$this->assertSame( '✓', $row[2], "Pro must include '{$row[0]}'" );
+		}
+	}
+
+	/**
+	 * Free vs Pro is no longer two bullet lists.
+	 */
+	public function test_free_vs_pro_is_not_bullet_lists() {
+		$section = $this->subSection( 'Free vs Pro' );
+		$this->assertStringNotContainsString( '**Free includes:**', $section );
+		$this->assertStringNotContainsString( '**Pro adds:**', $section );
+	}
+
+	/**
 	 * Pro is described as an add-on that includes everything in Free.
 	 */
 	public function test_pro_described_as_superset_of_free() {
@@ -166,11 +221,11 @@ class ReadmeFreeVsProWorksWithFaqTest extends TestCase {
 		$free = $this->normalise( implode( "\n", $this->freeVsProList( 'Free includes' ) ) );
 		$pro  = $this->normalise( implode( "\n", $this->freeVsProList( 'Pro adds' ) ) );
 
-		foreach ( array( 'dhl', 'usps', 'canada post', '17track', 'twilio', 'elementor', 'custom css' ) as $pro_only ) {
+		foreach ( array( 'dhl', 'usps', 'canada post', '17track tracking widget', 'twilio', 'elementor', 'custom css' ) as $pro_only ) {
 			$this->assertStringNotContainsString( $pro_only, $free, "Pro-only '$pro_only' listed under Free" );
 			$this->assertStringContainsString( $pro_only, $pro, "Pro-only '$pro_only' missing from Pro adds" );
 		}
-		foreach ( array( 'fedex', 'trackingmore', 'partial shipment', 'order api' ) as $free_feature ) {
+		foreach ( array( 'fedex', 'trackingmore', 'partial shipment', 'order api', 'carrier status sync via 17track', 'bulk tracking import', 'estimated delivery', 'multi-vendor', 'order assistant', 'delivery alerts', 'return / exchange' ) as $free_feature ) {
 			$this->assertStringContainsString( $free_feature, $free, "Free '$free_feature' missing from Free includes" );
 			$this->assertStringNotContainsString( $free_feature, $pro, "Free '$free_feature' listed under Pro adds" );
 		}

@@ -49,9 +49,15 @@ class BlockCompatibilityTest extends TestCase {
 				}
 			);
 		Functions\expect( 'wp_set_script_translations' )->once()->with( 'tofw-embed-block', 'track-orders-for-woocommerce', \Mockery::type( 'string' ) );
+		$block_args = array();
 		Functions\expect( 'register_block_type' )
 			->once()
-			->with( 'wpswings/tofw-embed-block', array( 'editor_script' => 'tofw-embed-block' ) );
+			->andReturnUsing(
+				static function ( $name, $args ) use ( &$block_args ) {
+					$block_args = array( $name, $args );
+					return true;
+				}
+			);
 		Functions\expect( 'wp_localize_script' )
 			->once()
 			->with( 'tofw-embed-block', 'embed_block_param', \Mockery::type( 'array' ) );
@@ -67,6 +73,12 @@ class BlockCompatibilityTest extends TestCase {
 		$this->assertContains( 'wp-block-editor', $registered['deps'] );
 		$this->assertNotContains( 'wp-editor', $registered['deps'], 'wp-editor is deprecated for blocks' );
 		$this->assertTrue( $registered['in_footer'] );
+
+		// WPS-8402 (#115): rendered on the server so the saved shortcode text never reaches visitors.
+		$this->assertSame( 'wpswings/tofw-embed-block', $block_args[0] );
+		$this->assertSame( 'tofw-embed-block', $block_args[1]['editor_script'] );
+		$this->assertSame( array( $admin, 'render_legacy_tracking_info_block' ), $block_args[1]['render_callback'] );
+		$this->assertSame( array( 'id', 'alig' ), array_keys( $block_args[1]['attributes'] ) );
 	}
 
 	/**

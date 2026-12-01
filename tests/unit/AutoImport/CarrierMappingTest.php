@@ -121,4 +121,70 @@ class CarrierMappingTest extends AutoImportTestCase {
 	public function test_services_unchanged_without_seen_carriers() {
 		$this->assertSame( array( 'usps' => 'USPS' ), $this->manager->add_seen_carriers_to_services( array( 'usps' => 'USPS' ) ) );
 	}
+
+	/**
+	 * Carrier names as reported => display name stored (issue #128).
+	 *
+	 * @return array
+	 */
+	public function display_names() {
+		return array(
+			'Shippo token usps'          => array( 'usps', 'USPS' ),
+			'Upper case USPS kept'       => array( 'USPS', 'USPS' ),
+			'Mixed case Usps'            => array( 'Usps', 'USPS' ),
+			'fedex token'                => array( 'fedex', 'FedEx' ),
+			'FEDEX shouting'             => array( 'FEDEX', 'FedEx' ),
+			'canada_post token'          => array( 'canada_post', 'Canada Post' ),
+			'dhl_express token'          => array( 'dhl_express', 'DHL' ),
+			'lowercase long name'        => array( 'united states postal service', 'USPS' ),
+			'service name keeps case'    => array( 'USPS Priority Mail', 'USPS Priority Mail' ),
+			'alias keeps case'           => array( 'Stamps.com', 'Stamps.com' ),
+			'unknown carrier keeps case' => array( 'Acme Freight', 'Acme Freight' ),
+			'unknown lowercase slug'     => array( 'acme_freight', 'Acme Freight' ),
+			'empty'                      => array( '', '' ),
+			'digits only'                => array( '123', '123' ),
+		);
+	}
+
+	/**
+	 * Carrier tokens are shown with the carrier's proper name; other names keep their case.
+	 *
+	 * @dataProvider display_names
+	 *
+	 * @param string $carrier  Reported carrier.
+	 * @param string $expected Display name.
+	 */
+	public function test_carrier_display_name( $carrier, $expected ) {
+		$this->assertSame( $expected, $this->manager->get_carrier_display_name( $carrier, $this->manager->map_carrier( $carrier ) ) );
+	}
+
+	/**
+	 * Display names can be filtered.
+	 */
+	public function test_carrier_display_names_filter() {
+		Filters\expectApplied( 'wps_tofw_auto_import_carrier_display_names' )->andReturn( array( 'usps' => 'U.S. Postal Service' ) );
+		$this->assertSame( 'U.S. Postal Service', $this->manager->get_carrier_display_name( 'usps', 'usps' ) );
+	}
+
+	/**
+	 * A lower-case label remembered before the fix is shown with the proper name.
+	 */
+	public function test_seen_lowercase_label_is_prettified() {
+		$this->setOptions(
+			array(
+				WPS_TOFW_Integrations_Manager::SEEN_CARRIERS_OPTION => array(
+					'usps'         => 'usps',
+					'acme_freight' => 'acme_freight',
+				),
+			)
+		);
+
+		$this->assertSame(
+			array(
+				'usps'         => 'USPS',
+				'acme_freight' => 'Acme Freight',
+			),
+			$this->manager->add_seen_carriers_to_services( array() )
+		);
+	}
 }

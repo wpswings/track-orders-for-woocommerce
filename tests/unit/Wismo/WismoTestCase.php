@@ -235,7 +235,19 @@ abstract class WismoTestCase extends TestCase {
 				return gmdate( 'F j, Y', null === $timestamp ? time() : (int) $timestamp );
 			}
 		);
-		Functions\when( 'wp_date' )->justReturn( 'November 21, 2026 10:00' );
+		// Estimated delivery dates use the EDD date format (default 'D, M j', WPS-8400 #120);
+		// every other wp_date() call returns a fixed value.
+		Functions\when( 'wp_date' )->alias(
+			static function ( $format, $timestamp = null ) {
+				return 'D, M j' === $format ? gmdate( $format, (int) $timestamp ) : 'November 21, 2026 10:00';
+			}
+		);
+		Functions\when( 'wp_timezone' )->justReturn( new \DateTimeZone( 'UTC' ) );
+		Functions\when( 'wp_parse_args' )->alias(
+			static function ( $args, $defaults = array() ) {
+				return array_merge( (array) $defaults, (array) $args );
+			}
+		);
 		Functions\when( 'wp_remote_post' )->alias(
 			static function ( $url, $args ) use ( $self ) {
 				return $self->recordHttp( $url, $args );

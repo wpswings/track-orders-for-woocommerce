@@ -70,7 +70,7 @@ class WismoSessionTest extends WismoTestCase {
 		$this->assertSame( 'https://www.fedex.com/fedextrack/?trknbr=TRK%20123', $tracking->data['links'][0]['url'] );
 
 		$delivery = $this->ask( $token, 'When will it be delivered?' );
-		$this->assertStringContainsString( 'November 30, 2026', $delivery->data['text'] );
+		$this->assertStringContainsString( 'Mon, Nov 30', $delivery->data['text'], 'Manual date uses the shared EDD date format (#120).' );
 	}
 
 	public function test_support_questions_get_support_links() {

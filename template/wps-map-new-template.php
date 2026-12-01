@@ -30,6 +30,12 @@ if (true == $allowed) {
 		}
 	}
 
+	// A numeric order id with no matching order: show a friendly message instead of a fatal error.
+	if ( is_numeric( $order_id ) && ! ( wc_get_order( absint( $order_id ) ) instanceof WC_Order ) ) {
+		include TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'template/wps-tofw-order-not-found.php';
+		return;
+	}
+
 	// check order id is valid.
 	$order_obj = new WC_Order($order_id);
 	if (! is_numeric($order_id)) {
@@ -137,7 +143,8 @@ if ($allowed) {
 	}
 	// Rules based estimated delivery date fallback when no manual date is set (since 1.3.0).
 	if ( class_exists( 'Track_Orders_For_Woocommerce_Estimated_Delivery' ) ) {
-		$wps_order_delivery_date = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_text_fallback( $tofw_order, $wps_order_delivery_date );
+		// Manual date formatted like emails / product page, or the computed range.
+		$wps_order_delivery_date = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_display_text( $tofw_order, $wps_order_delivery_date );
 	}
 ?>
 	<div class="wps-track-order-main-wrapper">

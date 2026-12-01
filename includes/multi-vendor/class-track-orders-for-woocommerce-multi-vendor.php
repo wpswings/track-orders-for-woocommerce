@@ -768,9 +768,10 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 	/**
 	 * Mirror the latest shipment to the single-shipment tracking meta:
 	 * - Dokan: the sub-order belongs to one vendor only.
-	 * - WCFM: the parent order, when it holds a single vendor shipment and has
-	 *   no tracking of its own (or only tracking mirrored earlier).
-	 * Only carriers the base plugin supports are mirrored.
+	 * - WCFM: the parent order, when it holds a single vendor shipment.
+	 * Only carriers the base plugin supports are mirrored, and only when the
+	 * order has no tracking of its own (or only tracking mirrored earlier):
+	 * vendor tracking never overwrites tracking the admin entered.
 	 *
 	 * @since 1.3.0
 	 * @param Track_Orders_For_Woocommerce_Vendor_Integration $integration Integration.
@@ -780,23 +781,26 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 	 */
 	protected function mirror_legacy_meta( $integration, $order, $vendor_id ) {
 		$key = $integration->get_key();
+		if ( 'dokan' !== $key && 'wcfm' !== $key ) {
+			return;
+		}
+
+		$mirrored = (bool) $order->get_meta( self::MIRRORED_META_KEY, true );
+		if ( ! $mirrored && '' !== (string) $order->get_meta( 'wps_tofw_package_tracking_number', true ) ) {
+			// The order has its own (admin) tracking, keep it.
+			return;
+		}
+
 		if ( 'dokan' === $key ) {
 			$shipments = $this->get_vendor_shipments( $order, $vendor_id );
-		} elseif ( 'wcfm' === $key ) {
+		} else {
 			$shipments = array();
 			foreach ( $this->get_all_shipments( $order ) as $vendor_shipments ) {
 				$shipments = array_merge( $shipments, array_values( (array) $vendor_shipments ) );
 			}
-			$mirrored = (bool) $order->get_meta( self::MIRRORED_META_KEY, true );
-			if ( ! $mirrored && '' !== (string) $order->get_meta( 'wps_tofw_package_tracking_number', true ) ) {
-				// The order has its own (admin) tracking, keep it.
-				return;
-			}
 			if ( count( $shipments ) > 1 ) {
 				$shipments = array();
 			}
-		} else {
-			return;
 		}
 
 		$latest = end( $shipments );
@@ -878,7 +882,26 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 		 * @param array    $shipment  Shipment.
 		 */
 		$notify = apply_filters( 'wps_tofw_vendor_shipment_notify_customer', true, $order, $vendor_id, $shipment );
-		$order->add_order_note( $note, $notify ? 1 : 0 );
+
+		// This note names a carrier and a tracking number, so the shipping app auto-import
+		// (e.g. Shippo, which also accepts notes without its name) would read it as a new
+		// shipment and replace the admin's tracking on the order. It is our own note: skip it.
+		add_filter( 'wps_tofw_auto_import_accept_note', array( __CLASS__, 'reject_auto_import_note' ), PHP_INT_MAX );
+		try {
+			$order->add_order_note( $note, $notify ? 1 : 0 );
+		} finally {
+			remove_filter( 'wps_tofw_auto_import_accept_note', array( __CLASS__, 'reject_auto_import_note' ), PHP_INT_MAX );
+		}
+	}
+
+	/**
+	 * Keeps the shipping app auto-import from parsing the vendor shipment note added above.
+	 *
+	 * @since 1.2.9
+	 * @return bool Always false.
+	 */
+	public static function reject_auto_import_note() {
+		return false;
 	}
 
 	/**

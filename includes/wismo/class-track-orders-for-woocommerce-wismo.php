@@ -402,6 +402,7 @@ class Track_Orders_For_Woocommerce_Wismo {
 	 * @since 1.3.0
 	 */
 	public function ajax_verify() {
+		$this->ensure_enabled();
 		$this->check_nonce();
 
 		/**
@@ -488,6 +489,7 @@ class Track_Orders_For_Woocommerce_Wismo {
 	 * @since 1.3.0
 	 */
 	public function ajax_my_orders() {
+		$this->ensure_enabled();
 		$this->check_nonce();
 		$user_id = get_current_user_id();
 		if ( ! $user_id ) {
@@ -532,6 +534,7 @@ class Track_Orders_For_Woocommerce_Wismo {
 	 * @since 1.3.0
 	 */
 	public function ajax_ask() {
+		$this->ensure_enabled();
 		$this->check_nonce();
 
 		/**
@@ -607,15 +610,25 @@ class Track_Orders_For_Woocommerce_Wismo {
 	}
 
 	/**
+	 * Refuse every assistant request once the Order Assistant is turned off,
+	 * including from widgets that are still open with a valid nonce or session token.
+	 *
+	 * @since 1.3.0
+	 */
+	private function ensure_enabled() {
+		if ( ! $this->is_enabled() ) {
+			$this->error( 'disabled', __( 'The order assistant is not available.', 'track-orders-for-woocommerce' ), 403 );
+		}
+	}
+
+	/**
 	 * Return a fresh widget nonce (uncached), so the widget keeps working on full page cached pages.
 	 *
 	 * @since 1.3.0
 	 */
 	public function ajax_nonce() {
 		nocache_headers();
-		if ( ! $this->is_enabled() ) {
-			$this->error( 'disabled', __( 'The order assistant is not available.', 'track-orders-for-woocommerce' ), 403 );
-		}
+		$this->ensure_enabled();
 		wp_send_json_success( array( 'nonce' => wp_create_nonce( self::NONCE ) ) );
 	}
 
@@ -835,8 +848,15 @@ class Track_Orders_For_Woocommerce_Wismo {
 	 * @return array
 	 */
 	public function support() {
+		// A cleared "Support e-mail" setting means no e-mail is shown. The site
+		// admin e-mail is only the default before the settings were ever saved
+		// (it is what the settings screen pre-fills).
+		$email = get_option( self::OPT . 'support_email', false );
+		if ( false === $email || null === $email ) {
+			$email = get_option( 'admin_email', '' );
+		}
 		return array(
-			'email' => sanitize_email( self::opt( 'support_email', get_option( 'admin_email' ) ) ),
+			'email' => sanitize_email( (string) $email ),
 			'url'   => esc_url_raw( self::opt( 'support_url', '' ) ),
 		);
 	}

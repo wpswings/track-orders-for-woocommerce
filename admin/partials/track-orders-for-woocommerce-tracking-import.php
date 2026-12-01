@@ -65,8 +65,13 @@ $tofw_import_sample_url = wp_nonce_url( admin_url( 'admin-post.php?action=wps_to
 			<tbody>
 				<tr>
 					<td><code>order_id</code></td>
-					<td><?php esc_html_e( 'Yes', 'track-orders-for-woocommerce' ); ?></td>
-					<td><?php esc_html_e( 'WooCommerce order ID.', 'track-orders-for-woocommerce' ); ?></td>
+					<td><?php esc_html_e( 'Yes, unless order_number is given', 'track-orders-for-woocommerce' ); ?></td>
+					<td><?php esc_html_e( 'WooCommerce order ID (internal ID, as in the order edit URL).', 'track-orders-for-woocommerce' ); ?></td>
+				</tr>
+				<tr>
+					<td><code>order_number</code></td>
+					<td><?php esc_html_e( 'No', 'track-orders-for-woocommerce' ); ?></td>
+					<td><?php esc_html_e( 'Order number shown to customers (for stores using custom or sequential order numbers). Use it instead of order_id; rows whose number matches no order, or more than one order, are rejected.', 'track-orders-for-woocommerce' ); ?></td>
 				</tr>
 				<tr>
 					<td><code>carrier</code></td>
