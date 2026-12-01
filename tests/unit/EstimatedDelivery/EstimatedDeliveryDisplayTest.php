@@ -136,7 +136,7 @@ class EstimatedDeliveryDisplayTest extends TestCase {
 		);
 
 		$this->assertSame(
-			array( 'manual' => true, 'from' => '2026-03-20', 'to' => '2026-03-20', 'text' => 'March 20, 2026 10:00' ),
+			array( 'manual' => true, 'from' => '2026-03-20', 'to' => '2026-03-20', 'text' => 'Fri, Mar 20 10:00' ),
 			Edd::get_order_edd( $order )
 		);
 	}
@@ -506,7 +506,7 @@ class EstimatedDeliveryDisplayTest extends TestCase {
 			( new Edd() )->wps_tofw_edd_order_details( $order );
 		} );
 
-		$this->assertSame( '<p class="wps-tofw-edd wps-tofw-edd--order"><strong>Estimated delivery: March 20, 2026</strong></p>', $html );
+		$this->assertSame( '<p class="wps-tofw-edd wps-tofw-edd--order"><strong>Estimated delivery: Fri, Mar 20</strong></p>', $html );
 	}
 
 	public function test_tracking_templates_get_the_same_range_text() {

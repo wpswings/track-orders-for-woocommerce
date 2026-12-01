@@ -143,7 +143,8 @@ if ($allowed) {
 	}
 	// Rules based estimated delivery date fallback when no manual date is set (since 1.3.0).
 	if ( class_exists( 'Track_Orders_For_Woocommerce_Estimated_Delivery' ) ) {
-		$wps_order_delivery_date = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_text_fallback( $tofw_order, $wps_order_delivery_date );
+		// Manual date formatted like emails / product page, or the computed range.
+		$wps_order_delivery_date = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_display_text( $tofw_order, $wps_order_delivery_date );
 	}
 ?>
 	<div class="wps-track-order-main-wrapper">

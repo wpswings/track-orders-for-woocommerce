@@ -175,7 +175,7 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 		if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
 			// HPOS usage is enabled.
 			$expected_delivery_date = $tofw_order->get_meta( 'wps_tofw_estimated_delivery_date', true );
-			$conexpected_delivery_timeverted_ = $tofw_order->get_meta( 'wps_tofw_estimated_delivery_time', true );
+			$expected_delivery_time = $tofw_order->get_meta( 'wps_tofw_estimated_delivery_time', true );
 			$order_delivered_date = $tofw_order->get_meta( '_completed_date', true );
 		} else {
 			$expected_delivery_date = get_post_meta( $order_id, 'wps_tofw_estimated_delivery_date', true );
@@ -183,10 +183,10 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 			$order_delivered_date = get_post_meta( $order_id, '_completed_date', true );
 		}
 		// Rules based estimated delivery date fallback when no manual date is set (since 1.3.0).
-		// $wps_tofw_edd_text holds the formatted range shown instead of the single date.
+		// $wps_tofw_edd_text holds the formatted manual date (with time) or computed range, same format as emails / product page.
 		$wps_tofw_edd_text = '';
 		if ( class_exists( 'Track_Orders_For_Woocommerce_Estimated_Delivery' ) ) {
-			$wps_tofw_edd_text      = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_range_text( $tofw_order, $expected_delivery_date );
+			$wps_tofw_edd_text      = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_display_text( $tofw_order, $expected_delivery_date, $expected_delivery_time );
 			$expected_delivery_date = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_date_fallback( $tofw_order, $expected_delivery_date );
 		}
 
@@ -972,14 +972,14 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 					<?php
 				} else if ( '' != $expected_delivery_date ) {
 					if ( ( '' != $order_delivered_date ) && ( 'wc-cancelled' == $order_status ) ) {
-						$message_expected = __( 'Your order is expected to delivered by ', 'track-orders-for-woocommerce' ) . ( '' !== $wps_tofw_edd_text ? $wps_tofw_edd_text : date_i18n( 'F d, Y ', strtotime( $expected_delivery_date ) ) ) . $expected_delivery_time;
+						$message_expected = Track_Orders_For_Woocommerce_Estimated_Delivery::expected_delivery_message( '' !== $wps_tofw_edd_text ? $wps_tofw_edd_text : $expected_delivery_date );
 					} elseif ( 'wc-completed' == $order_status ) {
 						$message_expected = __( 'Your Order is Completed on ', 'track-orders-for-woocommerce' ) . date_i18n( 'd F, Y H:i', strtotime( $order_delivered_date ) );
 					} else {
-						$message_expected = __( 'Your order is expected to delivered by ', 'track-orders-for-woocommerce' ) . ( '' !== $wps_tofw_edd_text ? $wps_tofw_edd_text : date_i18n( 'F d, Y ', strtotime( $expected_delivery_date ) ) ) . $expected_delivery_time;
+						$message_expected = Track_Orders_For_Woocommerce_Estimated_Delivery::expected_delivery_message( '' !== $wps_tofw_edd_text ? $wps_tofw_edd_text : $expected_delivery_date );
 					}
 					?>
-					<h3><?php esc_html_e( 'Delivered', 'track-orders-for-woocommerce' ); ?></h3>
+					<h3><?php echo esc_html( 'wc-completed' == $order_status ? __( 'Delivered', 'track-orders-for-woocommerce' ) : Track_Orders_For_Woocommerce_Estimated_Delivery::get_label() ); ?></h3>
 					<p class="order-info">
 						<strong><?php echo esc_html( $message_expected ); ?></strong>
 					</p>

@@ -2246,6 +2246,12 @@ msgstr ""
 msgid "%1$s – %2$s"
 msgstr ""
 
+#. translators: %s: estimated delivery date or date range.
+#: includes/class-track-orders-for-woocommerce-estimated-delivery.php:455
+#, php-format
+msgid "Your order is expected to be delivered by %s"
+msgstr ""
+
 #. translators: 1: label, 2: date range.
 #: includes/class-track-orders-for-woocommerce-estimated-delivery.php:422
 #, php-format
@@ -3982,13 +3988,6 @@ msgstr ""
 #: template/wps-track-order-myaccount-page-template1.php:947
 #: template/wps-track-order-myaccount-page-template2.php:961
 msgid "Your order is Cancelled"
-msgstr ""
-
-#: template/wps-track-order-myaccount-page-template1.php:956
-#: template/wps-track-order-myaccount-page-template1.php:960
-#: template/wps-track-order-myaccount-page-template2.php:969
-#: template/wps-track-order-myaccount-page-template2.php:973
-msgid "Your order is expected to delivered by "
 msgstr ""
 
 #: template/wps-track-order-myaccount-page-template1.php:958
