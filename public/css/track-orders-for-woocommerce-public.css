@@ -3874,3 +3874,36 @@ a.wps_swatch_whatsapp_link_template_1 {
 
 /* Buttons alignments end */
 
+
+/* Shipments table on the tracking page (styled here so it does not depend on the theme's WooCommerce styles, e.g. block themes). */
+.wps-tofw-shipments {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.wps-tofw-shipments table.shop_table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    margin: 0 0 1em;
+    text-align: left;
+}
+
+.wps-tofw-shipments table.shop_table th,
+.wps-tofw-shipments table.shop_table td {
+    padding: 0.6em 0.8em;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    vertical-align: top;
+    word-break: break-word;
+}
+
+.wps-tofw-shipments table.shop_table thead th {
+    font-weight: 600;
+    background: rgba(0, 0, 0, 0.03);
+}
+
+/* Block themes: tracking page content inside the theme's header/footer template parts. */
+.wps-tofw-block-theme-main {
+    padding-top: var(--wp--preset--spacing--50, 2rem);
+    padding-bottom: var(--wp--preset--spacing--50, 2rem);
+}

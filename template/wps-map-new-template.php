@@ -75,7 +75,7 @@ if (true == $allowed) {
 	header('Location: ' . $track_order_url);
 }
 
-get_header('shop');
+Wps_Tofw_Theme_Compat::header( 'shop' );
 
 
 /**
@@ -470,5 +470,12 @@ if ($allowed) {
 	echo wp_kses_post($return_request_not_send);
 	echo wp_kses_post($reason);
 }
-get_footer('shop');
+
+/**
+ * Close the content wrapper opened by woocommerce_before_main_content.
+ *
+ * @since 1.2.9
+ */
+do_action('woocommerce_after_main_content');
+Wps_Tofw_Theme_Compat::footer( 'shop' );
 ?>
