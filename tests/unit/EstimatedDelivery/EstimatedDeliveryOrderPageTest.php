@@ -104,6 +104,17 @@ class EstimatedDeliveryOrderPageTest extends TestCase {
 		);
 	}
 
+	/**
+	 * How often the hand-typed date 2026-12-05 appears. It is "December 5, 2026" with the site
+	 * date format, or "Sat, Dec 5" once #120 (one Estimated Delivery date format everywhere) is in.
+	 *
+	 * @param string $html Rendered page.
+	 * @return int
+	 */
+	private function manualDateCount( $html ) {
+		return substr_count( $html, 'December 5, 2026' ) + substr_count( $html, 'Sat, Dec 5' );
+	}
+
 	public function test_computed_estimate_is_shown_once() {
 		$order = $this->order(
 			array(
@@ -129,7 +140,7 @@ class EstimatedDeliveryOrderPageTest extends TestCase {
 
 		$html = $this->renderOrderPage( $order );
 
-		$this->assertSame( 1, substr_count( $html, 'December 5, 2026' ), $html );
+		$this->assertSame( 1, $this->manualDateCount( $html ), $html );
 		$this->assertStringContainsString( 'Tracking Code : <b>1Z999</b>', $html );
 	}
 
@@ -139,8 +150,8 @@ class EstimatedDeliveryOrderPageTest extends TestCase {
 
 		$html = $this->renderOrderPage( $order );
 
-		$this->assertStringContainsString( 'Estimated Delivery Date : <b>December 5, 2026</b>', $html );
-		$this->assertSame( 1, substr_count( $html, 'December 5, 2026' ) );
+		$this->assertMatchesRegularExpression( '/Estimated Delivery Date : <b>(December 5, 2026|Sat, Dec 5)<\/b>/', $html );
+		$this->assertSame( 1, $this->manualDateCount( $html ) );
 	}
 
 	public function test_manual_date_stays_in_the_tracking_box_for_finished_orders() {
@@ -148,7 +159,7 @@ class EstimatedDeliveryOrderPageTest extends TestCase {
 
 		$html = $this->renderOrderPage( $order );
 
-		$this->assertSame( 1, substr_count( $html, 'December 5, 2026' ), $html );
+		$this->assertSame( 1, $this->manualDateCount( $html ), $html );
 		$this->assertStringContainsString( 'Estimated Delivery Date :', $html );
 	}
 
