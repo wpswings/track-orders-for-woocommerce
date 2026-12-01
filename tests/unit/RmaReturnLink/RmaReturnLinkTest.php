@@ -302,14 +302,14 @@ class RmaReturnLinkTest extends TestCase {
 	// Request URL.
 	// ---------------------------------------------------------------------------------------------
 
-	public function test_owner_url_uses_published_rma_request_page_with_order_id_only() {
+	public function test_owner_url_uses_published_rma_request_page_with_order_id_and_rma_nonce() {
 		$this->setOptions( array( 'wps_rma_return_request_form_page_id' => 11 ) );
 		$this->post_status[11] = 'publish';
 		$this->user_id         = self::OWNER_ID;
 
 		$url = Wps_Tofw_Rma_Return_Link::get_request_url( $this->order() );
 
-		$this->assertSame( self::RMA_PAGE_URL . '?order_id=501', $url );
+		$this->assertSame( self::RMA_PAGE_URL . '?order_id=501&wps_rma_nonce=test_nonce', $url, 'Same link RMA builds: order_id + wps_rma_nonce.' );
 		$this->assertNoOrderKey( $url );
 	}
 
@@ -342,6 +342,150 @@ class RmaReturnLinkTest extends TestCase {
 
 		$this->assertSame( self::MYACCOUNT_URL, $url );
 		$this->assertNoOrderKey( $url );
+	}
+
+	/**
+	 * Verified guest of a guest order, RMA request page published.
+	 */
+	private function verifiedGuestWithRequestPage() {
+		$this->setOptions( array( 'wps_rma_return_request_form_page_id' => 11 ) );
+		$this->post_status[11]      = 'publish';
+		$_SESSION['wps_tofw_email'] = self::EMAIL;
+		return $this->order( array( 'customer_id' => 0 ) );
+	}
+
+	public function test_verified_guest_goes_to_the_request_form_of_their_order_when_rma_accepts_guests() {
+		$order = $this->verifiedGuestWithRequestPage();
+		$this->setOptions( array( 'wps_rma_guest_form_page' => 12 ) );
+		$this->post_status[12] = 'publish';
+		Functions\when( 'wp_create_nonce' )->alias(
+			static function ( $action ) {
+				return 'wps_rma_nonce' === $action ? 'RMANONCE' : 'other';
+			}
+		);
+		Filters\expectApplied( 'wps_tofw_rma_guest_order_requests' )->andReturn( true );
+
+		$url = Wps_Tofw_Rma_Return_Link::get_request_url( $order );
+
+		$this->assertSame( self::RMA_PAGE_URL . '?order_id=501&wps_rma_nonce=RMANONCE', $url, 'Not the general guest form.' );
+		$this->assertNoOrderKey( $url );
+	}
+
+	public function test_rma_pro_plugin_active_enables_guest_order_requests() {
+		$order = $this->verifiedGuestWithRequestPage();
+		Functions\when( 'is_plugin_active' )->alias(
+			static function ( $basename ) {
+				return 0 === strpos( $basename, 'rma-return-refund-exchange-for-woocommerce-pro/' );
+			}
+		);
+
+		$this->assertTrue( Wps_Tofw_Rma_Return_Link::rma_supports_guest_requests() );
+		$this->assertStringStartsWith( self::RMA_PAGE_URL . '?order_id=501&wps_rma_nonce=', Wps_Tofw_Rma_Return_Link::get_request_url( $order ) );
+	}
+
+	public function test_lite_only_guest_keeps_guest_form_or_my_account() {
+		$order = $this->verifiedGuestWithRequestPage();
+
+		$this->assertFalse( Wps_Tofw_Rma_Return_Link::rma_supports_guest_requests(), 'Lite request form needs a logged-in customer.' );
+		$this->assertSame( self::MYACCOUNT_URL, Wps_Tofw_Rma_Return_Link::get_request_url( $order ) );
+
+		$this->setOptions( array( 'wps_rma_guest_form_page' => 12 ) );
+		$this->post_status[12] = 'publish';
+		$this->assertSame( self::RMA_GUEST_URL, Wps_Tofw_Rma_Return_Link::get_request_url( $order ) );
+	}
+
+	public function test_guest_with_rma_guest_support_but_no_request_page_falls_back_to_guest_form() {
+		$this->setOptions( array( 'wps_rma_guest_form_page' => 12 ) );
+		$this->post_status[12]      = 'publish';
+		$_SESSION['wps_tofw_email'] = self::EMAIL;
+		Filters\expectApplied( 'wps_tofw_rma_guest_order_requests' )->andReturn( true );
+
+		$this->assertSame( self::RMA_GUEST_URL, Wps_Tofw_Rma_Return_Link::get_request_url( $this->order( array( 'customer_id' => 0 ) ) ) );
+	}
+
+	public function test_unverified_guest_never_gets_the_order_form_url() {
+		$this->setOptions( array( 'wps_rma_return_request_form_page_id' => 11 ) );
+		$this->post_status[11] = 'publish';
+		Filters\expectApplied( 'wps_tofw_rma_guest_order_requests' )->andReturn( true );
+
+		$this->assertSame( '', Wps_Tofw_Rma_Return_Link::get_request_url( $this->order( array( 'customer_id' => 0 ) ) ) );
+		$_SESSION['wps_tofw_email'] = 'someone@else.test';
+		$this->assertSame( '', Wps_Tofw_Rma_Return_Link::get_request_url( $this->order( array( 'customer_id' => 0 ) ) ) );
+	}
+
+	public function test_guest_form_url_reads_rma_option_name() {
+		$this->setOptions( array( 'wps_rma_guest_form_page' => 12 ) );
+		$this->post_status[12] = 'publish';
+
+		$this->assertSame( self::RMA_GUEST_URL, Wps_Tofw_Rma_Return_Link::get_guest_form_url() );
+	}
+
+	/**
+	 * Order status, synced carrier status => eligible.
+	 *
+	 * @return array
+	 */
+	public function carrierStatusProvider() {
+		return array(
+			'processing, delivered'          => array( 'processing', 'delivered', true ),
+			'processing, Delivered (case)'   => array( 'processing', ' Delivered ', true ),
+			'on-hold, delivered'             => array( 'on-hold', 'delivered', true ),
+			'processing, in transit'         => array( 'processing', 'in_transit', false ),
+			'processing, out for delivery'   => array( 'processing', 'out_for_delivery', false ),
+			'processing, no carrier status'  => array( 'processing', '', false ),
+			'cancelled, delivered'           => array( 'cancelled', 'delivered', false ),
+			'refunded, delivered'            => array( 'refunded', 'delivered', false ),
+			'failed, delivered'              => array( 'failed', 'delivered', false ),
+			'pending payment, delivered'     => array( 'pending', 'delivered', false ),
+			'completed, in transit'          => array( 'completed', 'in_transit', true ),
+		);
+	}
+
+	/**
+	 * @dataProvider carrierStatusProvider
+	 *
+	 * @param string $status         Order status.
+	 * @param string $carrier_status Synced carrier status meta.
+	 * @param bool   $eligible       Expected.
+	 */
+	public function test_synced_carrier_delivered_makes_order_eligible( $status, $carrier_status, $eligible ) {
+		$order = $this->order(
+			array(
+				'status' => $status,
+				'meta'   => array( 'wps_tofw_carrier_status' => $carrier_status ),
+			)
+		);
+
+		$this->assertSame( $eligible, Wps_Tofw_Rma_Return_Link::is_order_eligible( $order ) );
+	}
+
+	public function test_eligible_carrier_statuses_filter() {
+		Filters\expectApplied( 'wps_tofw_rma_eligible_carrier_statuses' )->andReturn( array( 'delivered', 'available_for_pickup' ) );
+		$order = $this->order(
+			array(
+				'status' => 'processing',
+				'meta'   => array( 'wps_tofw_carrier_status' => 'available_for_pickup' ),
+			)
+		);
+
+		$this->assertTrue( Wps_Tofw_Rma_Return_Link::is_order_eligible( $order ) );
+	}
+
+	public function test_button_shows_for_processing_order_the_carrier_delivered() {
+		$this->rmaActive();
+		$this->order(
+			array(
+				'status'      => 'processing',
+				'customer_id' => 0,
+				'meta'        => array( 'wps_tofw_carrier_status' => 'delivered' ),
+			)
+		);
+		$_SESSION['wps_tofw_email'] = self::EMAIL;
+
+		$html = $this->render();
+
+		$this->assertStringContainsString( 'wps-tofw-rma-return-button', $html );
+		$this->assertNoOrderKey( $html );
 	}
 
 	public function test_guest_form_url_filter() {

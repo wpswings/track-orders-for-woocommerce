@@ -407,12 +407,6 @@ class Track_Orders_For_Woocommerce {
 
 		$this->loader->add_action( 'wp_enqueue_scripts', $tofw_plugin_common, 'tofw_common_enqueue_scripts' );
 		if ( 'on' == get_option( 'wps_tofw_is_plugin_enable' ) ) {
-			// Save ajax request for the plugin's multistep.
-			$this->loader->add_action( 'wp_ajax_tofw_wps_standard_save_settings_filter', $tofw_plugin_common, 'tofw_wps_standard_save_settings_filter' );
-			$this->loader->add_action( 'wp_ajax_nopriv_tofw_wps_standard_save_settings_filter', $tofw_plugin_common, 'tofw_wps_standard_save_settings_filter' );
-			if ( self::is_enbale_usage_tracking() ) {
-				$this->loader->add_action( 'wpswings_tracker_send_event', $tofw_plugin_common, 'tofw_wpswings_tracker_send_event' );
-			}
 			// license validation.
 
 			$this->loader->add_filter( 'template_include', $tofw_plugin_common, 'wps_tofw_include_track_order_page', 10, 1 );
@@ -499,6 +493,9 @@ class Track_Orders_For_Woocommerce {
 		// Action Scheduler callbacks (run from WP-Cron or async admin-ajax requests).
 		$this->loader->add_action( Track_Orders_For_Woocommerce_Carrier_Sync::RECURRING_HOOK, $tofw_carrier_sync, 'run_scheduled' );
 		$this->loader->add_action( Track_Orders_For_Woocommerce_Carrier_Sync::BATCH_HOOK, $tofw_carrier_sync, 'run_batch', 10, 1 );
+
+		// A new / changed tracking number must be checked again even if the previous one was delivered.
+		$this->loader->add_action( 'wps_tofw_tracking_saved', $tofw_carrier_sync, 'reset_on_tracking_change', 30, 3 );
 
 		if ( is_admin() ) {
 			$this->loader->add_filter( 'tofw_carrier_sync_settings_array', $tofw_carrier_sync, 'settings_array', 10 );

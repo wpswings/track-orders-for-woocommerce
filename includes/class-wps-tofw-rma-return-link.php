@@ -112,10 +112,14 @@ class Wps_Tofw_Rma_Return_Link {
 	 * @return string
 	 */
 	public static function get_guest_form_url() {
-		$url     = '';
-		$page_id = (int) get_option( 'wps_rma_guest_form_page_id', 0 );
-		if ( $page_id && 'publish' === get_post_status( $page_id ) ) {
-			$url = get_permalink( $page_id );
+		$url = '';
+		// RMA stores the guest form page as `wps_rma_guest_form_page`; keep the older key as a fallback.
+		foreach ( array( 'wps_rma_guest_form_page', 'wps_rma_guest_form_page_id' ) as $option ) {
+			$page_id = (int) get_option( $option, 0 );
+			if ( $page_id && 'publish' === get_post_status( $page_id ) ) {
+				$url = (string) get_permalink( $page_id );
+				break;
+			}
 		}
 		/**
 		 * Filter the RMA guest form URL.
@@ -149,7 +153,70 @@ class Wps_Tofw_Rma_Return_Link {
 			},
 			$statuses
 		);
-		return in_array( $order->get_status(), $statuses, true );
+		if ( in_array( $order->get_status(), $statuses, true ) ) {
+			return true;
+		}
+
+		// The carrier already reports the parcel as delivered (carrier sync), even
+		// if the order status was not moved to Completed yet.
+		if ( in_array( $order->get_status(), array( 'cancelled', 'refunded', 'failed', 'pending', 'checkout-draft' ), true ) ) {
+			return false;
+		}
+		$carrier_status = str_replace( array( '-', ' ' ), '_', strtolower( trim( (string) $order->get_meta( 'wps_tofw_carrier_status', true ) ) ) );
+		/**
+		 * Filter the synced carrier statuses that make an order eligible for the button.
+		 *
+		 * @since 1.3.0
+		 * @param array    $carrier_statuses Carrier statuses (e.g. delivered).
+		 * @param WC_Order $order            Order.
+		 */
+		$carrier_statuses = (array) apply_filters( 'wps_tofw_rma_eligible_carrier_statuses', array( 'delivered' ), $order );
+		return '' !== $carrier_status && in_array( $carrier_status, $carrier_statuses, true );
+	}
+
+	/**
+	 * URL of the RMA request form for one order, the same link the RMA plugin
+	 * builds itself: request page + `order_id` + `wps_rma_nonce`. Never the order key.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order Order.
+	 * @return string Empty when the RMA request page is missing or not published.
+	 */
+	public static function get_order_form_url( $order ) {
+		$page_id = (int) get_option( 'wps_rma_return_request_form_page_id', 0 );
+		if ( ! $page_id || 'publish' !== get_post_status( $page_id ) ) {
+			return '';
+		}
+		$url = (string) get_permalink( $page_id );
+		if ( '' === $url ) {
+			return '';
+		}
+		$url = add_query_arg( 'order_id', $order->get_id(), $url );
+		return add_query_arg( 'wps_rma_nonce', wp_create_nonce( 'wps_rma_nonce' ), $url );
+	}
+
+	/**
+	 * Whether the RMA plugin accepts return requests from guests on its request
+	 * form (RMA Pro guest feature). The lite plugin only serves logged-in customers.
+	 *
+	 * @since 1.3.0
+	 * @return bool
+	 */
+	public static function rma_supports_guest_requests() {
+		$supported = ( function_exists( 'wps_rma_pro_active' ) && wps_rma_pro_active() )
+			|| defined( 'RMA_RETURN_REFUND_EXCHANGE_FOR_WOOCOMMERCE_PRO_VERSION' )
+			|| class_exists( 'Rma_Return_Refund_Exchange_For_Woocommerce_Pro' );
+		if ( ! $supported && function_exists( 'is_plugin_active' ) ) {
+			$basenames = self::plugin_basenames();
+			$supported = is_plugin_active( $basenames[1] );
+		}
+		/**
+		 * Filter whether verified guests are sent straight to the RMA request form of their order.
+		 *
+		 * @since 1.3.0
+		 * @param bool $supported Guest requests supported.
+		 */
+		return (bool) apply_filters( 'wps_tofw_rma_guest_order_requests', $supported );
 	}
 
 	/**
@@ -162,16 +229,20 @@ class Wps_Tofw_Rma_Return_Link {
 	public static function get_request_url( $order ) {
 		$url = '';
 		if ( self::is_order_owner( $order ) ) {
-			$page_id = (int) get_option( 'wps_rma_return_request_form_page_id', 0 );
-			if ( $page_id && 'publish' === get_post_status( $page_id ) ) {
-				$url = add_query_arg( 'order_id', $order->get_id(), get_permalink( $page_id ) );
-			} else {
+			$url = self::get_order_form_url( $order );
+			if ( '' === $url ) {
 				// RMA renders its request form on the My Account order view.
 				$url = $order->get_view_order_url();
 			}
 		} elseif ( self::is_verified_guest( $order ) ) {
-			// Guest: RMA guest form if available, otherwise My Account login. Never expose the order key.
-			$url = self::get_guest_form_url();
+			// Guest: the request form of this order when RMA accepts guest requests,
+			// otherwise the RMA guest form, otherwise My Account login. Never expose the order key.
+			if ( self::rma_supports_guest_requests() ) {
+				$url = self::get_order_form_url( $order );
+			}
+			if ( '' === $url ) {
+				$url = self::get_guest_form_url();
+			}
 			if ( '' === $url ) {
 				$url = wc_get_page_permalink( 'myaccount' );
 			}

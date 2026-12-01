@@ -105,7 +105,9 @@ class CsvParsingTest extends TestCase {
 			$this->csv( "Tracking No,Foo,Courier,Order Number,Send Email\r\nABC,bar,DHL,77,yes\r\n" ),
 			10
 		);
-		$this->assertSame( '77', $rows[0]['data']['order_id'] );
+		// "Order Number" is the visible order number, resolved to the order during validation (#135).
+		$this->assertSame( '', $rows[0]['data']['order_id'] );
+		$this->assertSame( '77', $rows[0]['data']['order_number'] );
 		$this->assertSame( 'DHL', $rows[0]['data']['carrier'] );
 		$this->assertSame( 'ABC', $rows[0]['data']['tracking_number'] );
 		$this->assertSame( 'yes', $rows[0]['data']['notify_customer'] );

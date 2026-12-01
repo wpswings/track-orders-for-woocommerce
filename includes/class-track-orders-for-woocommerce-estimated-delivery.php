@@ -192,6 +192,7 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 		$loader->add_filter( 'woocommerce_cart_shipping_packages', $this, 'wps_tofw_edd_bust_rate_cache', 20 );
 		$loader->add_filter( 'woocommerce_package_rates', $this, 'wps_tofw_edd_add_to_rates', 100, 2 );
 		$loader->add_action( 'woocommerce_after_shipping_rate', $this, 'wps_tofw_edd_after_shipping_rate', 10, 2 );
+		$loader->add_action( 'wp_enqueue_scripts', $this, 'wps_tofw_edd_enqueue_cart_block_script' );
 
 		// Order creation (classic + block checkout).
 		$loader->add_action( 'woocommerce_checkout_order_processed', $this, 'wps_tofw_edd_on_classic_order', 20, 3 );
@@ -860,6 +861,43 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 		echo '<div class="wps-tofw-edd wps-tofw-edd--rate"><small>' . esc_html( self::display_text( self::format_range( $from, $to ) ) ) . '</small></div>';
 	}
 
+	/**
+	 * Is the current page the block-based Cart?
+	 *
+	 * @since 1.3.0
+	 * @return bool
+	 */
+	public static function is_block_cart_page() {
+		if ( function_exists( 'is_cart' ) && is_cart() ) {
+			return true;
+		}
+		return function_exists( 'has_block' ) && has_block( 'woocommerce/cart' );
+	}
+
+	/**
+	 * Enqueue the script that shows the estimate on the block-based Cart.
+	 *
+	 * The Checkout block prints the rate's delivery_time next to each shipping rate, but
+	 * the Cart block only prints the selected rate's name and price, so the estimate is
+	 * added to the Cart order summary through the ExperimentalOrderMeta slot. On older
+	 * WooCommerce (no delivery_time) the estimate is already part of the rate label.
+	 *
+	 * @since 1.3.0
+	 * @return void
+	 */
+	public function wps_tofw_edd_enqueue_cart_block_script() {
+		if ( ! self::is_enabled( 'cart' ) || ! self::rates_support_delivery_time() || ! self::is_block_cart_page() ) {
+			return;
+		}
+		wp_enqueue_script(
+			'wps-tofw-edd-cart-block',
+			TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL . 'public/js/wps-tofw-edd-cart-block.js',
+			array( 'wp-element', 'wp-plugins', 'wp-html-entities', 'wc-blocks-checkout' ),
+			TRACK_ORDERS_FOR_WOOCOMMERCE_VERSION,
+			true
+		);
+	}
+
 	/*
 	|--------------------------------------------------------------------------
 	| Order creation.
@@ -943,6 +981,24 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 	}
 
 	/**
+	 * Will wps_tofw_edd_order_details() print the estimate for this order?
+	 *
+	 * Other order details output (e.g. the "Tracking Info" box) uses this to avoid
+	 * showing the same date twice on the thank-you / view-order page.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order Order.
+	 * @return bool
+	 */
+	public static function shows_on_order_details( $order ) {
+		if ( ! $order instanceof WC_Order || ! self::is_enabled( 'tracking' ) || ! self::is_displayable_status( $order ) ) {
+			return false;
+		}
+		$edd = self::get_order_edd( $order );
+		return ! empty( $edd ) && '' !== (string) $edd['text'];
+	}
+
+	/**
 	 * Show the estimate on the thank-you / view-order page.
 	 *
 	 * @since 1.3.0
@@ -950,13 +1006,10 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 	 * @return void
 	 */
 	public function wps_tofw_edd_order_details( $order ) {
-		if ( ! $order instanceof WC_Order || ! self::is_enabled( 'tracking' ) || ! self::is_displayable_status( $order ) ) {
+		if ( ! self::shows_on_order_details( $order ) ) {
 			return;
 		}
 		$edd = self::get_order_edd( $order );
-		if ( empty( $edd ) ) {
-			return;
-		}
 		echo '<p class="wps-tofw-edd wps-tofw-edd--order"><strong>' . esc_html( self::display_text( $edd['text'] ) ) . '</strong></p>';
 	}
 

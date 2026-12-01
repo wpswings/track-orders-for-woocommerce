@@ -30,6 +30,12 @@ if (true == $allowed) {
 		}
 	}
 
+	// A numeric order id with no matching order: show a friendly message instead of a fatal error.
+	if ( is_numeric( $order_id ) && ! ( wc_get_order( absint( $order_id ) ) instanceof WC_Order ) ) {
+		include TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'template/wps-tofw-order-not-found.php';
+		return;
+	}
+
 	// check order id is valid.
 	$order_obj = new WC_Order($order_id);
 	if (! is_numeric($order_id)) {

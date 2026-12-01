@@ -257,6 +257,24 @@ List Couriers
 * Terms: https://legal.hubspot.com/terms-of-service
 * Privacy: https://legal.hubspot.com/privacy-policy
 
+**8. 17TRACK (Carrier Status Sync)**
+
+* Purpose: Fetch the latest carrier status and scan events of an order's shipment so the order and tracking page show "In transit", "Delivered", "Exception" and so on.
+* Data Sent: the shipment's tracking number, the 17TRACK carrier code when the carrier is known (otherwise 17TRACK detects the carrier), and your 17TRACK API key in the request header (17token). No customer name, email, address or order details are sent.
+* Trigger: Only when "Enable Automatic Carrier Status Sync" is turned on and a 17TRACK API key is saved (Carrier Status Sync tab). Runs in the background (Action Scheduler) at the interval you choose (every 1 to 24 hours) for orders with a tracking number, and when an admin clicks "Run Sync Now" or "Sync status now" on an order. Used for every carrier except FedEx (which uses your FedEx credentials) and as a fallback when FedEx fails. A tracking number that 17TRACK does not know yet is registered once (this uses your 17TRACK quota).
+* Endpoints: https://api.17track.net/track/v2.2/gettrackinfo and https://api.17track.net/track/v2.2/register
+* Terms: https://www.17track.net/en/about/licensing
+* Privacy: https://www.17track.net/en/about/privacy
+
+**9. OpenAI (or another OpenAI-compatible AI service) – Order Assistant AI answers**
+
+* Purpose: Optionally word the order assistant's (chat assistant's) reply with an AI model. Without it, the assistant answers from the order data itself and nothing is sent.
+* Data Sent: the customer's question and a short summary of the one order the customer has already verified: order number, status and status date, order and completion dates, item names, shipping city and country, carrier, tracking number and tracking link, estimated delivery date, carrier status, and your store's support email/page URL. Your API key is sent as a Bearer token; the model name is sent with the request. The customer's name, email, phone, street address and payment details are not sent.
+* Trigger: Only when "Enable AI (LLM) answers" is turned on in the Order Assistant settings and an API key is saved, each time a customer asks the assistant a question about a verified order. If the call fails, the built-in answer is used.
+* Endpoint: https://api.openai.com/v1/chat/completions by default. The store admin can change this to another OpenAI-compatible chat completions URL; in that case the same data is sent to that service and its own terms and privacy policy apply.
+* Terms: https://openai.com/policies/services-agreement/ and https://openai.com/policies/terms-of-use/
+* Privacy: https://openai.com/policies/privacy-policy/
+
 == Installation ==
 
 = Automatic installation =
