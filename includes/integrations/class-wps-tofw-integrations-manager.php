@@ -374,6 +374,20 @@ if ( ! class_exists( 'WPS_TOFW_Integrations_Manager' ) ) {
 				return false;
 			}
 
+			// Already on the order from another source (manual, tracking API, CSV import):
+			// remember it so it is skipped cheaply next time, but never make it current again.
+			if ( in_array( $tracking_number, $this->get_order_tracking_numbers( $order ), true ) ) {
+				$imported[]      = $tracking_number;
+				$this->importing = true;
+				try {
+					$order->update_meta_data( self::IMPORTED_META, array_values( array_unique( $imported ) ) );
+					$order->save();
+				} finally {
+					$this->importing = false;
+				}
+				return false;
+			}
+
 			$data = array(
 				'tracking_number' => $tracking_number,
 				'carrier'         => $carrier,
@@ -395,9 +409,9 @@ if ( ! class_exists( 'WPS_TOFW_Integrations_Manager' ) ) {
 
 			$this->importing = true;
 			try {
-				$current = strtoupper( (string) $order->get_meta( 'wps_tofw_package_tracking_number', true ) );
-				$saved   = false;
-				if ( $current !== $data['tracking_number'] ) {
+				$saved = false;
+				// The filter may have changed the number: check it against the order again.
+				if ( ! in_array( $this->normalize_tracking_number( $data['tracking_number'] ), $this->get_order_tracking_numbers( $order ), true ) ) {
 					$saved = WPS_TOFW_Tracking_Service::save_tracking(
 						$order,
 						$data['service'],
@@ -434,6 +448,35 @@ if ( ! class_exists( 'WPS_TOFW_Integrations_Manager' ) ) {
 			}
 
 			return $saved;
+		}
+
+		/**
+		 * Normalise a tracking number for comparisons (upper case, no whitespace).
+		 *
+		 * @param string $tracking_number Tracking number.
+		 * @return string
+		 */
+		protected function normalize_tracking_number( $tracking_number ) {
+			return strtoupper( (string) preg_replace( '/\s+/', '', (string) $tracking_number ) );
+		}
+
+		/**
+		 * Every tracking number already stored on the order, whatever added it: the current
+		 * number (manual metabox or previous import) and the shipments list written by the
+		 * tracking API and the CSV import.
+		 *
+		 * @param WC_Order $order Order.
+		 * @return string[] Normalised tracking numbers.
+		 */
+		protected function get_order_tracking_numbers( $order ) {
+			$numbers   = array( $order->get_meta( 'wps_tofw_package_tracking_number', true ) );
+			$shipments = $order->get_meta( 'wps_tofw_tracking_shipments', true );
+			foreach ( is_array( $shipments ) ? $shipments : array() as $shipment ) {
+				if ( is_array( $shipment ) && isset( $shipment['tracking_number'] ) ) {
+					$numbers[] = $shipment['tracking_number'];
+				}
+			}
+			return array_values( array_filter( array_map( array( $this, 'normalize_tracking_number' ), $numbers ), 'strlen' ) );
 		}
 
 		/**
