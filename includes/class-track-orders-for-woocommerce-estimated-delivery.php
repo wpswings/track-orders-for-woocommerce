@@ -406,6 +406,56 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 	}
 
 	/**
+	 * Format a manually entered delivery date (order meta) the same way as the computed
+	 * estimate, so a hand-typed date reads the same in emails, order pages, the tracking
+	 * page and the product page.
+	 *
+	 * @since 1.3.0
+	 * @param string $date Manual date (any strtotime() compatible value, normally Y-m-d).
+	 * @param string $time Optional manual time, appended as entered.
+	 * @return string Formatted date (the raw value when it cannot be parsed), or '' when empty.
+	 */
+	public static function format_manual_date( $date, $time = '' ) {
+		$date = trim( (string) $date );
+		if ( '' === $date ) {
+			return '';
+		}
+		$timestamp = strtotime( $date );
+		$text      = $timestamp ? self::format_date( gmdate( 'Y-m-d', $timestamp ) ) : '';
+		if ( '' === $text ) {
+			$text = $date;
+		}
+		$time = trim( (string) $time );
+		return '' !== $time ? $text . ' ' . $time : $text;
+	}
+
+	/**
+	 * Configured label, e.g. "Estimated delivery".
+	 *
+	 * @since 1.3.0
+	 * @return string
+	 */
+	public static function get_label() {
+		$settings = self::get_settings();
+		return '' !== trim( (string) $settings['label'] ) ? $settings['label'] : __( 'Estimated delivery', 'track-orders-for-woocommerce' );
+	}
+
+	/**
+	 * Tracking page sentence, e.g. "Your order is expected to be delivered by Fri, Dec 5".
+	 *
+	 * @since 1.3.0
+	 * @param string $date_text Formatted date or range.
+	 * @return string
+	 */
+	public static function expected_delivery_message( $date_text ) {
+		if ( '' === (string) $date_text ) {
+			return '';
+		}
+		/* translators: %s: estimated delivery date or date range. */
+		return sprintf( __( 'Your order is expected to be delivered by %s', 'track-orders-for-woocommerce' ), $date_text );
+	}
+
+	/**
 	 * Full display text, e.g. "Estimated delivery: Mon, Dec 1 – Wed, Dec 3".
 	 *
 	 * @since 1.3.0
@@ -416,10 +466,8 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 		if ( '' === $range_text ) {
 			return '';
 		}
-		$settings = self::get_settings();
-		$label    = '' !== trim( (string) $settings['label'] ) ? $settings['label'] : __( 'Estimated delivery', 'track-orders-for-woocommerce' );
 		/* translators: 1: label, 2: date range. */
-		return sprintf( __( '%1$s: %2$s', 'track-orders-for-woocommerce' ), $label, $range_text );
+		return sprintf( __( '%1$s: %2$s', 'track-orders-for-woocommerce' ), self::get_label(), $range_text );
 	}
 
 	/*
@@ -445,10 +493,7 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 		if ( '' !== trim( $manual_date ) ) {
 			$manual_time = (string) $order->get_meta( 'wps_tofw_estimated_delivery_time', true );
 			$timestamp   = strtotime( $manual_date );
-			$text        = $timestamp ? date_i18n( get_option( 'date_format' ), $timestamp ) : $manual_date;
-			if ( '' !== trim( $manual_time ) ) {
-				$text .= ' ' . $manual_time;
-			}
+			$text        = self::format_manual_date( $manual_date, $manual_time );
 			return array(
 				'manual' => true,
 				'from'   => $timestamp ? gmdate( 'Y-m-d', $timestamp ) : '',
@@ -504,6 +549,24 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 		}
 		$text = self::tracking_text_fallback( $order, $manual_date );
 		return (string) $text;
+	}
+
+	/**
+	 * Tracking templates helper: the text shown for the estimated delivery, formatted
+	 * like everywhere else. Manual date (with its time) when set, otherwise the computed
+	 * range when it should be shown, otherwise ''.
+	 *
+	 * @since 1.3.0
+	 * @param WC_Order $order       Order.
+	 * @param string   $manual_date Manual date already read by the template.
+	 * @param string   $manual_time Manual time already read by the template.
+	 * @return string
+	 */
+	public static function tracking_display_text( $order, $manual_date, $manual_time = '' ) {
+		if ( '' !== trim( (string) $manual_date ) ) {
+			return self::format_manual_date( $manual_date, $manual_time );
+		}
+		return self::tracking_range_text( $order, '' );
 	}
 
 	/**
