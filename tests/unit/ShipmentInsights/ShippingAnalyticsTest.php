@@ -288,11 +288,14 @@ class ShippingAnalyticsTest extends InsightsTestCase {
 	}
 
 	/**
-	 * Beacon counts an upsell click (sanitized metric) for real browsers, not bots.
+	 * Beacon counts an upsell click (sanitized metric) for real browsers, not bots, when an upsell
+	 * integration is active.
 	 */
 	public function test_beacon_counts_upsell_click_but_not_bots() {
 		$this->setOptions( array( 'wps_tofw_insights_db_version' => '1.0.0' ) );
 		Functions\when( 'check_ajax_referer' )->justReturn( true );
+		Functions\when( 'shortcode_exists' )->justReturn( true );
+		Functions\when( 'wp_salt' )->justReturn( 'salt' );
 		Functions\when( 'current_time' )->justReturn( '2024-01-02' );
 		Functions\when( 'wp_send_json_success' )->alias(
 			static function () {
