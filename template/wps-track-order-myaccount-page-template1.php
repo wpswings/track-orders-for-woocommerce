@@ -214,28 +214,33 @@ $wps_track_order_js = get_option('wps_tofw_custom_js_name');
 			}
 		}
 
+		// Use the fallback when the stored value is empty (same as the short ternary operator).
+		$tofw_value_or = static function ( $value, $fallback ) {
+			return ! empty( $value ) ? $value : $fallback;
+		};
+
 		if (OrderUtil::custom_orders_table_usage_is_enabled()) {
 			// HPOS usage is enabled.
-			$billing_first_name    = $tofw_order->get_billing_first_name() ?: __('Not available', 'track-orders-for-woocommerce');
-			$billing_last_name     = $tofw_order->get_billing_last_name() ?: __('Not available', 'track-orders-for-woocommerce');
+			$billing_first_name    = $tofw_value_or( $tofw_order->get_billing_first_name(), __('Not available', 'track-orders-for-woocommerce') );
+			$billing_last_name     = $tofw_value_or( $tofw_order->get_billing_last_name(), __('Not available', 'track-orders-for-woocommerce') );
 			$billing_address       = ($tofw_order->get_billing_address_1() ?? '') . ' ' . ($tofw_order->get_billing_address_2() ?? '');
-			$billing_city          = $tofw_order->get_billing_city() ?: __('Not available', 'track-orders-for-woocommerce');
-			$billing_state         = $tofw_order->get_billing_state() ?: __('Not available', 'track-orders-for-woocommerce');
-			$billing_country       = $tofw_order->get_billing_country() ?: '';
-			$billing_postcode      = $tofw_order->get_billing_postcode() ?: __('Not available', 'track-orders-for-woocommerce');
-			$wps_track_order_status = $tofw_order->get_meta('wps_track_order_status', true) ?: array();
-			$wps_phone_number      = $tofw_order->get_billing_phone() ?: __('Not available', 'track-orders-for-woocommerce');
-			$order_onchange_time   = $tofw_order->get_meta('wps_track_order_onchange_time', true) ?: __('Not available', 'track-orders-for-woocommerce');
+			$billing_city          = $tofw_value_or( $tofw_order->get_billing_city(), __('Not available', 'track-orders-for-woocommerce') );
+			$billing_state         = $tofw_value_or( $tofw_order->get_billing_state(), __('Not available', 'track-orders-for-woocommerce') );
+			$billing_country       = $tofw_value_or( $tofw_order->get_billing_country(), '' );
+			$billing_postcode      = $tofw_value_or( $tofw_order->get_billing_postcode(), __('Not available', 'track-orders-for-woocommerce') );
+			$wps_track_order_status = $tofw_value_or( $tofw_order->get_meta('wps_track_order_status', true), array() );
+			$wps_phone_number      = $tofw_value_or( $tofw_order->get_billing_phone(), __('Not available', 'track-orders-for-woocommerce') );
+			$order_onchange_time   = $tofw_value_or( $tofw_order->get_meta('wps_track_order_onchange_time', true), __('Not available', 'track-orders-for-woocommerce') );
 		} else {
-			$billing_first_name    = get_post_meta($order_id, '_billing_first_name', true) ?: __('Not available', 'track-orders-for-woocommerce');
-			$billing_last_name     = get_post_meta($order_id, '_billing_last_name', true) ?: __('Not available', 'track-orders-for-woocommerce');
+			$billing_first_name    = $tofw_value_or( get_post_meta($order_id, '_billing_first_name', true), __('Not available', 'track-orders-for-woocommerce') );
+			$billing_last_name     = $tofw_value_or( get_post_meta($order_id, '_billing_last_name', true), __('Not available', 'track-orders-for-woocommerce') );
 			$billing_address       = (get_post_meta($order_id, '_billing_address_1', true) ?? '') . ' ' . (get_post_meta($order_id, '_billing_address_2', true) ?? '');
-			$billing_city          = get_post_meta($order_id, '_billing_city', true) ?: __('Not available', 'track-orders-for-woocommerce');
-			$billing_state         = get_post_meta($order_id, '_billing_state', true) ?: __('Not available', 'track-orders-for-woocommerce');
-			$billing_country       = get_post_meta($order_id, '_billing_country', true) ?: '';
-			$billing_postcode      = get_post_meta($order_id, '_billing_postcode', true) ?: __('Not available', 'track-orders-for-woocommerce');
-			$wps_track_order_status = get_post_meta($order_id, 'wps_track_order_status', true) ?: array();
-			$order_onchange_time   = get_post_meta($order_id, 'wps_track_order_onchange_time', true) ?: __('Not available', 'track-orders-for-woocommerce');
+			$billing_city          = $tofw_value_or( get_post_meta($order_id, '_billing_city', true), __('Not available', 'track-orders-for-woocommerce') );
+			$billing_state         = $tofw_value_or( get_post_meta($order_id, '_billing_state', true), __('Not available', 'track-orders-for-woocommerce') );
+			$billing_country       = $tofw_value_or( get_post_meta($order_id, '_billing_country', true), '' );
+			$billing_postcode      = $tofw_value_or( get_post_meta($order_id, '_billing_postcode', true), __('Not available', 'track-orders-for-woocommerce') );
+			$wps_track_order_status = $tofw_value_or( get_post_meta($order_id, 'wps_track_order_status', true), array() );
+			$order_onchange_time   = $tofw_value_or( get_post_meta($order_id, 'wps_track_order_onchange_time', true), __('Not available', 'track-orders-for-woocommerce') );
 		}
 
 		$countries             = WC()->countries->get_countries();

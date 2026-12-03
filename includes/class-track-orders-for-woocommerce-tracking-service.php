@@ -339,15 +339,16 @@ class Track_Orders_For_Woocommerce_Tracking_Service {
 	 *
 	 * Used for the CSV dry-run preview as well as before saving.
 	 *
+	 * Keys of $args:
+	 * - carrier (string, required): carrier key or label.
+	 * - tracking_number (string, required): tracking number.
+	 * - ship_date (string): Y-m-d, defaults to today.
+	 * - items (string|array): partial shipment items (see parse_items()). Empty = whole order.
+	 * - status (string): optional new order status.
+	 *
 	 * @since 1.3.0
-	 * @param WC_Order|int $order Order or order id.
-	 * @param array        $args {
-	 *     @type string       $carrier         Carrier key or label (required).
-	 *     @type string       $tracking_number Tracking number (required).
-	 *     @type string       $ship_date       Y-m-d, defaults to today.
-	 *     @type string|array $items           Partial shipment items (see parse_items()). Empty = whole order.
-	 *     @type string       $status          Optional new order status.
-	 * }
+	 * @param WC_Order|int $order       Order or order id.
+	 * @param array        $args        Tracking input (keys above).
 	 * @param array        $pending_qty Optional item_id => qty already reserved by earlier rows of the same import.
 	 * @return array|WP_Error Normalized data or error (all reasons merged in one WP_Error).
 	 */

@@ -1273,8 +1273,8 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 		}
 		$metric = substr( sanitize_key( $metric ), 0, 40 );
 		$table  = self::wps_tofw_stats_table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( $wpdb->prepare( "INSERT INTO {$table} (stat_date, metric, stat_count) VALUES (%s, %s, 1) ON DUPLICATE KEY UPDATE stat_count = stat_count + 1", current_time( 'Y-m-d' ), $metric ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (stat_date, metric, stat_count) VALUES (%s, %s, 1) ON DUPLICATE KEY UPDATE stat_count = stat_count + 1', $table, current_time( 'Y-m-d' ), $metric ) );
 	}
 
 	/**
@@ -1766,8 +1766,8 @@ class Track_Orders_For_Woocommerce_Shipment_Insights {
 			return $result;
 		}
 		$table = self::wps_tofw_stats_table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT stat_date, metric, stat_count FROM {$table} WHERE stat_date BETWEEN %s AND %s ORDER BY stat_date DESC", $from, $to ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT stat_date, metric, stat_count FROM %i WHERE stat_date BETWEEN %s AND %s ORDER BY stat_date DESC', $table, $from, $to ), ARRAY_A );
 		foreach ( (array) $rows as $row ) {
 			$metric = $row['metric'];
 			if ( ! isset( $result['totals'][ $metric ] ) ) {

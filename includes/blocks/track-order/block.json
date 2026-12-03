@@ -34,5 +34,5 @@
 			"padding": true
 		}
 	},
-	"editorScript": "file:./index.js"
+	"editorScript": "wps-tofw-track-order-block-editor"
 }

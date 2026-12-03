@@ -151,11 +151,11 @@ if ( ! class_exists( 'Wps_Tofw_Tracking_Provider_Fedex' ) ) {
 				return new WP_Error( 'wps_tofw_fedex_soap', sanitize_text_field( $exception->getMessage() ) );
 			}
 
-			if ( isset( $response->HighestSeverity ) && in_array( $response->HighestSeverity, array( 'FAILURE', 'ERROR' ), true ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			if ( in_array( self::soap_value( $response, 'HighestSeverity' ), array( 'FAILURE', 'ERROR' ), true ) ) {
 				return new WP_Error( 'wps_tofw_fedex_error', $this->get_notification_message( $response ) );
 			}
 
-			$details = isset( $response->CompletedTrackDetails->TrackDetails ) ? $response->CompletedTrackDetails->TrackDetails : null; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			$details = self::soap_value( $response, 'CompletedTrackDetails', 'TrackDetails' );
 			if ( is_array( $details ) ) {
 				$details = reset( $details );
 			}
@@ -163,35 +163,41 @@ if ( ! class_exists( 'Wps_Tofw_Tracking_Provider_Fedex' ) ) {
 				return new WP_Error( 'wps_tofw_fedex_empty', __( 'FedEx returned no tracking details.', 'track-orders-for-woocommerce' ) );
 			}
 
-			if ( isset( $details->Notification->Severity ) && in_array( $details->Notification->Severity, array( 'FAILURE', 'ERROR' ), true ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-				return new WP_Error( 'wps_tofw_fedex_error', isset( $details->Notification->Message ) ? sanitize_text_field( $details->Notification->Message ) : __( 'FedEx could not find this tracking number.', 'track-orders-for-woocommerce' ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			if ( in_array( self::soap_value( $details, 'Notification', 'Severity' ), array( 'FAILURE', 'ERROR' ), true ) ) {
+				$message = self::soap_value( $details, 'Notification', 'Message' );
+				return new WP_Error( 'wps_tofw_fedex_error', null !== $message ? sanitize_text_field( $message ) : __( 'FedEx could not find this tracking number.', 'track-orders-for-woocommerce' ) );
 			}
 
-			$raw_events = array();
-			if ( isset( $details->Events ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-				$raw_events = is_array( $details->Events ) ? $details->Events : array( $details->Events ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			$raw_events = self::soap_value( $details, 'Events' );
+			if ( null === $raw_events ) {
+				$raw_events = array();
+			} elseif ( ! is_array( $raw_events ) ) {
+				$raw_events = array( $raw_events );
 			}
 
 			$events = array();
 			foreach ( $raw_events as $event ) {
 				$location_parts = array();
 				foreach ( array( 'City', 'StateOrProvinceCode', 'CountryCode' ) as $part ) {
-					if ( ! empty( $event->Address->$part ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-						$location_parts[] = $event->Address->$part; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+					$value = self::soap_value( $event, 'Address', $part );
+					if ( ! empty( $value ) ) {
+						$location_parts[] = $value;
 					}
 				}
-				$type     = isset( $event->EventType ) ? (string) $event->EventType : ''; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-				$events[] = array(
-					'time'        => isset( $event->Timestamp ) ? (int) strtotime( $event->Timestamp ) : 0, // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-					'description' => isset( $event->EventDescription ) ? (string) $event->EventDescription : '', // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+				$type        = (string) self::soap_value( $event, 'EventType' );
+				$timestamp   = self::soap_value( $event, 'Timestamp' );
+				$description = self::soap_value( $event, 'EventDescription' );
+				$events[]    = array(
+					'time'        => null !== $timestamp ? (int) strtotime( $timestamp ) : 0,
+					'description' => null !== $description ? (string) $description : '',
 					'location'    => implode( ', ', $location_parts ),
 					'status'      => $type ? $this->normalize_status( $type ) : '',
 				);
 			}
 
-			$raw_status = isset( $details->StatusDetail->Code ) ? (string) $details->StatusDetail->Code : ''; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-			if ( '' === $raw_status && ! empty( $raw_events ) && isset( $raw_events[0]->EventType ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-				$raw_status = (string) $raw_events[0]->EventType; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			$raw_status = (string) self::soap_value( $details, 'StatusDetail', 'Code' );
+			if ( '' === $raw_status && ! empty( $raw_events ) && null !== self::soap_value( $raw_events[0], 'EventType' ) ) {
+				$raw_status = (string) self::soap_value( $raw_events[0], 'EventType' );
 			}
 
 			return array(
@@ -234,14 +240,35 @@ if ( ! class_exists( 'Wps_Tofw_Tracking_Provider_Fedex' ) ) {
 		 * @return string
 		 */
 		protected function get_notification_message( $response ) {
-			$notifications = isset( $response->Notifications ) ? $response->Notifications : null; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			$notifications = self::soap_value( $response, 'Notifications' );
 			if ( is_array( $notifications ) ) {
 				$notifications = reset( $notifications );
 			}
-			if ( is_object( $notifications ) && ! empty( $notifications->Message ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-				return sanitize_text_field( $notifications->Message ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			$message = self::soap_value( $notifications, 'Message' );
+			if ( ! empty( $message ) ) {
+				return sanitize_text_field( $message );
 			}
 			return __( 'FedEx returned an error.', 'track-orders-for-woocommerce' );
+		}
+
+		/**
+		 * Read a nested property of a FedEx SOAP reply.
+		 *
+		 * FedEx names its fields in CamelCase (HighestSeverity, TrackDetails, ...), so they are read by name here.
+		 *
+		 * @since 1.2.9
+		 * @param mixed  $node     SOAP object.
+		 * @param string ...$names Property names, outermost first.
+		 * @return mixed|null Null when a property is missing.
+		 */
+		protected static function soap_value( $node, ...$names ) {
+			foreach ( $names as $name ) {
+				if ( ! is_object( $node ) || ! isset( $node->$name ) ) {
+					return null;
+				}
+				$node = $node->$name;
+			}
+			return $node;
 		}
 	}
 }

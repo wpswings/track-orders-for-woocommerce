@@ -2973,11 +2973,11 @@ msgstr ""
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/integrations/abstract-class-wps-tofw-shipping-integration.php:93
+#: includes/integrations/class-wps-tofw-abstract-shipping-integration.php:93
 msgid "Status: plugin detected and active."
 msgstr ""
 
-#: includes/integrations/abstract-class-wps-tofw-shipping-integration.php:94
+#: includes/integrations/class-wps-tofw-abstract-shipping-integration.php:94
 msgid "Status: plugin not detected / inactive. The setting has no effect until it is active."
 msgstr ""
 

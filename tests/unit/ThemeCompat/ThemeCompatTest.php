@@ -34,6 +34,13 @@ class ThemeCompatTest extends TestCase {
 	);
 
 	/**
+	 * wp_kses() calls: array( html, allowed ).
+	 *
+	 * @var array
+	 */
+	public $kses_calls = array();
+
+	/**
 	 * Set up.
 	 */
 	protected function set_up() {
@@ -75,6 +82,34 @@ class ThemeCompatTest extends TestCase {
 				echo 'class="page ' . $class . '"'; // phpcs:ignore
 			}
 		);
+		Functions\when( 'wp_kses_allowed_html' )->justReturn(
+			array(
+				'header' => array( 'class' => true ),
+				'footer' => array( 'class' => true ),
+				'a'      => array( 'href' => true ),
+			)
+		);
+		Functions\when( '_wp_add_global_attributes' )->alias(
+			static function ( $value ) {
+				return array_merge(
+					(array) $value,
+					array(
+						'class'  => true,
+						'id'     => true,
+						'style'  => true,
+						'data-*' => true,
+					)
+				);
+			}
+		);
+		$this->kses_calls = array();
+		$test             = $this;
+		Functions\when( 'wp_kses' )->alias(
+			static function ( $html, $allowed ) use ( $test ) {
+				$test->kses_calls[] = array( $html, $allowed );
+				return $html;
+			}
+		);
 		Functions\when( 'do_blocks' )->alias(
 			static function ( $content ) {
 				if ( preg_match( '/"slug":"([a-z]+)","tagName":"([a-z]+)"/', $content, $m ) ) {
@@ -83,6 +118,46 @@ class ThemeCompatTest extends TestCase {
 				return '';
 			}
 		);
+	}
+
+	/**
+	 * The rendered header and footer parts are printed through wp_kses() with an allow list
+	 * that keeps what the Navigation / Search / Site Logo blocks output.
+	 */
+	public function test_block_theme_template_parts_are_printed_through_wp_kses() {
+		Functions\when( 'wp_is_block_theme' )->justReturn( true );
+
+		$html = $this->capture(
+			static function () {
+				Wps_Tofw_Theme_Compat::header();
+				Wps_Tofw_Theme_Compat::footer();
+			}
+		);
+
+		$this->assertStringContainsString( 'header-part', $html );
+		$this->assertStringContainsString( 'footer-part', $html );
+		$this->assertCount( 2, $this->kses_calls );
+		$this->assertStringContainsString( 'header-part', $this->kses_calls[0][0] );
+		$this->assertStringContainsString( 'footer-part', $this->kses_calls[1][0] );
+
+		$allowed = $this->kses_calls[0][1];
+		foreach ( array( 'header', 'footer', 'a', 'svg', 'path', 'form', 'input', 'button', 'label' ) as $tag ) {
+			$this->assertArrayHasKey( $tag, $allowed, $tag . ' must be allowed' );
+		}
+		$this->assertTrue( $allowed['svg']['viewbox'] );
+		$this->assertTrue( $allowed['path']['d'] );
+		$this->assertTrue( $allowed['input']['placeholder'] );
+		$this->assertTrue( $allowed['button']['data-*'] );
+		$this->assertTrue( $allowed['img']['srcset'] );
+		$this->assertTrue( $allowed['a']['href'], 'post tags are kept' );
+	}
+
+	/**
+	 * The allow list can be filtered.
+	 */
+	public function test_allowed_html_is_filterable() {
+		\Brain\Monkey\Filters\expectApplied( 'wps_tofw_block_theme_allowed_html' )->once()->andReturn( array( 'p' => array() ) );
+		$this->assertSame( array( 'p' => array() ), Wps_Tofw_Theme_Compat::allowed_html() );
 	}
 
 	/**
