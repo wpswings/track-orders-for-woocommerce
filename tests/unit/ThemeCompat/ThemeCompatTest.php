@@ -249,4 +249,27 @@ class ThemeCompatTest extends TestCase {
 		$this->assertStringContainsString( '.wps-tofw-shipments table.shop_table', $css );
 		$this->assertStringContainsString( '.wps-tofw-block-theme-main', $css );
 	}
+
+	/**
+	 * Product thumbnails in the order details table stay inside their fixed-size box,
+	 * so they cannot overlap the next rows (QA retest of #116, Template 1 on Twenty Twenty-Five).
+	 */
+	public function test_product_images_are_kept_inside_their_box() {
+		$css = (string) file_get_contents( TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'public/css/track-orders-for-woocommerce-public.css' );
+
+		$box = '/\.wps_tofw_product-details-section-template table tbody td \.wps-product-img,\s*[^{]*\{[^}]*overflow:\s*hidden;/';
+		$this->assertMatchesRegularExpression( $box, $css );
+
+		$img = '/\.wps_tofw_product-details-section-template table tbody td \.wps-product-img img,\s*[^{]*\{([^}]*)\}/';
+		$this->assertSame( 1, preg_match_all( '/\.wps_tofw_product-details-section-template table tbody td \.wps-product-img img,\s*[^{]*\{[^}]*object-fit:\s*cover;[^}]*\}/', $css ) );
+		preg_match_all( $img, $css, $rules );
+		$last = end( $rules[1] );
+		$this->assertMatchesRegularExpression( '/width:\s*100%;/', $last );
+		$this->assertMatchesRegularExpression( '/height:\s*100%;/', $last );
+		$this->assertMatchesRegularExpression( '/max-width:\s*100%;/', $last );
+
+		$template = (string) file_get_contents( TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'template/wps-track-order-myaccount-page-template1.php' );
+		$this->assertStringContainsString( 'wps_tofw_product-details-section-template', $template );
+		$this->assertStringContainsString( 'wps-product-wrapper wps-product-img', $template );
+	}
 }
