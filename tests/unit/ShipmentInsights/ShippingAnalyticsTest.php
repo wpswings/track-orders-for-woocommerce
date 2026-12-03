@@ -245,7 +245,7 @@ class ShippingAnalyticsTest extends InsightsTestCase {
 		$this->setOptions( array( 'wps_tofw_insights_db_version' => '1.0.0' ) );
 		$wpdb         = Mockery::mock( 'wpdb' );
 		$wpdb->prefix = 'wp_';
-		$wpdb->shouldReceive( 'prepare' )->once()->with( Mockery::pattern( '/FROM wp_wps_tofw_daily_stats WHERE stat_date BETWEEN %s AND %s/' ), '2024-01-01', '2024-01-31' )->andReturn( 'SQL' );
+		$wpdb->shouldReceive( 'prepare' )->once()->with( Mockery::pattern( '/FROM %i WHERE stat_date BETWEEN %s AND %s/' ), 'wp_wps_tofw_daily_stats', '2024-01-01', '2024-01-31' )->andReturn( 'SQL' );
 		$wpdb->shouldReceive( 'get_results' )->once()->with( 'SQL', ARRAY_A )->andReturn(
 			array(
 				array( 'stat_date' => '2024-01-02', 'metric' => 'tracking_visit', 'stat_count' => '5' ),
@@ -304,7 +304,7 @@ class ShippingAnalyticsTest extends InsightsTestCase {
 		);
 		$wpdb         = Mockery::mock( 'wpdb' );
 		$wpdb->prefix = 'wp_';
-		$wpdb->shouldReceive( 'prepare' )->once()->with( Mockery::type( 'string' ), '2024-01-02', 'upsell_click' )->andReturn( 'SQL' );
+		$wpdb->shouldReceive( 'prepare' )->once()->with( Mockery::pattern( '/^INSERT INTO %i /' ), 'wp_wps_tofw_daily_stats', '2024-01-02', 'upsell_click' )->andReturn( 'SQL' );
 		$wpdb->shouldReceive( 'query' )->once()->with( 'SQL' );
 		$GLOBALS['wpdb'] = $wpdb;
 

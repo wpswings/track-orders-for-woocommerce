@@ -39,7 +39,7 @@ abstract class AutoImportTestCase extends TestCase {
 
 		$this->requirePluginFile( 'includes/class-wps-tofw-tracking-service.php' );
 		$this->requirePluginFile( 'includes/integrations/interface-wps-tofw-shipping-integration.php' );
-		$this->requirePluginFile( 'includes/integrations/abstract-class-wps-tofw-shipping-integration.php' );
+		$this->requirePluginFile( 'includes/integrations/class-wps-tofw-abstract-shipping-integration.php' );
 		$this->requirePluginFile( 'includes/integrations/class-wps-tofw-integrations-manager.php' );
 		foreach ( array( 'shipstation', 'woocommerce-shipping', 'shipment-tracking', 'shippo', 'sendcloud', 'printful', 'printify' ) as $slug ) {
 			$this->requirePluginFile( 'includes/integrations/class-wps-tofw-integration-' . $slug . '.php' );

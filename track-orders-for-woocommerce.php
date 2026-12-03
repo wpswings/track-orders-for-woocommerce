@@ -287,7 +287,10 @@ if (in_array('woocommerce/woocommerce.php', get_option('active_plugins', array()
 	 */
 	function wps_tofw_get_requested_order_id()
 	{
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// Same nonce the track order templates check. The posted id is returned whatever the result,
+		// because it is only used to run the access check, which the templates must never skip.
+		$check_value = isset( $_POST['woocommerce-process-checkout-nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['woocommerce-process-checkout-nonce'] ) ) : '';
+		wp_verify_nonce( $check_value, 'woocommerce-process_checkout' );
 		$order_id = isset($_POST['order_id']) ? sanitize_text_field(wp_unslash($_POST['order_id'])) : '';
 		if ('' === $order_id) {
 			$link_array = explode('?', isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '');

@@ -27,6 +27,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Track_Orders_For_Woocommerce_Blocks {
 
 	/**
+	 * Script handle of the Track Order block editor script (block.json "editorScript").
+	 *
+	 * @since 1.2.9
+	 * @var string
+	 */
+	const EDITOR_SCRIPT_HANDLE = 'wps-tofw-track-order-block-editor';
+
+	/**
 	 * The ID of this plugin.
 	 *
 	 * @since 1.3.0
@@ -72,6 +80,18 @@ class Track_Orders_For_Woocommerce_Blocks {
 		if ( ! function_exists( 'register_block_type' ) ) {
 			return;
 		}
+
+		// The editor script is registered here (block.json names its handle) so that its
+		// dependency list can live in index-asset.php.
+		$asset = include TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'includes/blocks/track-order/index-asset.php';
+		wp_register_script(
+			self::EDITOR_SCRIPT_HANDLE,
+			TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL . 'includes/blocks/track-order/index.js',
+			isset( $asset['dependencies'] ) ? $asset['dependencies'] : array(),
+			isset( $asset['version'] ) ? $asset['version'] : $this->version,
+			true
+		);
+		wp_set_script_translations( self::EDITOR_SCRIPT_HANDLE, 'track-orders-for-woocommerce', TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'languages' );
 
 		register_block_type(
 			TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'includes/blocks/track-order',

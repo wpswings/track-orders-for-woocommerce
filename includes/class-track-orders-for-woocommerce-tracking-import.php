@@ -189,9 +189,13 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 
 	/**
 	 * Common permission + nonce check for AJAX endpoints.
+	 *
+	 * The caller runs check_ajax_referer() itself, so the nonce check sits next to the request data it protects.
+	 *
+	 * @param bool|int $nonce_valid Result of check_ajax_referer( self::NONCE, 'nonce', false ).
 	 */
-	private function verify_ajax_request() {
-		if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
+	private function verify_ajax_request( $nonce_valid ) {
+		if ( ! $nonce_valid ) {
 			wp_send_json_error( array( 'message' => __( 'Security check failed. Reload the page and try again.', 'track-orders-for-woocommerce' ) ), 403 );
 		}
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
@@ -352,24 +356,24 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 	 * AJAX: upload + parse the CSV, create a job.
 	 */
 	public function ajax_upload() {
-		$this->verify_ajax_request();
+		$this->verify_ajax_request( check_ajax_referer( self::NONCE, 'nonce', false ) );
 
-		// Nonce and capability verified in verify_ajax_request().
-		if ( empty( $_FILES['wps_tofw_import_file'] ) || ! isset( $_FILES['wps_tofw_import_file']['tmp_name'], $_FILES['wps_tofw_import_file']['name'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( empty( $_FILES['wps_tofw_import_file'] ) || ! isset( $_FILES['wps_tofw_import_file']['tmp_name'], $_FILES['wps_tofw_import_file']['name'] ) ) {
 			wp_send_json_error( array( 'message' => __( 'Please choose a CSV file.', 'track-orders-for-woocommerce' ) ) );
 		}
 
-		$file = $_FILES['wps_tofw_import_file']; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp file path validated below.
-		$name = sanitize_file_name( wp_unslash( $file['name'] ) );
-		$tmp  = (string) $file['tmp_name'];
+		$name  = sanitize_file_name( wp_unslash( $_FILES['wps_tofw_import_file']['name'] ) );
+		$tmp   = sanitize_text_field( $_FILES['wps_tofw_import_file']['tmp_name'] ); // Not slashed by PHP; checked with is_uploaded_file() below.
+		$error = isset( $_FILES['wps_tofw_import_file']['error'] ) ? absint( $_FILES['wps_tofw_import_file']['error'] ) : 0;
+		$size  = isset( $_FILES['wps_tofw_import_file']['size'] ) ? absint( $_FILES['wps_tofw_import_file']['size'] ) : 0;
 
-		if ( ! empty( $file['error'] ) || ! is_uploaded_file( $tmp ) ) {
+		if ( ! empty( $error ) || ! is_uploaded_file( $tmp ) ) {
 			wp_send_json_error( array( 'message' => __( 'Upload failed.', 'track-orders-for-woocommerce' ) ) );
 		}
 		if ( 'csv' !== strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ) ) {
 			wp_send_json_error( array( 'message' => __( 'Only .csv files are allowed.', 'track-orders-for-woocommerce' ) ) );
 		}
-		if ( (int) $file['size'] > 5 * MB_IN_BYTES ) {
+		if ( $size > 5 * MB_IN_BYTES ) {
 			wp_send_json_error( array( 'message' => __( 'The file is too large (max 5 MB).', 'track-orders-for-woocommerce' ) ) );
 		}
 
@@ -419,7 +423,7 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 	 * AJAX: validate the next chunk of rows (dry run).
 	 */
 	public function ajax_validate() {
-		$this->verify_ajax_request();
+		$this->verify_ajax_request( check_ajax_referer( self::NONCE, 'nonce', false ) );
 
 		$job = self::get_job( $this->get_request_job_id() );
 		if ( ! $job || 'validating' !== $job['status'] ) {
@@ -695,14 +699,14 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 	 * AJAX: queue the import of valid rows.
 	 */
 	public function ajax_start() {
-		$this->verify_ajax_request();
+		$this->verify_ajax_request( check_ajax_referer( self::NONCE, 'nonce', false ) );
 
 		$job = self::get_job( $this->get_request_job_id() );
 		if ( ! $job || 'preview' !== $job['status'] ) {
 			wp_send_json_error( array( 'message' => __( 'Import job not found or already started.', 'track-orders-for-woocommerce' ) ) );
 		}
 
-		$notify        = isset( $_POST['notify'] ) ? sanitize_key( wp_unslash( $_POST['notify'] ) ) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in verify_ajax_request().
+		$notify        = isset( $_POST['notify'] ) ? sanitize_key( wp_unslash( $_POST['notify'] ) ) : 'settings';
 		$job['notify'] = in_array( $notify, array( 'settings', 'none' ), true ) ? $notify : 'settings';
 
 		$queue = array();
@@ -877,7 +881,7 @@ class Track_Orders_For_Woocommerce_Tracking_Import {
 	 * AJAX: import progress (polled by the screen).
 	 */
 	public function ajax_progress() {
-		$this->verify_ajax_request();
+		$this->verify_ajax_request( check_ajax_referer( self::NONCE, 'nonce', false ) );
 
 		$job = self::get_job( $this->get_request_job_id() );
 		if ( ! $job ) {
