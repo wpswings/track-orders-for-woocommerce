@@ -3907,3 +3907,25 @@ a.wps_swatch_whatsapp_link_template_1 {
     padding-top: var(--wp--preset--spacing--50, 2rem);
     padding-bottom: var(--wp--preset--spacing--50, 2rem);
 }
+
+/* Product images in the order details table: keep the thumbnail inside its box so it cannot overlap the next rows (e.g. block themes, where the image keeps its natural 150px size). */
+.wps-tofw-order-tracking-section .wps_tofw_product-details-section-template table tbody td .wps-product-img,
+.wps-tofw-order-tracking-section .wps_tofw_product-details-section table tbody td .wps-product-img {
+    overflow: hidden;
+}
+
+.wps-tofw-order-tracking-section .wps_tofw_product-details-section-template table tbody td .wps-product-img img,
+.wps-tofw-order-tracking-section .wps_tofw_product-details-section table tbody td .wps-product-img img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    object-fit: cover;
+}
+
+.wps-tofw-order-tracking-section .wps_tofw_product-details-section-template table tbody td .wps-product-desc,
+.wps-tofw-order-tracking-section .wps_tofw_product-details-section table tbody td .wps-product-desc {
+    margin-left: 12px;
+}
