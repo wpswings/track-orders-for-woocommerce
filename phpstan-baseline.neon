@@ -1,0 +1,1075 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to method custom_orders_table_usage_is_enabled\(\) on an unknown class Automattic\\WooCommerce\\Internal\\DataStores\\Orders\\CustomOrdersTableController\.$#'
+			identifier: class.notFound
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Cannot call method get_id\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 6
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Cannot call method get_meta\(\) on object\|false\.$#'
+			identifier: method.nonObject
+			count: 5
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Class Automattic\\WooCommerce\\Internal\\DataStores\\Orders\\CustomOrdersTableController not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 8
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 24
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Loose comparison using \=\= between '''' and array\<mixed\> will always evaluate to false\.$#'
+			identifier: equal.alwaysFalse
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Loose comparison using \=\= between '''' and int\<1, max\> will always evaluate to false\.$#'
+			identifier: equal.alwaysFalse
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Method Track_Orders_For_Woocommerce_Admin\:\:wps_get_child_orders_ids\(\) should return array but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(\[type\] \$tofw_shipping_services_settings is an array\.\)\: Unexpected token "\[", expected type at offset 64 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_attr expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, array\<int, int\|string\> given\.$#'
+			identifier: argument.type
+			count: 4
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#2 \$value of method WC_Data\:\:update_meta_data\(\) expects array\|string, false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#2 \$value of method WC_Data\:\:update_meta_data\(\) expects array\|string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#2 \$value of method WC_Data\:\:update_meta_data\(\) expects array\|string, int\|false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#4 \$headers of function wc_mail expects string, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Parameter \#4 \$headers of method WC_Emails\:\:send\(\) expects string, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Undefined variable\: \$new_status$#'
+			identifier: variable.undefined
+			count: 2
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Undefined variable\: \$statuses$#'
+			identifier: variable.undefined
+			count: 2
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Variable \$children in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Variable \$line_item_statuses might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Variable \$order in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Variable \$order_obj in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Variable \$tofw_button_index in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 2
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Variable \$wps_tofw_previous_saved_cities in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: admin/class-track-orders-for-woocommerce-admin.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: admin/partials/class-wps-custom-order-status.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: admin/partials/class-wps-custom-order-status.php
+
+		-
+			message: '#^Method WPS_Custom_Order_Status\:\:column_cb\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: admin/partials/class-wps-custom-order-status.php
+
+		-
+			message: '#^Method WPS_Custom_Order_Status\:\:column_image\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: admin/partials/class-wps-custom-order-status.php
+
+		-
+			message: '#^Method WPS_Custom_Order_Status\:\:column_name\(\) should return string but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: admin/partials/class-wps-custom-order-status.php
+
+		-
+			message: '#^Method WPS_Custom_Order_Status\:\:get_feeds\(\) should return string but returns array\<mixed\>\.$#'
+			identifier: return.type
+			count: 1
+			path: admin/partials/class-wps-custom-order-status.php
+
+		-
+			message: '#^Property WP_List_Table\:\:\$items \(array\<int\|string, mixed\>\) does not accept string\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: admin/partials/class-wps-custom-order-status.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 6
+			path: admin/partials/track-orders-for-woocommerce-overview.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 6
+			path: admin/partials/track-orders-for-woocommerce-template.php
+
+		-
+			message: '#^Access to an undefined property WC_Order\:\:\$modified_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Access to protected property WC_Order\:\:\$id\.$#'
+			identifier: property.protected
+			count: 3
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product\(\)\.$#'
+			identifier: method.notFound
+			count: 5
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_taxes\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array\<mixed, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-array\<mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 4
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^If condition is always true\.$#'
+			identifier: if.alwaysTrue
+			count: 1
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Negated boolean expression is always false\.$#'
+			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Parameter \#1 \$item of class WC_Order_Item_Meta constructor expects array, WC_Order_Item given\.$#'
+			identifier: argument.type
+			count: 4
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Parameter \#4 \$headers of function wc_mail expects string, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Variable \$change_order_status might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Variable \$custom_order in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Variable \$template1 might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Variable \$total_tax might not be defined\.$#'
+			identifier: variable.undefined
+			count: 4
+			path: common/class-track-orders-for-woocommerce-common.php
+
+		-
+			message: '#^Call to function is_array\(\) with non\-empty\-list\<array\{name\: array\|string, value\: mixed\}\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Cannot unset offset ''wps\-msp\-show\-counter'' on non\-empty\-list\<array\{name\: array\<string\>\|string, value\: mixed\}\>\.$#'
+			identifier: unset.offset
+			count: 1
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 11
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Method Track_Orders_For_Woocommerce_Onboarding_Steps\:\:get_instance\(\) has invalid return type Onboarding\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Negated boolean expression is always true\.$#'
+			identifier: booleanNot.alwaysTrue
+			count: 2
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Offset ''name'' on array\{name\: array\|string, value\: mixed\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$_instance object of onboarding\.\)\: Unexpected token "\$_instance", expected type at offset 74 on line 5$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Parameter \#1 \$response of function wp_remote_retrieve_response_code expects array\|WP_Error, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Parameter \#1 \$stack of function array_push expects array, bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Parameter \#1 \$submission of method Track_Orders_For_Woocommerce_Onboarding_Steps\:\:wps_msp_handle_form_submission_for_hubspot\(\) expects bool, list\<array\<string, mixed\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Parameter \#2 \$post_params of method Track_Orders_For_Woocommerce_Onboarding_Steps\:\:wps_msp_hic_post\(\) expects array, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Parameter \#4 \$ver of function wp_enqueue_script expects bool\|string\|null, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 4
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Parameter \#4 \$ver of function wp_enqueue_style expects bool\|string\|null, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 6
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Variable \$action_type in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Variable \$current_user_email might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: includes/class-track-orders-for-woocommerce-onboarding-steps.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 11
+			path: includes/class-track-orders-for-woocommerce.php
+
+		-
+			message: '#^Default value of the parameter \#1 \$tofw_components \(array\) of method Track_Orders_For_Woocommerce\:\:wps_std_plug_generate_html\(\) is incompatible with type string\.$#'
+			identifier: parameter.defaultValue
+			count: 1
+			path: includes/class-track-orders-for-woocommerce.php
+
+		-
+			message: '#^Loose comparison using \=\= between 8 and 8 will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 1
+			path: includes/class-track-orders-for-woocommerce.php
+
+		-
+			message: '#^Method Track_Orders_For_Woocommerce\:\:tofw_get_onboard\(\) has invalid return type Track_Orders_For_Woocommerce_Onboard\.$#'
+			identifier: class.notFound
+			count: 1
+			path: includes/class-track-orders-for-woocommerce.php
+
+		-
+			message: '#^Method Track_Orders_For_Woocommerce\:\:tofw_get_onboard\(\) should return Track_Orders_For_Woocommerce_Onboard but returns string\.$#'
+			identifier: return.type
+			count: 1
+			path: includes/class-track-orders-for-woocommerce.php
+
+		-
+			message: '#^Method Track_Orders_For_Woocommerce\:\:wps_saved_notice_hook_name\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: includes/class-track-orders-for-woocommerce.php
+
+		-
+			message: '#^Undefined variable\: \$pro_group_tag$#'
+			identifier: variable.undefined
+			count: 4
+			path: includes/class-track-orders-for-woocommerce.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{\}\|array\{WebAuthenticationDetail\: array\{UserCredential\: array\{Key\: mixed, Password\: mixed\}\}\}\|array\{WebAuthenticationDetail\?\: array\{UserCredential\: array\{Key\: mixed, Password\: mixed\}\}, ClientDetail\: array\{AccountNumber\: mixed, MeterNumber\: mixed\}, TransactionDetail\: array\{CustomerTransactionId\: ''\*\*\* Track Request…''\}, Version\: array\{ServiceId\: ''trck'', Major\: ''10'', Intermediate\: ''0'', Minor\: ''0''\}, SelectionDetails\: array\{PackageIdentifier\: array\{Type\: ''TRACKING_NUMBER_OR…'', Value\: mixed\}\}, ProcessingOptions\: ''INCLUDE_DETAILED…''\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: integration/class-track-orders-for-woocommerce-with-fedex.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: integration/class-track-orders-for-woocommerce-with-fedex.php
+
+		-
+			message: '#^Function getAccountNumber not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: integration/class-track-orders-for-woocommerce-with-fedex.php
+
+		-
+			message: '#^Function getMeterNumber not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: integration/class-track-orders-for-woocommerce-with-fedex.php
+
+		-
+			message: '#^Function getTrackingNumber not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: integration/class-track-orders-for-woocommerce-with-fedex.php
+
+		-
+			message: '#^Function getuserPass not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: integration/class-track-orders-for-woocommerce-with-fedex.php
+
+		-
+			message: '#^Function getuserkey not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: integration/class-track-orders-for-woocommerce-with-fedex.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_attr expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: integration/class-track-orders-for-woocommerce-with-fedex.php
+
+		-
+			message: '#^Parameter \#2 \$newvalue of function ini_set expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: integration/class-track-orders-for-woocommerce-with-fedex.php
+
+		-
+			message: '#^Variable \$wps_fedex_track_number in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: integration/class-track-orders-for-woocommerce-with-fedex.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_code\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_discount\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_method_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_method_title\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_subtotal\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total_tax\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_variation_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Method Track_Orders_For_Woocommerce_Rest_Api\:\:wps_tofw_default_callback\(\) should return array but returns WP_Error\|WP_REST_Response\.$#'
+			identifier: return.type
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Method Track_Orders_For_Woocommerce_Rest_Api\:\:wps_tofw_default_permission_check\(\) should return array but returns bool\|WP_Error\.$#'
+			identifier: return.type
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Parameter \#1 \$amount of method WC_Order_Item_Fee\:\:set_total\(\) expects string, float\|int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Parameter \#1 \$code of class WP_Error constructor expects int\|string, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Parameter \#1 \$request of method Track_Orders_For_Woocommerce_Rest_Api\:\:wps_tofw_read_permission_check\(\) expects WP_REST_Request, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Parameter \#1 \$value of method WC_Order_Item_Fee\:\:set_amount\(\) expects string, float\|int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Parameter \#1 \$value of method WC_Order_Item_Shipping\:\:set_total\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: package/rest-api/class-track-orders-for-woocommerce-rest-api.php
+
+		-
+			message: '#^Cannot call method get_headers\(\) on array\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: package/rest-api/version1/class-track-orders-for-woocommerce-api-process.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product_id\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_subtotal\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_taxes\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_total\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_variation_id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Comparison operation "\<\=" between 0 and int\<0, max\>\|false is always true\.$#'
+			identifier: smallerOrEqual.alwaysTrue
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 6
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 6
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(int\)\: mixed\)\|null, ''wc_clean'' given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#2 \$value of method WC_Data\:\:update_meta_data\(\) expects array\|string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#4 \$ver of function wp_enqueue_style expects bool\|string\|null, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Parameter \#4 \$ver of function wp_register_script expects bool\|string\|null, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$page_id might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Variable \$template1 might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: public/class-track-orders-for-woocommerce-public.php
+
+		-
+			message: '#^Access to an undefined property WC_Product\:\:\$post\.$#'
+			identifier: property.notFound
+			count: 1
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Loose comparison using \=\= between true and true will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 1
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Offset mixed does not exist on array\{\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Parameter \#1 \$order of class WC_Order constructor expects int\|object, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Parameter \#1 \$post_id of function get_post_meta expects int, string given\.$#'
+			identifier: argument.type
+			count: 4
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Variable \$converted_created_date might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Variable \$order_data might not be defined\.$#'
+			identifier: variable.undefined
+			count: 8
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Variable \$tofw_order might not be defined\.$#'
+			identifier: variable.undefined
+			count: 6
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Variable \$total might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Variable \$wps_tofw_previous_saved_changed_time might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Variable \$wps_tofw_previous_saved_cities might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: template/wps-map-new-template.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 2
+			path: template/wps-order-tracking-page.php
+
+		-
+			message: '#^Parameter \#1 \$order_id of method Track_Orders_For_Woocommerce_With_FedEx\:\:fedex_request\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: template/wps-order-tracking-page.php
+
+		-
+			message: '#^Parameter \#1 \$post_id of function get_post_meta expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: template/wps-order-tracking-page.php
+
+		-
+			message: '#^Access to an undefined property WC_Order\:\:\$post\.$#'
+			identifier: property.notFound
+			count: 2
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Access to an undefined property WC_Order\:\:\$post_status\.$#'
+			identifier: property.notFound
+			count: 2
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Access to an undefined property WC_Order_Item\:\:\$get_product\.$#'
+			identifier: property.notFound
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Access to an undefined property WC_Product\:\:\$post\.$#'
+			identifier: property.notFound
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Loose comparison using \!\= between 1 and 0 will always evaluate to true\.$#'
+			identifier: notEqual.alwaysTrue
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Loose comparison using \=\= between ''on'' and ''on'' will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Loose comparison using \=\= between true and true will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Method WC_Order\:\:get_data\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Parameter \#1 \$order of class WC_Order constructor expects int\|object, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Parameter \#1 \$post_id of function get_post_meta expects int, string given\.$#'
+			identifier: argument.type
+			count: 19
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Variable \$change_value1 might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Variable \$get_status_shipping in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Variable \$modified_current_status in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 3
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Variable \$wps_tofw_grand_total might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Variable \$wps_tofw_total_qty might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: template/wps-track-order-myaccount-page-template1.php
+
+		-
+			message: '#^Access to an undefined property WC_Order\:\:\$post\.$#'
+			identifier: property.notFound
+			count: 2
+			path: template/wps-track-order-myaccount-page-template2.php
+
+		-
+			message: '#^Access to an undefined property WC_Order\:\:\$post_status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: template/wps-track-order-myaccount-page-template2.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: template/wps-track-order-myaccount-page-template2.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: template/wps-track-order-myaccount-page-template2.php
+
+		-
+			message: '#^Loose comparison using \=\= between true and true will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 1
+			path: template/wps-track-order-myaccount-page-template2.php
+
+		-
+			message: '#^Parameter \#1 \$order of class WC_Order constructor expects int\|object, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: template/wps-track-order-myaccount-page-template2.php
+
+		-
+			message: '#^Parameter \#1 \$post_id of function get_post_meta expects int, string given\.$#'
+			identifier: argument.type
+			count: 18
+			path: template/wps-track-order-myaccount-page-template2.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_attr expects string, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: template/wps-track-order-myaccount-page-template2.php
+
+		-
+			message: '#^Variable \$change_value1 might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: template/wps-track-order-myaccount-page-template2.php
+
+		-
+			message: '#^Variable \$current_last_status might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: template/wps-track-order-myaccount-page-template2.php
+
+		-
+			message: '#^Access to an undefined property WC_Countries\:\:\$countries\.$#'
+			identifier: property.notFound
+			count: 1
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Access to an undefined property WC_Order\:\:\$modified_date\.$#'
+			identifier: property.notFound
+			count: 1
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Access to an undefined property WC_Order\:\:\$post\.$#'
+			identifier: property.notFound
+			count: 2
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Access to an undefined property WC_Order\:\:\$post_status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Access to an undefined property WC_Product\:\:\$post\.$#'
+			identifier: property.notFound
+			count: 1
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Call to an undefined method WC_Order_Item\:\:get_product\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Loose comparison using \=\= between true and true will always evaluate to true\.$#'
+			identifier: equal.alwaysTrue
+			count: 1
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Parameter \#1 \$order of class WC_Order constructor expects int\|object, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Parameter \#1 \$post_id of function get_post_meta expects int, string given\.$#'
+			identifier: argument.type
+			count: 18
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Parameter \#1 \$text of function esc_html expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Variable \$wps_tofw_grand_total might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Variable \$wps_tofw_total_qty might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: template/wps-track-order-myaccount-page-template3.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH not found\.$#'
+			identifier: constant.notFound
+			count: 1
+			path: track-orders-for-woocommerce.php
+
+		-
+			message: '#^Constant TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL not found\.$#'
+			identifier: constant.notFound
+			count: 5
+			path: track-orders-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#1 \$order of class WC_Order constructor expects int\|object, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: track-orders-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#1 \$post_id of function get_post_meta expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: track-orders-for-woocommerce.php
+
+		-
+			message: '#^Parameter \#2 \.\.\.\$args of function array_merge expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: track-orders-for-woocommerce.php
