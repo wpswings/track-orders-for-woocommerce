@@ -89,7 +89,7 @@ class InsightsCountersTest extends InsightsTestCase {
 			public function __construct( &$counted ) {
 				$this->counted = &$counted;
 			}
-			public function prepare( $sql, $date, $metric ) {
+			public function prepare( $sql, $table, $date, $metric ) {
 				return $metric;
 			}
 			public function query( $metric ) {

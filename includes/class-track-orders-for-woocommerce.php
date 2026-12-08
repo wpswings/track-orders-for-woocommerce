@@ -1,7 +1,4 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
 /**
  * The file that defines the core plugin class
  *
@@ -14,6 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @package    Track_Orders_For_Woocommerce
  * @subpackage Track_Orders_For_Woocommerce/includes
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use Automattic\WooCommerce\Utilities\OrderUtil;
 
@@ -240,7 +241,7 @@ class Track_Orders_For_Woocommerce {
 		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-wps-tofw-tracking-service.php';
 		$integrations_dir = plugin_dir_path( dirname( __FILE__ ) ) . 'includes/integrations/';
 		include_once $integrations_dir . 'interface-wps-tofw-shipping-integration.php';
-		include_once $integrations_dir . 'abstract-class-wps-tofw-shipping-integration.php';
+		include_once $integrations_dir . 'class-wps-tofw-abstract-shipping-integration.php';
 		include_once $integrations_dir . 'class-wps-tofw-integrations-manager.php';
 		include_once $integrations_dir . 'class-wps-tofw-integration-shipstation.php';
 		include_once $integrations_dir . 'class-wps-tofw-integration-woocommerce-shipping.php';

@@ -118,14 +118,17 @@ if ( ! class_exists( 'Track_Orders_For_Woocommerce_With_FedEx' ) ) {
 					try {
 						$response = $client->track( $request );
 
-						$fedex_response = $response->CompletedTrackDetails;
+						$fedex_events = self::soap_value( $response, 'CompletedTrackDetails', 'TrackDetails', 'Events' );
+						if ( is_object( $fedex_events ) ) {
+							$fedex_events = array( $fedex_events ); // FedEx returns a single event as an object.
+						}
 
 						$wps_counter = 0;
 						$f = 0;
-						if ( isset( $fedex_response->TrackDetails->Events ) && ! empty( $fedex_response->TrackDetails->Events ) ) {
-							$wps_fedex_total_event = count( $fedex_response->TrackDetails->Events );
+						if ( ! empty( $fedex_events ) ) {
+							$wps_fedex_total_event = count( $fedex_events );
 							$f = 1;
-							$fedex_tracking_details = array_reverse( $fedex_response->TrackDetails->Events );
+							$fedex_tracking_details = array_reverse( $fedex_events );
 
 							?>
 						<div class="wps-tofw-main-data-wrapper-template-fedex">
@@ -133,15 +136,16 @@ if ( ! class_exists( 'Track_Orders_For_Woocommerce_With_FedEx' ) ) {
 								<?php
 								foreach ( $fedex_tracking_details as $one_event ) {
 
-									$status = isset( $one_event->EventDescription ) ? $one_event->EventDescription : '';
+									$status    = (string) self::soap_value( $one_event, 'EventDescription' );
+									$timestamp = (string) self::soap_value( $one_event, 'Timestamp' );
 									if ( 'Delivered' == $status ) {
 										$wps_counter = 1;
 									}
 									?>
 									<div class="wps-tooltip-template-fedex" id="wps-temp-tooltip_fedex">
 										
-										<p><?php esc_html_e( ' Your Order is ', 'track-orders-for-woocommerce' ); ?><?php echo esc_html( $one_event->EventDescription ); ?><?php esc_html_e( ' on', 'track-orders-for-woocommerce' ); ?></p>
-										<span><?php echo esc_html( date_i18n( 'F d, g:i a', strtotime( $one_event->Timestamp ) ) ); ?></span>
+										<p><?php esc_html_e( ' Your Order is ', 'track-orders-for-woocommerce' ); ?><?php echo esc_html( $status ); ?><?php esc_html_e( ' on', 'track-orders-for-woocommerce' ); ?></p>
+										<span><?php echo esc_html( date_i18n( 'F d, g:i a', strtotime( $timestamp ) ) ); ?></span>
 									</div>
 									<?php
 								}
@@ -177,7 +181,8 @@ if ( ! class_exists( 'Track_Orders_For_Woocommerce_With_FedEx' ) ) {
 					<section id="wps_tofw_wrapper_third_party">
 						<div id="wps-tofw-main-wrapper">
 							<?php
-							if ( 'FAILURE' == $response->HighestSeverity && 'ERROR' == $response->HighestSeverity ) {
+							$highest_severity = self::soap_value( $response, 'HighestSeverity' );
+							if ( 'FAILURE' == $highest_severity && 'ERROR' == $highest_severity ) {
 								?>
 								<div class="wps_tofw_error_processing_transaction"><?php esc_html_e( 'Error in processing transaction', 'track-orders-for-woocommerce' ); ?></div>
 								<?php
@@ -204,6 +209,24 @@ if ( ! class_exists( 'Track_Orders_For_Woocommerce_With_FedEx' ) ) {
 			}
 		}
 
+
+		/**
+		 * Read a nested property of a FedEx SOAP reply (FedEx names its fields in CamelCase).
+		 *
+		 * @since 1.2.9
+		 * @param mixed  $node     SOAP object.
+		 * @param string ...$names Property names, outermost first.
+		 * @return mixed|null Null when a property is missing.
+		 */
+		protected static function soap_value( $node, ...$names ) {
+			foreach ( $names as $name ) {
+				if ( ! is_object( $node ) || ! isset( $node->$name ) ) {
+					return null;
+				}
+				$node = $node->$name;
+			}
+			return $node;
+		}
 
 		/**
 		 * Function for error request.

@@ -882,6 +882,7 @@ class Track_Orders_For_Woocommerce_Estimated_Delivery {
 			$rate->add_meta_data( self::RATE_META_TO, $range['to'] );
 
 			$text = self::display_text( self::format_range( $range['from'], $range['to'] ) );
+
 			/*
 			 * One display channel per WooCommerce version, never dependent on the request type
 			 * (rates are cached in the session and shared by classic and Store API requests):

@@ -275,8 +275,13 @@ class Track_Orders_For_Woocommerce_Wismo {
 			return;
 		}
 
-		$get = function ( $key ) {
-			return isset( $_POST[ self::OPT . $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::OPT . $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified above.
+		$fields = array( 'enable', 'llm_enable', 'title', 'position', 'primary_color', 'text_color', 'support_email', 'support_url', 'llm_endpoint', 'llm_model', 'llm_api_key' );
+		$values = array();
+		foreach ( $fields as $field ) {
+			$values[ $field ] = isset( $_POST[ self::OPT . $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::OPT . $field ] ) ) : '';
+		}
+		$get = static function ( $key ) use ( $values ) {
+			return isset( $values[ $key ] ) ? $values[ $key ] : '';
 		};
 
 		update_option( self::OPT . 'enable', 'on' === $get( 'enable' ) ? 'on' : '' );
@@ -403,7 +408,7 @@ class Track_Orders_For_Woocommerce_Wismo {
 	 */
 	public function ajax_verify() {
 		$this->ensure_enabled();
-		$this->check_nonce();
+		$this->check_nonce( check_ajax_referer( self::NONCE, 'nonce', false ) );
 
 		/**
 		 * Filter the verification rate limit (attempts per window, per IP).
@@ -417,9 +422,9 @@ class Track_Orders_For_Woocommerce_Wismo {
 		}
 
 		$generic  = __( 'We could not verify that order. Please check the order number and billing e-mail.', 'track-orders-for-woocommerce' );
-		$raw_id   = isset( $_POST['order_id'] ) ? sanitize_text_field( wp_unslash( $_POST['order_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- check_nonce().
-		$email    = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- check_nonce().
-		$mode     = isset( $_POST['mode'] ) && 'account' === $_POST['mode'] ? 'account' : 'email'; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- strict comparison only.
+		$raw_id   = isset( $_POST['order_id'] ) ? sanitize_text_field( wp_unslash( $_POST['order_id'] ) ) : '';
+		$email    = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
+		$mode     = isset( $_POST['mode'] ) && 'account' === sanitize_text_field( wp_unslash( $_POST['mode'] ) ) ? 'account' : 'email';
 		$order_id = $this->resolve_order_id( $raw_id );
 		$order    = $order_id ? wc_get_order( $order_id ) : false;
 
@@ -490,7 +495,7 @@ class Track_Orders_For_Woocommerce_Wismo {
 	 */
 	public function ajax_my_orders() {
 		$this->ensure_enabled();
-		$this->check_nonce();
+		$this->check_nonce( check_ajax_referer( self::NONCE, 'nonce', false ) );
 		$user_id = get_current_user_id();
 		if ( ! $user_id ) {
 			$this->error( 'not_logged_in', __( 'Please log in.', 'track-orders-for-woocommerce' ), 403 );
@@ -535,7 +540,7 @@ class Track_Orders_For_Woocommerce_Wismo {
 	 */
 	public function ajax_ask() {
 		$this->ensure_enabled();
-		$this->check_nonce();
+		$this->check_nonce( check_ajax_referer( self::NONCE, 'nonce', false ) );
 
 		/**
 		 * Filter the question rate limit (questions per window, per IP).
@@ -548,8 +553,8 @@ class Track_Orders_For_Woocommerce_Wismo {
 			$this->error( 'rate_limited', __( 'Too many questions. Please wait a few minutes and try again.', 'track-orders-for-woocommerce' ), 429, $this->support_fallback() );
 		}
 
-		$token    = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- check_nonce().
-		$question = isset( $_POST['question'] ) ? sanitize_textarea_field( wp_unslash( $_POST['question'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- check_nonce().
+		$token    = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
+		$question = isset( $_POST['question'] ) ? sanitize_textarea_field( wp_unslash( $_POST['question'] ) ) : '';
 		$question = function_exists( 'mb_substr' ) ? mb_substr( $question, 0, 500 ) : substr( $question, 0, 500 );
 
 		$order_id = $this->validate_token( $token );
@@ -602,9 +607,11 @@ class Track_Orders_For_Woocommerce_Wismo {
 	 * Verify the AJAX nonce or die with JSON.
 	 *
 	 * @since 1.3.0
+	 *
+	 * @param bool|int $nonce_valid Result of check_ajax_referer( self::NONCE, 'nonce', false ), run by the caller.
 	 */
-	private function check_nonce() {
-		if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
+	private function check_nonce( $nonce_valid ) {
+		if ( ! $nonce_valid ) {
 			$this->error( 'bad_nonce', __( 'Your session has expired. Please reload the page.', 'track-orders-for-woocommerce' ), 403 );
 		}
 	}

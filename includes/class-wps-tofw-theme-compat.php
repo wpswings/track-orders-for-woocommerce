@@ -82,7 +82,7 @@ class Wps_Tofw_Theme_Compat {
 		<?php wp_body_open(); ?>
 <div class="wp-site-blocks">
 		<?php
-		echo $header_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks.
+		echo wp_kses( $header_html, self::allowed_html() );
 		?>
 <div class="wp-block-group wps-tofw-block-theme-main has-global-padding is-layout-constrained">
 		<?php
@@ -104,7 +104,7 @@ class Wps_Tofw_Theme_Compat {
 		}
 		self::$open = false;
 		echo '</div>';
-		echo self::$footer_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks.
+		echo wp_kses( self::$footer_html, self::allowed_html() );
 		echo '</div>';
 		wp_footer();
 		echo '</body></html>';
@@ -120,6 +120,147 @@ class Wps_Tofw_Theme_Compat {
 	private static function render_template_part( $slug ) {
 		$slug = sanitize_key( $slug );
 		return (string) do_blocks( '<!-- wp:template-part {"slug":"' . $slug . '","tagName":"' . $slug . '"} /-->' );
+	}
+
+	/**
+	 * HTML allowed in the theme's header and footer template parts.
+	 *
+	 * The post content tags plus what blocks such as Navigation, Search and Site Logo print
+	 * (inline SVG icons, the search form, responsive image attributes).
+	 *
+	 * @return array
+	 */
+	public static function allowed_html() {
+		$allowed = wp_kses_allowed_html( 'post' );
+
+		$svg_presentation = array(
+			'fill'            => true,
+			'fill-rule'       => true,
+			'clip-rule'       => true,
+			'stroke'          => true,
+			'stroke-width'    => true,
+			'stroke-linecap'  => true,
+			'stroke-linejoin' => true,
+			'transform'       => true,
+			'opacity'         => true,
+			'class'           => true,
+			'style'           => true,
+		);
+		$extra            = array(
+			'svg'      => array_merge(
+				$svg_presentation,
+				array(
+					'xmlns'               => true,
+					'viewbox'             => true,
+					'width'               => true,
+					'height'              => true,
+					'aria-hidden'         => true,
+					'aria-label'          => true,
+					'focusable'           => true,
+					'role'                => true,
+					'preserveaspectratio' => true,
+				)
+			),
+			'g'        => $svg_presentation,
+			'path'     => array_merge( $svg_presentation, array( 'd' => true ) ),
+			'circle'   => array_merge(
+				$svg_presentation,
+				array(
+					'cx' => true,
+					'cy' => true,
+					'r'  => true,
+				)
+			),
+			'ellipse'  => array_merge(
+				$svg_presentation,
+				array(
+					'cx' => true,
+					'cy' => true,
+					'rx' => true,
+					'ry' => true,
+				)
+			),
+			'rect'     => array_merge(
+				$svg_presentation,
+				array(
+					'x'      => true,
+					'y'      => true,
+					'width'  => true,
+					'height' => true,
+					'rx'     => true,
+					'ry'     => true,
+				)
+			),
+			'line'     => array_merge(
+				$svg_presentation,
+				array(
+					'x1' => true,
+					'y1' => true,
+					'x2' => true,
+					'y2' => true,
+				)
+			),
+			'polyline' => array_merge( $svg_presentation, array( 'points' => true ) ),
+			'polygon'  => array_merge( $svg_presentation, array( 'points' => true ) ),
+			'form'     => array(
+				'action'     => true,
+				'method'     => true,
+				'role'       => true,
+				'novalidate' => true,
+				'target'     => true,
+			),
+			'input'    => array(
+				'type'         => true,
+				'name'         => true,
+				'value'        => true,
+				'placeholder'  => true,
+				'required'     => true,
+				'autocomplete' => true,
+				'size'         => true,
+				'checked'      => true,
+				'disabled'     => true,
+				'readonly'     => true,
+				'aria-label'   => true,
+			),
+			'button'   => array(
+				'type'          => true,
+				'name'          => true,
+				'value'         => true,
+				'disabled'      => true,
+				'aria-haspopup' => true,
+				'aria-pressed'  => true,
+				'aria-modal'    => true,
+			),
+			'label'    => array( 'for' => true ),
+			'select'   => array(
+				'name'     => true,
+				'required' => true,
+				'multiple' => true,
+			),
+			'option'   => array(
+				'value'    => true,
+				'selected' => true,
+			),
+			'img'      => array(
+				'srcset'        => true,
+				'sizes'         => true,
+				'loading'       => true,
+				'decoding'      => true,
+				'fetchpriority' => true,
+			),
+		);
+
+		foreach ( $extra as $tag => $attributes ) {
+			$allowed[ $tag ] = array_merge( isset( $allowed[ $tag ] ) ? (array) $allowed[ $tag ] : array(), _wp_add_global_attributes( $attributes ) );
+		}
+
+		/**
+		 * Filter the HTML allowed in the block theme header and footer of the track order pages.
+		 *
+		 * @since 1.2.9
+		 * @param array $allowed Allowed tags and attributes, as for wp_kses().
+		 */
+		return (array) apply_filters( 'wps_tofw_block_theme_allowed_html', $allowed );
 	}
 
 	/**
