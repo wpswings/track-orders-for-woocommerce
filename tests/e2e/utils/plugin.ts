@@ -25,10 +25,23 @@ export const DEFAULT_PLUGIN_OPTIONS: Record< string, unknown > = {
 	wps_msp_onboarding_data_sent: 'sent',
 };
 
-/** Activate plugins (idempotent; already active plugins are skipped). */
+/**
+ * Activate plugins (idempotent; already active plugins are skipped).
+ *
+ * WP-CLI runs `plugin activate` in a faked admin request. Right after WooCommerce
+ * is activated, its onboarding wizard redirects (and exits) on `admin_init`
+ * while `_wc_activation_redirect` is set, so the next `wp plugin activate`
+ * stops before activating anything and still exits 0. Clear that transient
+ * after each activation and check every plugin really is active.
+ */
 export function activatePlugins( ...slugs: string[] ): void {
 	for ( const slug of slugs ) {
 		wpCli( [ 'plugin', 'activate', slug ] );
+		wpEval( "delete_transient( '_wc_activation_redirect' );" );
+	}
+	for ( const slug of slugs ) {
+		// Exits 1 (so wpCli throws) when the plugin is not active.
+		wpCli( [ 'plugin', 'is-active', slug ] );
 	}
 }
 

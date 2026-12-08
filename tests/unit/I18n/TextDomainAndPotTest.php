@@ -439,7 +439,7 @@ class TextDomainAndPotTest extends TestCase {
 		$block = json_decode( (string) file_get_contents( TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'includes/blocks/track-order/block.json' ), true );
 		$this->assertSame( self::DOMAIN, $block['textdomain'], 'block.json textdomain drives script translations' );
 
-		$asset = require TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'includes/blocks/track-order/index.asset.php';
+		$asset = require TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'includes/blocks/track-order/index-asset.php';
 		$this->assertContains( 'wp-i18n', $asset['dependencies'] );
 	}
 

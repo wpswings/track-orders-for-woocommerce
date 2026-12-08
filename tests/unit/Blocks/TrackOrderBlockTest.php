@@ -95,7 +95,17 @@ class TrackOrderBlockTest extends TestCase {
 	 * The block is registered from its block.json folder with a server render callback.
 	 */
 	public function test_registers_block_from_metadata_with_render_callback() {
-		$blocks = $this->blocks;
+		$blocks     = $this->blocks;
+		$registered = array();
+		Functions\expect( 'wp_register_script' )
+			->once()
+			->andReturnUsing(
+				static function ( $handle, $src, $deps, $ver, $in_footer ) use ( &$registered ) {
+					$registered = compact( 'handle', 'src', 'deps', 'ver', 'in_footer' );
+					return true;
+				}
+			);
+		Functions\expect( 'wp_set_script_translations' )->once()->with( 'wps-tofw-track-order-block-editor', 'track-orders-for-woocommerce', \Mockery::type( 'string' ) );
 		Functions\expect( 'register_block_type' )
 			->once()
 			->andReturnUsing(
@@ -109,6 +119,14 @@ class TrackOrderBlockTest extends TestCase {
 			);
 
 		$this->blocks->wps_tofw_register_blocks();
+
+		// The editor script named in block.json is registered first, with the deps of index-asset.php.
+		$asset = require TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . self::BLOCK_DIR . '/index-asset.php';
+		$this->assertSame( 'wps-tofw-track-order-block-editor', $registered['handle'] );
+		$this->assertSame( TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL . self::BLOCK_DIR . '/index.js', $registered['src'] );
+		$this->assertSame( $asset['dependencies'], $registered['deps'] );
+		$this->assertSame( $asset['version'], $registered['ver'] );
+		$this->assertTrue( $registered['in_footer'] );
 	}
 
 	/**
@@ -146,7 +164,7 @@ class TrackOrderBlockTest extends TestCase {
 		$this->assertFalse( $json['supports']['html'], 'HTML editing must be off for a dynamic block' );
 		$this->assertArrayNotHasKey( 'render', $json, 'Rendering is done by the PHP render_callback' );
 
-		$this->assertSame( 'file:./index.js', $json['editorScript'] );
+		$this->assertSame( 'wps-tofw-track-order-block-editor', $json['editorScript'] );
 		$this->assertFileExists( TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . self::BLOCK_DIR . '/index.js' );
 	}
 
@@ -154,7 +172,7 @@ class TrackOrderBlockTest extends TestCase {
 	 * The editor script asset file lists the wp-* globals the script uses (no build step).
 	 */
 	public function test_editor_script_asset_dependencies() {
-		$asset = require TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . self::BLOCK_DIR . '/index.asset.php';
+		$asset = require TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . self::BLOCK_DIR . '/index-asset.php';
 
 		$this->assertIsArray( $asset );
 		foreach ( array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render', 'wp-i18n' ) as $dep ) {

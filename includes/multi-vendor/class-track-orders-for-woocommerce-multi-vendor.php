@@ -420,7 +420,7 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 			<h3 class="wps-tofw-vt-title"><?php esc_html_e( 'Shipment Tracking', 'track-orders-for-woocommerce' ); ?></h3>
 			<div class="wps-tofw-vt-notice" role="status" aria-live="polite"></div>
 			<div class="wps-tofw-vt-inner">
-				<?php echo $this->get_vendor_form_inner_html( $integration, $order, $vendor_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while building. ?>
+				<?php $this->render_vendor_form_inner( $integration, $order, $vendor_id ); ?>
 			</div>
 		</div>
 		<?php
@@ -436,20 +436,33 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 	 * @return string
 	 */
 	public function get_vendor_form_inner_html( $integration, $order, $vendor_id ) {
+		ob_start();
+		$this->render_vendor_form_inner( $integration, $order, $vendor_id );
+		return ob_get_clean();
+	}
+
+	/**
+	 * Print the inner HTML of the vendor box: existing shipments and the add form.
+	 *
+	 * @since 1.2.9
+	 * @param Track_Orders_For_Woocommerce_Vendor_Integration $integration Integration.
+	 * @param WC_Order                                        $order       Storage order.
+	 * @param int                                             $vendor_id   Vendor id.
+	 * @return void
+	 */
+	public function render_vendor_form_inner( $integration, $order, $vendor_id ) {
 		$items     = $this->get_vendor_item_quantities( $integration, $order, $vendor_id );
 		$shipments = $this->get_vendor_shipments( $order, $vendor_id );
 		$carriers  = $this->get_carriers();
 		$remaining = array_sum( wp_list_pluck( $items, 'remaining' ) );
 
-		ob_start();
-
 		if ( ! empty( $shipments ) ) {
-			echo $this->get_shipments_table_html( $order, $shipments, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while building.
+			$this->render_shipments_table( $order, $shipments, true );
 		}
 
 		if ( $remaining <= 0 ) {
 			echo '<p class="wps-tofw-vt-all-shipped">' . esc_html__( 'All items of this order have been shipped.', 'track-orders-for-woocommerce' ) . '</p>';
-			return ob_get_clean();
+			return;
 		}
 		?>
 		<div class="wps-tofw-vt-form">
@@ -511,7 +524,6 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 			</p>
 		</div>
 		<?php
-		return ob_get_clean();
 	}
 
 	/**
@@ -525,6 +537,20 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 	 */
 	public function get_shipments_table_html( $order, $shipments, $editable = false ) {
 		ob_start();
+		$this->render_shipments_table( $order, $shipments, $editable );
+		return ob_get_clean();
+	}
+
+	/**
+	 * Print the shipments table.
+	 *
+	 * @since 1.2.9
+	 * @param WC_Order $order     Storage order.
+	 * @param array[]  $shipments Shipments.
+	 * @param bool     $editable  Whether to show delete buttons (vendor view).
+	 * @return void
+	 */
+	public function render_shipments_table( $order, $shipments, $editable = false ) {
 		?>
 		<table class="wps-tofw-vt-shipments">
 			<thead>
@@ -568,20 +594,19 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 			</tbody>
 		</table>
 		<?php
-		return ob_get_clean();
 	}
 
 	/**
 	 * Resolve the integration, order and vendor of an AJAX request, or die.
 	 *
+	 * The caller verifies the nonce (check_ajax_referer()) before reading the request.
+	 *
 	 * @since 1.3.0
+	 * @param string $key      Marketplace key from the request.
+	 * @param int    $order_id Order id from the request.
 	 * @return array( integration, order, vendor_id ).
 	 */
-	protected function get_ajax_context() {
-		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
-
-		$key         = isset( $_POST['marketplace'] ) ? sanitize_key( wp_unslash( $_POST['marketplace'] ) ) : '';
-		$order_id    = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+	protected function get_ajax_context( $key, $order_id ) {
 		$integration = $this->get_integration( $key );
 		$order       = $order_id ? wc_get_order( $order_id ) : false;
 
@@ -604,10 +629,12 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 	 * @return void
 	 */
 	public function wps_tofw_save_vendor_shipment() {
-		list( $integration, $order, $vendor_id ) = $this->get_ajax_context();
+		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
+		$marketplace = isset( $_POST['marketplace'] ) ? sanitize_key( wp_unslash( $_POST['marketplace'] ) ) : '';
+		$order_id    = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
 
-		// Nonce verified in get_ajax_context().
-		// phpcs:disable WordPress.Security.NonceVerification.Missing
+		list( $integration, $order, $vendor_id ) = $this->get_ajax_context( $marketplace, $order_id );
+
 		$carriers        = $this->get_carriers();
 		$carrier         = isset( $_POST['carrier'] ) ? sanitize_key( wp_unslash( $_POST['carrier'] ) ) : '';
 		$tracking_number = isset( $_POST['tracking_number'] ) ? sanitize_text_field( wp_unslash( $_POST['tracking_number'] ) ) : '';
@@ -615,7 +642,6 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 		$custom_name     = isset( $_POST['carrier_name'] ) ? sanitize_text_field( wp_unslash( $_POST['carrier_name'] ) ) : '';
 		$custom_url      = isset( $_POST['tracking_url'] ) ? esc_url_raw( wp_unslash( $_POST['tracking_url'] ) ) : '';
 		$posted_items    = isset( $_POST['items'] ) && is_array( $_POST['items'] ) ? map_deep( wp_unslash( $_POST['items'] ), 'absint' ) : array();
-		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		if ( ! isset( $carriers[ $carrier ] ) ) {
 			wp_send_json_error( array( 'message' => __( 'Please choose a carrier.', 'track-orders-for-woocommerce' ) ), 400 );
@@ -712,9 +738,12 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 	 * @return void
 	 */
 	public function wps_tofw_delete_vendor_shipment() {
-		list( $integration, $order, $vendor_id ) = $this->get_ajax_context();
+		check_ajax_referer( self::NONCE_ACTION, 'nonce' );
+		$marketplace = isset( $_POST['marketplace'] ) ? sanitize_key( wp_unslash( $_POST['marketplace'] ) ) : '';
+		$order_id    = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in get_ajax_context().
+		list( $integration, $order, $vendor_id ) = $this->get_ajax_context( $marketplace, $order_id );
+
 		$shipment_id = isset( $_POST['shipment_id'] ) ? sanitize_text_field( wp_unslash( $_POST['shipment_id'] ) ) : '';
 		$shipments   = $this->get_vendor_shipments( $order, $vendor_id );
 
@@ -975,7 +1004,7 @@ class Track_Orders_For_Woocommerce_Multi_Vendor {
 				<div class="wps-tofw-vt-group">
 					<h3 class="wps-tofw-vt-store"><?php echo esc_html( $group['store_name'] ); ?></h3>
 					<?php if ( ! empty( $group['shipments'] ) ) : ?>
-						<?php echo $this->get_shipments_table_html( $group['order'], $group['shipments'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped while building. ?>
+						<?php $this->render_shipments_table( $group['order'], $group['shipments'] ); ?>
 					<?php endif; ?>
 					<?php
 					$pending = array();
