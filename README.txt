@@ -1,8 +1,8 @@
-=== Track Orders for WooCommerce – Multi Carrier WooCommerce Shipping === 
+=== Track Orders for WooCommerce – Order Tracking & Shipment Tracking ===
 
 Contributors: wpswings
 Donate link: https://wpswings.com/
-Tags: woocommerce shipping, track orders, shipping, shipment tracking, order tracking
+Tags: order tracking, shipment tracking, track order, woocommerce order tracking, tracking number
 Requires at least: 6.7.0
 Tested up to: 7.2
 WC requires at least: 6.5.0
@@ -12,43 +12,39 @@ Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Track Orders for WooCommerce –  WooCommerce Shipping Plugin with delivery notifications, tracking templates, and live updates.
+Order & shipment tracking for WooCommerce: tracking numbers, 1000+ carriers, branded tracking page, email/WhatsApp alerts & partial shipments.
 
 == Description ==
 
-📦 Automate your Multi Carrier  [**WooCommerce Shipping**](https://wpswings.com/product/track-orders-for-woocommerce-pro/?utm_source=wpswings-ot-pro&utm_medium=ot-org-page&utm_campaign=ot-pro). Using this extension, you can enable customers to monitor the delivery process. They can track the shipment from order placement to doorstep delivery. 
+📦 Cut "where is my order?" (WISMO) support tickets and win repeat sales with [**WooCommerce order tracking**](https://wpswings.com/product/track-orders-for-woocommerce-pro/?utm_source=wpswings-ot-pro&utm_medium=ot-org-page&utm_campaign=ot-pro) that keeps customers informed and shows upsell offers on your tracking page. Add **shipment tracking** with tracking numbers and carrier links so customers can follow their parcel from order placement to doorstep delivery.
 
-It lets you optimize the custom WooCommerce shipping module to make waiting less boring for your customers. On top of that, you can tailor the tracking stages to your shipping process.
+It turns the wait after checkout into a branded order tracking experience for your customers. On top of that, you can tailor the tracking stages to your shipping process.
 
-Keep your customers updated with real-time tracking and grab their attention while they wait. Incorporate stages into the shipping journey that align with your fulfillment process to provide customers with a comprehensive order tracking and woocommerce shipping experience.
+Keep your customers updated with real-time tracking and grab their attention while they wait. Incorporate stages into the shipping journey that align with your fulfillment process to provide customers with a complete order tracking and shipment tracking experience.
 
 [**Track Orders for WooCommerce Demo**](https://demo.wpswings.com/track-orders-for-woocommerce-pro/?utm_source=ot-org-page&utm_medium=referral&utm_campaign=ot-demo) | [**Track Orders Documentation**](https://docs.wpswings.com/track-orders-for-woocommerce/?utm_source=ot-org-page&utm_medium=referral&utm_campaign=ot-doc-free) | [**Contact Us**](https://wpswings.com/contact-us/?utm_source=ot-org-page&utm_medium=referral&utm_campaign=contact-us) 
 
 [youtube https://youtu.be/tQ5tJTjDJTE?si=DeSToONHRf_Ts1Ab?rel=0]
 
-=== Why Choose Our WooCommerce Shipping Plugin? ===
+=== Why Choose Our WooCommerce Order Tracking Plugin? ===
 
-> You can automate Multi Carrier WooCommerce Shipping with delivery notifications, tracking templates, and live updates.
-
-=== WITH OUR WOOCOMMERCE SHIPPING PLUGIN YOU CAN: ===
-
-* Simplify your order processing with partial shipment tracking
-* Multi-Carrier Tracking On the Same Page with live updates
-* Track Orders with multiple tracking templates.
-* Quick order tracker button for customers 
-* Show the icon for order status in the order table
-* Track your orders using the unique order ID only
-* Third-party 3PL Shipment Tracking.
-* Enable Live Map Package Tracking Using Google Map
-* Let customers & guests export orders in a CSV file
-* Email notifications for order status in WooCommerce
-* Show additional order details with tracking
-* Create and use unlimited custom order status.
-* Share Tracking URL on WhatsApp. 
-* Create Custom Email Templates with Template Builder
+> Automate WooCommerce order tracking and shipment tracking with delivery notifications, tracking templates, and live updates.
 
 
-=== ⭐ KEY FEATURES OF WOOCOMMERCE SHIPPING PLUGIN: ===
+=== ⭐ KEY FEATURES OF THE ORDER TRACKING PLUGIN ===
+
+**New in 1.2.9:**
+
+* "Track Order" Gutenberg block to add the order tracking form to any page or post
+* Compatible with WooCommerce HPOS (High-Performance Order Storage) and the Cart & Checkout blocks
+* Bulk tracking import from a CSV file (preview, background import and error report) and a tracking REST API to add or read an order's tracking
+* Automatic tracking import from shipping apps: ShipStation, Shippo, Sendcloud, WooCommerce Shipping, WooCommerce Shipment Tracking, Printful and Printify
+* Automatic carrier status sync (In transit, Out for delivery, Delivered, Exception) via 17TRACK and FedEx, with optional auto-complete on delivery
+* Estimated delivery date on the product page, cart, checkout, emails, order details and tracking page
+* Multi-vendor shipment tracking for Dokan, WCFM and WC Vendors marketplaces
+* "Where is my order?" order assistant chat with optional AI answers
+* Delivery alerts for late or exception shipments and a Shipping Analytics report
+* "Return / Exchange" button on the tracking page (with RMA – Return, Refund and Exchange by WP Swings)
 
 
 ####1) Email Delay Notification:
@@ -70,7 +66,7 @@ Order tracker for WooCommerce allows you to create and **use custom order status
 With Google Maps feature allows customers to track their orders in **real-time using Google Maps API** integration. You have to provide the Google Maps API key, the order production house address, and the lessons of the order transit locations. Once enabled, customers can view the progress of their order on a Google Maps map.
 
 #### 7) Third-party Shipment Tracking (FedEx):
-Through the **integration with FedEx's shipment tracking** system, the WooCommerce shipping plugin allows customers to track their packages using the provided tracking code.
+Through the **integration with FedEx's shipment tracking** system, the order tracking plugin allows customers to track their packages using the provided tracking code.
 
 #### 8) Replace Order Status Text With Icons:
 You can replace the **order status text with relevant icons** in the order details table, allowing customers to grasp their orders' status at a glance. By utilizing icons that are associated with each specific order status, such as a checkmark for "completed" or a clock for "processing," the visual representation becomes more compelling and user-friendly. 
@@ -87,8 +83,8 @@ With the WooCommerce order tracker, logged-in users and guest users can **export
 #### 12) Order Information:
 Show **customers information** crucial to the order fulfillment process, such as the delivery partner, estimated delivery date, and tracking code. Including the delivery partner's name.
 
-#### 13) Create WooCommerce Order Tracking Shortcode on the tracking Page:
-By utilizing the page short code, you can add an Order Tracking page anywhere on your WooCommerce store. Use the **form shortcode to implement a Track Order Form** anywhere on your site.
+#### 13) Order Tracking Shortcodes:
+Use the free **multi-carrier tracking form shortcode** `[WPS_MUTIPLE_CARRIER_TRACKING_FORM]` to let customers track a parcel by tracking number anywhere on your site. With Pro, add the order tracking page and **Track Order Form** shortcodes anywhere on your WooCommerce store.
 
 #### 14) Order API: 
 With the latest update our track orders for WooCommerce plugin includes a powerful Order API that helps you easily connect your store with third-party applications. With this API, you can fetch paginated orders with status labels, view details of a specific order, create new orders, and access all available order statuses. 
@@ -104,45 +100,60 @@ For example, if you have a mobile app, you can use the API to display a customer
 
 
 
-=== 🤝 TRACK ORDERS FOR WOOCOMMERCE COMPATIBILITIES ===
+=== Works with ===
 
-Compatible with various themes and plugins that are suitable for any kind of WordPress project.
+* **WooCommerce HPOS (High-Performance Order Storage)** – declared compatible.
+* **WooCommerce Cart and Checkout Blocks** – declared compatible.
+* **[Upsell Funnel Builder for WooCommerce](https://wpswings.com/product/upsell-order-bump-offer-for-woocommerce-pro/?utm_source=ot-org-page&utm_medium=referral&utm_campaign=upsell-order-bump-pro)** – show upsell offers on the order tracking page (enable "Upsell Tracking Page" while that plugin is active).
+* **[RMA – Return, Refund and Exchange](https://wordpress.org/plugins/woo-refund-and-exchange-lite/)** by WP Swings – tracking pages and the Order API read the order statuses registered in WooCommerce, so statuses added by other plugins are listed.
+* **Shipping carriers** – FedEx (Free), TrackingMore multi-carrier live tracking (Free, your own TrackingMore API key), 17TRACK automatic carrier status sync (Free, your own 17TRACK API key, 50 lookups a month; unlimited with Pro), and DHL, USPS, Canada Post and the 17TRACK tracking widget (Pro).
+* **Shipping apps** – tracking numbers are imported automatically from ShipStation, Shippo, Sendcloud, WooCommerce Shipping, WooCommerce Shipment Tracking, Printful and Printify.
+* **Multi-vendor marketplaces** – Dokan, WCFM and WC Vendors: vendors add tracking for their own items and customers see one tracking entry per vendor.
+* **Shipping and label plugins** – tracking numbers created by any shipping or label plugin can be added to the order's tracking meta box (carrier + tracking number) and are shown on the tracking page and in emails.
+* **Google Maps**, **Twilio** (SMS, Pro), **WhatsApp** (share tracking link) and the **Elementor** widget (Pro).
+* **[Coefficient](https://coefficient.io/)** – pull Order API data into spreadsheets.
 
-* Compatibility with [**Coefficient**](https://coefficient.io/) to display your API data in a clear, tabular format.
-* [**Upsell Funnel Builder**](https://wpswings.com/product/upsell-order-bump-offer-for-woocommerce-pro/?utm_source=ot-org-page&utm_medium=referral&utm_campaign=upsell-order-bump-pro) – Display upsell offers on the order tracking page. 
-* [**RMA – Return, Refund and Exchange**](https://wordpress.org/plugins/woo-refund-and-exchange-lite/) – With this compatibility, you can now track the status of return, exchange, and refunded orders via the track orders plugin.
-* [**Visual Composer**](https://visualcomposer.com/) – Free WordPress Website Builder
-* [**Elementor**](https://elementor.com/) – Create, Design, and Host your Website
-* [**WC Vendors**](https://www.wcvendors.com/themes/) – A Modern WordPress Theme
-* [**DIVI Theme**](https://www.elegantthemes.com/gallery/divi/) – The Ultimate WordPress Theme
-* [**Event Ticket Manager For WooCommerce**](https://wordpress.org/plugins/event-tickets-manager-for-woocommerce/) & [**Event Ticket Manager For WooCommerce Pro**](https://wpswings.com/product/membership-for-woocommerce-pro/?utm_source=ot-org-page&utm_medium=referral&utm_campaign=events-pro) – Events and Bookings Calendar, Registration, Event Check-in Using Emails, Edit Your Ticket Content by WP Swings 
-* [**PDF Generator For WordPress**](https://wordpress.org/plugins/pdf-generator-for-wp/) – Generate Invoice via PDF Plugin, embed the tracking button for users easily track their orders directly from the invoice.
+=== Free vs Pro ===
 
-=== 🏆 WHAT PREMIUM VERSION OF WOOCOMMERCE SHIPMENT TRACKER OFFERS ===
+Pro is an add-on: it includes everything in Free and adds the features marked "–" in the Free column.
 
-**1. Send Text Message Notifications:** Our Pro plugin lets you send order-tracking updates to customers via text messages using Twilio’s API integration
+| Feature | Free | Pro |
+|---|:---:|:---:|
+| Order tracking for logged-in users (My Account) | ✓ | ✓ |
+| Guest tracking form (order ID + email, or order ID only) | ✓ | ✓ |
+| "Track Order" block | ✓ | ✓ |
+| Partial shipment tracking | ✓ | ✓ |
+| Three tracking templates | ✓ | ✓ |
+| Custom order statuses and status icons | ✓ | ✓ |
+| Order delay notification emails | ✓ | ✓ |
+| Email notifications on order status change (four templates) | ✓ | ✓ |
+| Google Maps package tracking | ✓ | ✓ |
+| Share tracking link on WhatsApp | ✓ | ✓ |
+| Order export as CSV (logged-in and guests) | ✓ | ✓ |
+| Order API (REST) and tracking REST API | ✓ | ✓ |
+| Bulk tracking import from CSV | ✓ | ✓ |
+| Automatic tracking import from shipping apps | ✓ | ✓ |
+| Multi-carrier live tracking by tracking number (1000+ carriers via TrackingMore, your own API key) with the multi-carrier tracking form shortcode | ✓ | ✓ |
+| FedEx tracking API | ✓ | ✓ |
+| Automatic carrier status sync via 17TRACK and FedEx (Free: 50 lookups a month, Pro: unlimited) | ✓ | ✓ |
+| Estimated delivery date | ✓ | ✓ |
+| Multi-vendor tracking (Dokan, WCFM, WC Vendors) | ✓ | ✓ |
+| "Where is my order?" order assistant (optional AI answers) | ✓ | ✓ |
+| Delivery alerts and shipping analytics | ✓ | ✓ |
+| Return / Exchange button (RMA plugin) | ✓ | ✓ |
+| Five additional tracking templates | – | ✓ |
+| Custom email editor with live preview | – | ✓ |
+| DHL, USPS and Canada Post tracking APIs | – | ✓ |
+| 17TRACK tracking widget on the tracking page | – | ✓ |
+| Custom carrier tracking links | – | ✓ |
+| SMS notifications (Twilio) | – | ✓ |
+| Payment reminder emails with pay link | – | ✓ |
+| QR code redirect to tracking page | – | ✓ |
+| "Track Your Order" popup | – | ✓ |
+| Tracking page and order tracking form shortcodes | – | ✓ |
+| Custom CSS and JavaScript | – | ✓ |
+| Elementor widget | – | ✓ |
 
-**2. Payment Reminders Orders:** Automatically send payment reminders with the Pro plugin to boost conversions. These emails include payment links for pending transactions.
-
-**3. Custom JS and CSS:** Use the global settings to define wrapper classes for your theme, and easily customize the design. With custom CSS and JavaScript, you can adjust the page's look and feel.
-
-**4. Third-Party Shipment Tracking:** Our Pro plugin integrates with trusted shipment tracking systems like FedEx, USPS, and Canada Post. 
-
-**5. Redirect to Tracking Page With QR Code:** WP Swings Shipment tracking plugin lets you include a QR code in order emails, redirecting customers to the tracking page.
-
-**6. Track Your Order Popup:** Set up a "Track Your Order" popup to make order tracking simple and quick for your customers.
-
-**7. DHL Shipping Integration:** With the tracking API, let your customers track their orders easily, no need to visit the carrier’s website. 
-
-**8. Carriers Supported 1000+:** WooCommerce Shipment Tracking plugin now supports over 1000+ carriers, like DHL, UPS, FedEx, and many more
-
-**9. Custom Email Template Builder:** Create custom email templates with a simple drag-and-drop builder. Select and organize elements like headers, footers, and custom HTML to match your style.
-
-
-
-=== Take Advantage of the Exclusive Features of the Track Orders For WooCommerce Pro Plugin ===
-
-This Pro enables the addition of multiple shipping services, customization of the tracking process to match specific business needs, and the sending of email reminders with payment links for pending orders, it offers features like tracking templates for engaging customers, shortcodes for creating custom tracking pages and forms, and a Track Your Order popup box for convenient order monitoring within the My Account section.
 
 >**Note**: Get [**Track Orders For WooCommerce Pro**](https://wpswings.com/product/track-orders-for-woocommerce-pro/?utm_source=ot-org-page&utm_medium=referral&utm_campaign=ot-pro)
 
@@ -246,7 +257,25 @@ List Couriers
 * Terms: https://legal.hubspot.com/terms-of-service
 * Privacy: https://legal.hubspot.com/privacy-policy
 
-=== Installation ===
+**8. 17TRACK (Carrier Status Sync)**
+
+* Purpose: Fetch the latest carrier status and scan events of an order's shipment so the order and tracking page show "In transit", "Delivered", "Exception" and so on.
+* Data Sent: the shipment's tracking number, the 17TRACK carrier code when the carrier is known (otherwise 17TRACK detects the carrier), and your 17TRACK API key in the request header (17token). No customer name, email, address or order details are sent.
+* Trigger: Only when "Enable Automatic Carrier Status Sync" is turned on and a 17TRACK API key is saved (Carrier Status Sync tab). Runs in the background (Action Scheduler) at the interval you choose (every 1 to 24 hours) for orders with a tracking number, and when an admin clicks "Run Sync Now" or "Sync status now" on an order. Used for every carrier except FedEx (which uses your FedEx credentials) and as a fallback when FedEx fails. A tracking number that 17TRACK does not know yet is registered once (this uses your 17TRACK quota).
+* Endpoints: https://api.17track.net/track/v2.2/gettrackinfo and https://api.17track.net/track/v2.2/register
+* Terms: https://www.17track.net/en/about/licensing
+* Privacy: https://www.17track.net/en/about/privacy
+
+**9. OpenAI (or another OpenAI-compatible AI service) – Order Assistant AI answers**
+
+* Purpose: Optionally word the order assistant's (chat assistant's) reply with an AI model. Without it, the assistant answers from the order data itself and nothing is sent.
+* Data Sent: the customer's question and a short summary of the one order the customer has already verified: order number, status and status date, order and completion dates, item names, shipping city and country, carrier, tracking number and tracking link, estimated delivery date, carrier status, and your store's support email/page URL. Your API key is sent as a Bearer token; the model name is sent with the request. The customer's name, email, phone, street address and payment details are not sent.
+* Trigger: Only when "Enable AI (LLM) answers" is turned on in the Order Assistant settings and an API key is saved, each time a customer asks the assistant a question about a verified order. If the call fails, the built-in answer is used.
+* Endpoint: https://api.openai.com/v1/chat/completions by default. The store admin can change this to another OpenAI-compatible chat completions URL; in that case the same data is sent to that service and its own terms and privacy policy apply.
+* Terms: https://openai.com/policies/services-agreement/ and https://openai.com/policies/terms-of-use/
+* Privacy: https://openai.com/policies/privacy-policy/
+
+== Installation ==
 
 = Automatic installation =
 
@@ -277,15 +306,12 @@ The manual installation method involves downloading our Track Orders for WooComm
 
 == Frequently Asked Questions ==
 
-= How to set up shipping for WooCommerce? = 
-To set up WooCommerce shipping:
-
-1. Add a Shipping Zone: Define zones based on regions (countries, states, or zip codes).
-2. Assign Shipping Methods: Attach methods like Flat Rate, Free Shipping, or Local Pickup to each zone.
-3. Edit Shipping Methods: Customize method settings (e.g., costs, availability).
-4. Set Shipping Classes: Organize similar products for specific shipping rates.
-5. Adjust Shipping Calculations: Configure tax options, handling fees, or destination-based shipping.
-6. For detailed guidance, visit the [**Track Orders Documentation**](https://docs.wpswings.com/track-orders-for-woocommerce/?utm_source=ot-org-page&utm_medium=referral&utm_campaign=ot-doc-free)
+= How do I add tracking numbers to orders? =
+* One order: open the order in WooCommerce > Orders and enter the carrier and tracking number in the tracking meta box.
+* Many orders: go to WooCommerce > Track Orders for WooCommerce > Bulk Tracking Import and upload a CSV file (order ID, carrier, tracking number). You get a preview before the import runs in the background.
+* Shipping apps: tracking numbers from ShipStation, Shippo, Sendcloud, WooCommerce Shipping, WooCommerce Shipment Tracking, Printful and Printify are imported automatically.
+* From other systems: use the tracking REST API (`/wp-json/tofw-route/v1/orders/<id>/tracking`) to add or read an order's tracking.
+* For detailed guidance, visit the [**Track Orders Documentation**](https://docs.wpswings.com/track-orders-for-woocommerce/?utm_source=ot-org-page&utm_medium=referral&utm_campaign=ot-doc-free)
 
 = How do I enable the WooCommerce order tracking plugin? = 
 To enable shipment tracking, go to WooCommerce > Track Orders for WooCommerce. In the General Settings section, click on the "Enable Plugin" option.
@@ -308,8 +334,22 @@ To enable third-party tracking APIs in WooCommerce, go to the Shipping Services 
 = How do I customize the appearance of my WooCommerce order tracking pages? = 
 You can customize the appearance of your WooCommerce order tracking pages by going to the Templates section. Here, you can select from three different templates.
 
+= Is it compatible with HPOS and block checkout? =
+Yes. The plugin is compatible with WooCommerce High-Performance Order Storage (HPOS) and with the Cart & Checkout blocks. Tracking details are also shown in the Order Confirmation block, and you can add the "Track Order" block to any page using the block editor.
+
 = How should I allow customers to export their WooCommerce order data? = 
 Firstly, enable the Logged-in User to export orders from the general settings. They can export their order data from my account > orders page. Complete order history will be downloaded in a CSV file.
+
+= How do customers track by tracking number or email? =
+* With an order ID and email: guests open the Guest Track Order page ([your-store-url]/guest-track-order-form/), enter the order ID and the billing email, and click "Track Order". If you enable "Enable Order Tracking Using Order Id Only" in General settings, the email is not required.
+* By tracking number: add the shortcode `[WPS_MUTIPLE_CARRIER_TRACKING_FORM]` to a page, enable "Enable Multi-Carrier Tracking" and enter your TrackingMore API key. Customers enter the tracking number, pick the carrier and see live updates on your site.
+* Logged-in customers use the "Track Order" button on My Account > Orders.
+
+= Is it HPOS compatible? =
+Yes. The plugin declares compatibility with WooCommerce High-Performance Order Storage (custom order tables) and with the Cart and Checkout Blocks.
+
+= Which carriers are supported? =
+Multi-carrier live tracking uses the TrackingMore service, so the carriers available are those TrackingMore supports (1000+); you need your own TrackingMore API key. The free plugin also includes a FedEx tracking integration and automatic carrier status sync through 17TRACK (your own 17TRACK API key, 50 lookups a month). Pro adds DHL, USPS, Canada Post, the 17TRACK tracking widget and unlimited status sync lookups, plus custom carrier tracking links.
 
 == My Question is not listed? ==
 
@@ -320,15 +360,15 @@ Visit [**Community Forums for Track Orders**](https://forums.wpswings.com/topic-
 == Changelog ==
 
 = 1.2.9 – Released on 01 Jan 2027 =
-* New: “Track Order” block and partial shipment links in the Order Confirmation block.
-* New: Bulk tracking import via CSV and tracking REST API.
+* New: "Track Order" Gutenberg block and partial shipment links in the Order Confirmation block.
+* New: Bulk tracking import from CSV and Tracking REST API.
 * New: Automatic carrier status sync via 17TRACK and FedEx.
-* New: Auto-import tracking from ShipStation, Shippo, Sendcloud, WooCommerce Shipping, WooCommerce Shipment Tracking, Printful and Printify.
+* New: Automatic tracking import from shipping apps: ShipStation, Shippo, Sendcloud, WooCommerce Shipping, WooCommerce Shipment Tracking, Printful and Printify.
 * New: Estimated delivery date on product, cart, checkout, emails, order and tracking pages.
 * New: Multi-vendor tracking for Dokan, WCFM and WC Vendors.
-* New: “Where is my order?” assistant with optional AI answers.
+* New: "Where is my order?" order assistant with optional AI answers.
 * New: Late/exception delivery alerts and Shipping Analytics report.
-* New: Return / Exchange button on the tracking page (RMA plugin) and review request notice.
+* New: "Return / Exchange" button on the tracking page (RMA plugin) and review request notice.
 * Security Fix: Added order access and nonce checks on the FedEx tracking page, and a lockout on repeated guest tracking attempts.
 * Fix: Tracking page error for non-existing orders and layout on block themes.
 * Fix: HPOS compatibility, legacy Tracking Info block, PHP warnings and translation strings.
@@ -338,7 +378,7 @@ Visit [**Community Forums for Track Orders**](https://forums.wpswings.com/topic-
 * Security Fix: Every track order template, including "Track order with Google Map", now renders an order only when the visitor owns it or has verified its billing email. The check is applied to the requested order before any template loads. Credit to Mustafa Ahmed / WPScan for the responsible disclosure.
 * New: Compatibility with latest WP(7.1.5) & WC(11.3.1)
 
-= 1.2.7 – Released on 29 September 2026 =
+= 1.2.7 – Released on 05 October 2026 =
 * Security Fix: Hardened the guest order-export request so it requires both the Order Id and the billing email, verified with a constant-time comparison against that single order, instead of matching billing email alone against every order in the store. Credit to Pedro Pinho / WPScan for the responsible disclosure.
 * New: Compatibility with latest WP(7.1.2) & WC(11.1.2)
 
@@ -467,19 +507,7 @@ Visit [**Community Forums for Track Orders**](https://forums.wpswings.com/topic-
 = 1.0.0 – Released on 30 Jan 2024 =
 *  First version
 
-== Upgrade Notice == 
+== Upgrade Notice ==
 
-= 1.2.9 – Released on 01 Jan 2027 =
-* New: “Track Order” block and partial shipment links in the Order Confirmation block.
-* New: Bulk tracking import via CSV and tracking REST API.
-* New: Automatic carrier status sync via 17TRACK and FedEx.
-* New: Auto-import tracking from ShipStation, Shippo, Sendcloud, WooCommerce Shipping, WooCommerce Shipment Tracking, Printful and Printify.
-* New: Estimated delivery date on product, cart, checkout, emails, order and tracking pages.
-* New: Multi-vendor tracking for Dokan, WCFM and WC Vendors.
-* New: “Where is my order?” assistant with optional AI answers.
-* New: Late/exception delivery alerts and Shipping Analytics report.
-* New: Return / Exchange button on the tracking page (RMA plugin) and review request notice.
-* Security Fix: Added order access and nonce checks on the FedEx tracking page, and a lockout on repeated guest tracking attempts.
-* Fix: Tracking page error for non-existing orders and layout on block themes.
-* Fix: HPOS compatibility, legacy Tracking Info block, PHP warnings and translation strings.
-* New: Compatibility with latest WP(7.2) & WC(11.4.2)
+= 1.2.9 =
+New: Track Order block, CSV tracking import, tracking REST API, 17TRACK/FedEx carrier status sync, shipping-app tracking import, estimated delivery, multi-vendor tracking, order assistant, delivery alerts, shipping analytics and Return / Exchange button.
