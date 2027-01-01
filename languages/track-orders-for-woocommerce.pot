@@ -1,17 +1,18 @@
 # Copyright (C) 2026 WPSwings
 # This file is distributed under the GNU General Public License v3.0.
+#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: Track Orders for WooCommerce 1.2.9\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wt-m\n"
+"POT-Creation-Date: 2026-12-08 13:51+0530\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T10:58:13+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"X-Generator: Poedit 3.10\n"
 "X-Domain: track-orders-for-woocommerce\n"
 
 #. Plugin Name of the plugin
@@ -120,8 +121,7 @@ msgstr ""
 
 #: admin/class-track-orders-for-woocommerce-admin.php:249
 #: onboarding/templates/track-orders-for-woocommerce-deactivation-template.php:41
-#: track-orders-for-woocommerce.php:98
-#: track-orders-for-woocommerce.php:104
+#: track-orders-for-woocommerce.php:98 track-orders-for-woocommerce.php:104
 #: track-orders-for-woocommerce.php:442
 msgid "Track Orders For Woocommerce"
 msgstr ""
@@ -3549,8 +3549,7 @@ msgstr ""
 msgid "The order assistant is not available."
 msgstr ""
 
-#: index.php:17
-#: public/index.php:17
+#: index.php:17 public/index.php:17
 msgid "oops looks like nothing is here"
 msgstr ""
 
@@ -3807,10 +3806,8 @@ msgstr ""
 msgid "Order Placed Successfully"
 msgstr ""
 
-#: template/wps-map-new-template.php:156
-#: template/wps-map-new-template.php:187
-#: template/wps-map-new-template.php:192
-#: template/wps-map-new-template.php:219
+#: template/wps-map-new-template.php:156 template/wps-map-new-template.php:187
+#: template/wps-map-new-template.php:192 template/wps-map-new-template.php:219
 #: template/wps-map-new-template.php:223
 msgid " On "
 msgstr ""
@@ -3827,18 +3824,15 @@ msgstr ""
 msgid " -- "
 msgstr ""
 
-#: template/wps-map-new-template.php:273
-#: template/wps-map-new-template.php:342
+#: template/wps-map-new-template.php:273 template/wps-map-new-template.php:342
 msgid "order id : "
 msgstr ""
 
-#: template/wps-map-new-template.php:278
-#: template/wps-map-new-template.php:347
+#: template/wps-map-new-template.php:278 template/wps-map-new-template.php:347
 msgid "seller : "
 msgstr ""
 
-#: template/wps-map-new-template.php:286
-#: template/wps-map-new-template.php:355
+#: template/wps-map-new-template.php:286 template/wps-map-new-template.php:355
 #: template/wps-track-order-myaccount-page-template1.php:1009
 #: template/wps-track-order-myaccount-page-template1.php:1072
 #: template/wps-track-order-myaccount-page-template3.php:342
@@ -3846,8 +3840,7 @@ msgstr ""
 msgid "Placeholder"
 msgstr ""
 
-#: template/wps-map-new-template.php:295
-#: template/wps-map-new-template.php:364
+#: template/wps-map-new-template.php:295 template/wps-map-new-template.php:364
 msgid "Quantity : "
 msgstr ""
 
@@ -4185,8 +4178,7 @@ msgstr ""
 msgid "by "
 msgstr ""
 
-#: track-orders-for-woocommerce.php:202
-#: track-orders-for-woocommerce.php:223
+#: track-orders-for-woocommerce.php:202 track-orders-for-woocommerce.php:223
 msgid "Settings"
 msgstr ""
 
