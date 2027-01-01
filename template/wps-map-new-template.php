@@ -30,6 +30,12 @@ if (true == $allowed) {
 		}
 	}
 
+	// A numeric order id with no matching order: show a friendly message instead of a fatal error.
+	if ( is_numeric( $order_id ) && ! ( wc_get_order( absint( $order_id ) ) instanceof WC_Order ) ) {
+		include TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'template/wps-tofw-order-not-found.php';
+		return;
+	}
+
 	// check order id is valid.
 	$order_obj = new WC_Order($order_id);
 	if (! is_numeric($order_id)) {
@@ -75,7 +81,7 @@ if (true == $allowed) {
 	header('Location: ' . $track_order_url);
 }
 
-get_header('shop');
+Wps_Tofw_Theme_Compat::header( 'shop' );
 
 
 /**
@@ -134,6 +140,11 @@ if ($allowed) {
 	} else {
 		$wps_order_delivery_date = get_post_meta($order_id, 'wps_tofw_estimated_delivery_date', true);
 		$wps_order_delivery_time = get_post_meta($order_id, 'wps_tofw_estimated_delivery_time', true);
+	}
+	// Rules based estimated delivery date fallback when no manual date is set (since 1.3.0).
+	if ( class_exists( 'Track_Orders_For_Woocommerce_Estimated_Delivery' ) ) {
+		// Manual date formatted like emails / product page, or the computed range.
+		$wps_order_delivery_date = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_display_text( $tofw_order, $wps_order_delivery_date );
 	}
 ?>
 	<div class="wps-track-order-main-wrapper">
@@ -431,11 +442,29 @@ if ($allowed) {
 			}
 		}
 	}
+	/** This action is documented in template/wps-track-order-myaccount-page-template1.php */
+	do_action( 'wps_tofw_render_return_button', $order_id );
 	?>
 	<h3><?php esc_html_e('Places Where Your Package Travel', 'track-orders-for-woocommerce'); ?></h3>
 	<div id="map"></div>
 	<div id="directions-panel"></div>
+	<?php
+	/**
+	 * Fires after the order tracking details, e.g. per-vendor shipments.
+	 *
+	 * @since 1.3.0
+	 * @param int $order_id Order id.
+	 */
+	do_action( 'wps_tofw_after_tracking_order_details', absint( $order_id ) );
+	?>
 <?php
+	/**
+	 * Fires after the order tracking details (e.g. carrier status timeline).
+	 *
+	 * @since 1.3.0
+	 * @param int $order_id Order ID.
+	 */
+	do_action( 'wps_tofw_after_tracking_details', isset( $order_id ) ? $order_id : 0 );
 } else {
 	$return_request_not_send = __('Tracking Request can\'t be send. ', 'track-orders-for-woocommerce');
 
@@ -448,5 +477,12 @@ if ($allowed) {
 	echo wp_kses_post($return_request_not_send);
 	echo wp_kses_post($reason);
 }
-get_footer('shop');
+
+/**
+ * Close the content wrapper opened by woocommerce_before_main_content.
+ *
+ * @since 1.2.9
+ */
+do_action('woocommerce_after_main_content');
+Wps_Tofw_Theme_Compat::footer( 'shop' );
 ?>

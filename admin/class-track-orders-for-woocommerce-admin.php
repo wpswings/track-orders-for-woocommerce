@@ -142,6 +142,13 @@ class Track_Orders_For_Woocommerce_Admin {
 					'talk_to_expert_nonce' => wp_create_nonce( 'wps_tofw_talk_to_expert_nonce' ),
 					'talk_to_expert_action' => 'wps_tofw_submit_talk_to_expert',
 					'talk_to_expert_success_fallback' => __( 'Thank you for submitting your request. Our team will contact you soon.', 'track-orders-for-woocommerce' ),
+					'talk_to_expert_submit_label' => __( 'Submit Request', 'track-orders-for-woocommerce' ),
+					'talk_to_expert_loading_label' => __( 'Sending...', 'track-orders-for-woocommerce' ),
+					'media_title' => __( 'Select or Upload Image', 'track-orders-for-woocommerce' ),
+					'media_button' => __( 'Use this image', 'track-orders-for-woocommerce' ),
+					'create_custom_status' => __( 'Create Custom Order Status', 'track-orders-for-woocommerce' ),
+					'settings_saved' => __( 'Settings Saved!', 'track-orders-for-woocommerce' ),
+					'generic_error' => __( 'Something went wrong while submitting the form. Please try again.', 'track-orders-for-woocommerce' ),
 
 				)
 			);
@@ -640,11 +647,31 @@ class Track_Orders_For_Woocommerce_Admin {
 				),
 			),
 			array(
+				'title' => __( 'Show Return / Exchange Button', 'track-orders-for-woocommerce' ),
+				'type'  => 'radio-switch',
+				'id'    => 'wps_tofw_enable_rma_return_button',
+				'description'  => __( 'Show a button on the tracking page for delivered/completed orders that links to the return/exchange request (requires the Return Refund and Exchange for WooCommerce plugin).', 'track-orders-for-woocommerce' ),
+				'value' => get_option( 'wps_tofw_enable_rma_return_button', 'on' ),
+				'class' => 'tofw-radio-switch-class',
+				'options' => array(
+					'yes' => __( 'YES', 'track-orders-for-woocommerce' ),
+					'no' => __( 'NO', 'track-orders-for-woocommerce' ),
+				),
+			),
+			array(
+				'title' => __( 'Return / Exchange Button Label', 'track-orders-for-woocommerce' ),
+				'type'  => 'text',
+				'description'  => __( 'Text shown on the return/exchange button.', 'track-orders-for-woocommerce' ),
+				'id'    => 'wps_tofw_rma_return_button_label',
+				'placeholder' => __( 'Return / Exchange', 'track-orders-for-woocommerce' ),
+				'value' => get_option( 'wps_tofw_rma_return_button_label', __( 'Return / Exchange', 'track-orders-for-woocommerce' ) ),
+			),
+			array(
 				'title' => __( 'Enter Track Order Text Below Order Details', 'track-orders-for-woocommerce' ),
 				'type'  => 'text',
 				'description'  => __( 'Enter Text For Track Order Below Order details in My Account Section.', 'track-orders-for-woocommerce' ),
 				'id'    => 'tofw_enable_track_order_below_text',
-				'placeholder' => 'Text For Track Order',
+				'placeholder' => __( 'Text For Track Order', 'track-orders-for-woocommerce' ),
 				'value' => get_option( 'tofw_enable_track_order_below_text', __( 'Track Order', 'track-orders-for-woocommerce' ) ),
 				'class' => 'tofw-radio-switch-class',
 			),
@@ -653,7 +680,7 @@ class Track_Orders_For_Woocommerce_Admin {
 				'type'  => 'textarea',
 				'description'  => __( 'Enter Note For Track Order Below Order details in My Account Section.', 'track-orders-for-woocommerce' ),
 				'id'    => 'tofw_enable_track_order_below_textarea',
-				'placeholder' => 'Text For Track Order',
+				'placeholder' => __( 'Text For Track Order', 'track-orders-for-woocommerce' ),
 				'value' => get_option( 'tofw_enable_track_order_below_textarea', __( 'Click The Below To Track Your Order', 'track-orders-for-woocommerce' ) ),
 				'class' => 'tofw-radio-switch-class',
 			),
@@ -675,7 +702,7 @@ class Track_Orders_For_Woocommerce_Admin {
 				'type'  => 'text',
 				'description'  => __( 'Enter Text For Track Order as Action on Order details in My Account Section.', 'track-orders-for-woocommerce' ),
 				'id'    => 'tofw_enable_track_order_below_action_text',
-				'placeholder' => 'Text For Order Action',
+				'placeholder' => __( 'Text For Order Action', 'track-orders-for-woocommerce' ),
 				'value' => get_option( 'tofw_enable_track_order_below_action_text', __( 'Track Order', 'track-orders-for-woocommerce' ) ),
 				'class' => 'tofw-radio-switch-class',
 			),
@@ -916,7 +943,7 @@ class Track_Orders_For_Woocommerce_Admin {
 				'id'    => 'wps_tofw_selected_address',
 				'value' => get_option( 'wps_tofw_selected_address' ),
 				'class' => 'tofw-multiselect-class wps-defaut-multiselect',
-				'placeholder' => 'Select Your Hubpoint Addresses',
+				'placeholder' => __( 'Select Your Hubpoint Addresses', 'track-orders-for-woocommerce' ),
 				'options' => get_option( 'wps_tofw_old_addresses' ),
 			),
 		);
@@ -1087,11 +1114,29 @@ class Track_Orders_For_Woocommerce_Admin {
 				apply_filters( 'tofw_track_order_gmap_settings_array', array() );
 			$wps_settings_save_progress = true;
 		}
+		if ( isset( $_POST['wps_tofw_delivery_alerts_settings_save'] ) ) {
+			$wps_msp_gen_flag     = false;
+			$tofw_genaral_settings =
+				// Delivery alerts settings (since 1.3.0).
+				apply_filters( 'tofw_delivery_alerts_settings_array', array() );
+			$wps_settings_save_progress = true;
+		}
 		if ( isset( $_POST['wps_tofw_shipping_services_settings_save'] ) ) {
 			$wps_msp_gen_flag     = false;
 			$tofw_genaral_settings =
 				// desc - filter for trial.
 				apply_filters( 'tofw_shipping_services_settings_array', array() );
+			$wps_settings_save_progress = true;
+		}
+		if ( isset( $_POST['wps_tofw_carrier_sync_settings_save'] ) ) {
+			$wps_msp_gen_flag     = false;
+			$tofw_genaral_settings =
+				/**
+				 * Carrier status sync settings.
+				 *
+				 * @since 1.3.0
+				 */
+				apply_filters( 'tofw_carrier_sync_settings_array', array() );
 			$wps_settings_save_progress = true;
 		}
 		if ( isset( $_POST['wps_tofp_enhance_tracking_save'] ) ) {
@@ -1115,7 +1160,7 @@ class Track_Orders_For_Woocommerce_Admin {
 						if ( isset( $tofw_genaral_setting['id'] ) && '' !== $tofw_genaral_setting['id'] ) {
 							if ( isset( $_POST[ $tofw_genaral_setting['id'] ] ) ) {
 								$tofw_sanitized_value = is_array( $_POST[ $tofw_genaral_setting['id'] ] ) ? map_deep( wp_unslash( $_POST[ $tofw_genaral_setting['id'] ] ), 'sanitize_text_field' ) : sanitize_text_field( wp_unslash( $_POST[ $tofw_genaral_setting['id'] ] ) );
-								if ( 'wps_tofw_google_api_key' === $tofw_genaral_setting['id'] && ! is_array( $tofw_sanitized_value ) ) {
+								if ( in_array( $tofw_genaral_setting['id'], array( 'wps_tofw_google_api_key', 'wps_tofw_carrier_sync_17track_api_key' ), true ) && ! is_array( $tofw_sanitized_value ) ) {
 									$tofw_sanitized_value = trim( $tofw_sanitized_value );
 								}
 								update_option( $tofw_genaral_setting['id'], $tofw_sanitized_value );
@@ -1514,6 +1559,21 @@ class Track_Orders_For_Woocommerce_Admin {
 				<input type="text" class="wps_tofw_est_delivery_date" id="wps_tofw_est_delivery_date" name="wps_tofw_est_delivery_date" value="<?php echo esc_attr( $expected_delivery_date ); ?>" placeholder="<?php esc_attr_e( 'Enter Delivery Date', 'track-orders-for-woocommerce' ); ?>"></input>
 				<label for="wps_tofw_est_delivery_time"><?php esc_html_e( 'Delivery Time', 'track-orders-for-woocommerce' ); ?></label>
 				<input type="text" class="wps_tofw_est_delivery_time" name="wps_tofw_est_delivery_time" id="wps_tofw_est_delivery_time" value="<?php echo esc_attr( $expected_delivery_time ); ?>" placeholder="<?php esc_attr_e( 'Enter Delivery time', 'track-orders-for-woocommerce' ); ?>"></input>
+				<?php
+				// Show the rules based estimate (since 1.3.0); a manual date above overrides it.
+				$wps_tofw_edd_from = (string) $order->get_meta( 'wps_tofw_edd_from', true );
+				$wps_tofw_edd_to   = (string) $order->get_meta( 'wps_tofw_edd_to', true );
+				if ( '' !== $wps_tofw_edd_from && class_exists( 'Track_Orders_For_Woocommerce_Estimated_Delivery' ) ) {
+					?>
+					<p class="description">
+						<?php
+						/* translators: %s: calculated delivery date range. */
+						echo esc_html( sprintf( __( 'Calculated estimate: %s. Enter a delivery date above to override it.', 'track-orders-for-woocommerce' ), Track_Orders_For_Woocommerce_Estimated_Delivery::format_range( $wps_tofw_edd_from, $wps_tofw_edd_to ) ) );
+						?>
+					</p>
+					<?php
+				}
+				?>
 			</div>
 			<?php
 		}
@@ -1562,7 +1622,7 @@ class Track_Orders_For_Woocommerce_Admin {
 
 				<div class="wps_tofw_shipping_service_wrapper">
 					<select name="wps_tofw_selected_shipping_services">
-						<option><?php esc_html_e( '---Select shipping Services---', 'track-orders-for-woocommerce' ); ?></option>
+						<option value=""><?php esc_html_e( '---Select shipping Services---', 'track-orders-for-woocommerce' ); ?></option>
 						<?php
 						if ( isset( $wps_diffrent_shipping_services ) && ! empty( $wps_diffrent_shipping_services ) ) {
 							foreach ( $wps_diffrent_shipping_services as $key => $value ) {
@@ -1579,7 +1639,7 @@ class Track_Orders_For_Woocommerce_Admin {
 						}
 						?>
 					</select>
-					<input type="hidden" name="wps_tofw_selected_shipping_services_nonce_name" value="<?php wp_create_nonce( 'wps_tofw_selected_shipping_services_nonce' ); ?>">
+					<?php wp_nonce_field( 'wps_tofw_selected_shipping_services_nonce', 'wps_tofw_selected_shipping_services_nonce_name', false ); ?>
 				</div>
 				<div class="wps_tofw_ship_tracking_wrapper">
 					<label for="wps_tofw_user_tracking_number"><?php esc_html_e( 'Tracking Number', 'track-orders-for-woocommerce' ); ?></label>
@@ -1589,6 +1649,7 @@ class Track_Orders_For_Woocommerce_Admin {
 			} elseif ( 'on' == $wps_tofwp_enable_track_17track_feature ) {
 				?>
 				<div class="wps_tyo_ship_tracking_wrapper">
+					<?php wp_nonce_field( 'wps_tofw_selected_shipping_services_nonce', 'wps_tofw_selected_shipping_services_nonce_name', false ); ?>
 					<label for="wps_tyo_user_tracking_number"><?php esc_html_e( '17Track Number', 'track-orders-for-woocommerce' ); ?></label>
 					<input type="text" name="wps_tofw_tracking_number" id="wps_tofw_tracking_number" value="<?php echo esc_attr( $wps_tofw_track_id ); ?>" placeholder="<?php esc_attr_e( 'Enter 17 Tracking Number', 'track-orders-for-woocommerce' ); ?>"></input>
 				</div>
@@ -1606,8 +1667,11 @@ class Track_Orders_For_Woocommerce_Admin {
 	 */
 	public function wps_tofw_save_delivery_date_meta( $order_id, $order ) {
 		if ( isset( $order ) ) {
-			$post_id = $order->id;
-			$order_obj = wc_get_order( $order->id );
+			$post_id   = absint( $order_id );
+			$order_obj = wc_get_order( $post_id );
+			if ( ! $order_obj ) {
+				return;
+			}
 			$value_check = isset( $_POST['wps_tofw_delivery_nonce_name'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_delivery_nonce_name'] ) ) : '';
 			wp_verify_nonce( $value_check, 'wps_tofw_delivery_nonce' );
 
@@ -1654,179 +1718,26 @@ class Track_Orders_For_Woocommerce_Admin {
 	 */
 	public function wps_tofw_save_shipping_services_meta( $order_id, $order ) {
 		if ( isset( $order ) ) {
-			$post_id = $order->id;
-			$order_obj = wc_get_order( $order->id );
+			$post_id   = absint( $order_id );
+			$order_obj = wc_get_order( $post_id );
+			if ( ! $order_obj ) {
+				return;
+			}
 			$value_check = isset( $_POST['wps_tofw_selected_shipping_services_nonce_name'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_selected_shipping_services_nonce_name'] ) ) : '';
-			wp_verify_nonce( $value_check, 'wps_tofw_selected_shipping_services_nonce' );
+			// Only save what the admin posted from the tracking meta box; the
+			// multi-vendor manager uses the same nonce to keep that tracking
+			// from being overwritten by later vendor saves.
+			if ( ! wp_verify_nonce( $value_check, 'wps_tofw_selected_shipping_services_nonce' ) || ! current_user_can( 'edit_shop_orders' ) ) {
+				return;
+			}
 			if ( isset( $_POST['wps_tofw_selected_shipping_services'] ) && isset( $_POST['wps_tofw_tracking_number'] ) && sanitize_text_field( wp_unslash( $_POST['wps_tofw_tracking_number'] ) ) != '' && ! empty( sanitize_text_field( wp_unslash( $_POST['wps_tofw_selected_shipping_services'] ) ) ) ) {
-
-				if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
-					$order_obj->update_meta_data( 'wps_tofw_selected_shipping_service', sanitize_text_field( wp_unslash( $_POST['wps_tofw_selected_shipping_services'] ) ) );
-					$order_obj->update_meta_data( 'wps_tofw_package_tracking_number', sanitize_text_field( wp_unslash( $_POST['wps_tofw_tracking_number'] ) ) );
-					$order_obj->save();
-				} else {
-					update_post_meta( $post_id, 'wps_tofw_selected_shipping_service', sanitize_text_field( wp_unslash( $_POST['wps_tofw_selected_shipping_services'] ) ) );
-					update_post_meta( $post_id, 'wps_tofw_package_tracking_number', sanitize_text_field( wp_unslash( $_POST['wps_tofw_tracking_number'] ) ) );
-				}
-
-				$headers = array();
-				$order = wc_get_order( $post_id );
-				if ( ! $order ) {
-					return;
-				}
-				$headers[] = 'Content-Type: text/html; charset=UTF-8';
-				$wps_tracking_url = get_post_meta( $order_id, 'wps_tofw_enhanced_order_company', true );
-				$wps_tracking_number = get_post_meta( $order_id, 'wps_tofw_enhanced_tracking_no', true );
-				if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-					$fname = get_post_meta( $post_id, '_billing_first_name', true );
-					$lname = get_post_meta( $post_id, '_billing_last_name', true );
-					$to = get_post_meta( $post_id, '_billing_email', true );
-				} else {
-					$wps_all_data = $order->get_data();
-					$billing_address = $wps_all_data['billing'];
-					$shipping_address = $wps_all_data['shipping'];
-					$to = $billing_address['email'];
-				}
-				$subject = __( 'Your Order Status for Order #', 'track-orders-for-woocommerce' ) . $post_id;
-				$message = __( 'Your Order Status is ', 'track-orders-for-woocommerce' ) . $statuses[ $new_status ];
-				$mail_header = __( 'Current Order Status is ', 'track-orders-for-woocommerce' ) . $statuses[ $new_status ];
-				$mail_footer = '';
-				$message = '<html>
-				<body>
-					<style>
-						body {
-							box-shadow: 2px 2px 10px #ccc;
-							color: #767676;
-							font-family: Arial,sans-serif;
-							margin: 80px auto;
-							max-width: 700px;
-							padding-bottom: 30px;
-							width: 100%;
-						}
-
-						h2 {
-							font-size: 30px;
-							margin-top: 0;
-							color: #fff;
-							padding: 40px;
-							background-color: #557da1;
-						}
-
-						h4 {
-							color: #557da1;
-							font-size: 20px;
-							margin-bottom: 10px;
-						}
-
-						.content {
-							padding: 0 40px;
-						}
-
-						.Customer-detail ul li p {
-							margin: 0;
-						}
-
-						.details .Shipping-detail {
-							width: 40%;
-							float: right;
-						}
-
-						.details .Billing-detail {
-							width: 60%;
-							float: left;
-						}
-
-						.details .Shipping-detail ul li,.details .Billing-detail ul li {
-							list-style-type: none;
-							margin: 0;
-						}
-
-						.details .Billing-detail ul,.details .Shipping-detail ul {
-							margin: 0;
-							padding: 0;
-						}
-
-						.clear {
-							clear: both;
-						}
-
-						table,td,th {
-							border: 2px solid #ccc;
-							padding: 15px;
-							text-align: left;
-						}
-
-						table {
-							border-collapse: collapse;
-							width: 100%;
-						}
-
-						.info {
-							display: inline-block;
-						}
-
-						.bold {
-							font-weight: bold;
-						}
-
-						.footer {
-							margin-top: 30px;
-							text-align: center;
-							color: #99B1D8;
-							font-size: 12px;
-						}
-						dl.variation dd {
-							font-size: 12px;
-							margin: 0;
-						}
-					</style>
-
-					<div style="padding: 36px 48px; background-color:#557DA1;color: #fff; font-size: 30px; font-weight: 300; font-family:helvetica;" class="header">
-						' . $mail_header . '
-					</div>		
-
-					<div class="content">
-
-						<div class="Order">
-							<h4>Order #' . $post_id . '</h4>
-							<table>
-								<tbody>
-									<tr>
-										<th>' . __( 'Order Id', 'track-orders-for-woocommerce' ) . '</th>
-										<th>' . __( 'Tracking Number ', 'track-orders-for-woocommerce' ) . '</th>
-									</tr>';
-				$wps_user_tracking_number = get_post_meta( $post_id, 'wps_tofw_package_tracking_number', true );
-				$message .= '<tr>
-									<td>' . $wps_user_tracking_number . '</td>
-								</tr>';
-				$message .= '</tbody>
-							</table>
-							<div>
-								<a href=' . $wps_tracking_url . '>' . $wps_tracking_number . '</a>
-							</div>
-						</div>
-					</div>
-					<div style="text-align: center; padding: 10px;" class="footer">
-						' . $mail_footer . '
-					</div>
-				</body>
-				</html>';
-
-				if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
-					$wps_mail_already_send = $order_obj->get_meta( 'wps_tofw_tracking_id_sent', true );
-				} else {
-					$wps_mail_already_send = get_post_meta( $post_id, 'wps_tofw_tracking_id_sent', true );
-				}
-
-				if ( 1 != $wps_mail_already_send ) {
-					wc_mail( $to, $subject, $message, $headers );
-
-					if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
-						$order_obj->update_meta_data( 'wps_tofw_tracking_id_sent', 1 );
-					} else {
-						update_post_meta( $post_id, 'wps_tofw_tracking_id_sent', 1 );
-					}
-				}
+				// Same code path as the shipping-plugin auto import (meta + tracking email).
+				WPS_TOFW_Tracking_Service::save_tracking(
+					$order_obj,
+					sanitize_text_field( wp_unslash( $_POST['wps_tofw_selected_shipping_services'] ) ),
+					sanitize_text_field( wp_unslash( $_POST['wps_tofw_tracking_number'] ) ),
+					array( 'source' => 'manual' )
+				);
 			} elseif ( isset( $_POST['wps_tofw_tracking_number'] ) && '' != $_POST['wps_tofw_tracking_number'] ) {
 
 				if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
@@ -1859,7 +1770,7 @@ class Track_Orders_For_Woocommerce_Admin {
 	 */
 	public function wps_tofw_save_custom_shipping_cities_meta( $order_id, $order ) {
 		if ( isset( $order ) ) {
-			$order_obj = wc_get_order( $order->id );
+			$order_obj = wc_get_order( absint( $order_id ) );
 			if ( isset( $order ) && ! empty( $order ) && isset( $order_obj ) && is_object( $order ) ) {
 
 				if ( is_object( $order_obj ) && method_exists( $order_obj, 'get_data' ) ) {
@@ -1871,19 +1782,17 @@ class Track_Orders_For_Woocommerce_Admin {
 
 					$order_modified_date = $orderdata['date_modified'];
 					$converted_order_modified_date = date_i18n( 'F d, Y g:i a', strtotime( $order_modified_date ) );
-					$current_order_status = $order->get_status();
+					$current_order_status = $order_obj->get_status();
 
 					$wps_tofw_all_selected_cities = get_option( 'wps_tofw_old_addresses', false );
 
-					if ( is_array( get_post_meta( $order->id, 'wps_tofw_track_custom_cities', true ) ) ) {
-						$wps_tofw_previous_saved_cities = get_post_meta( $order->id, 'wps_tofw_track_custom_cities', true );
-					} else {
+					$wps_tofw_previous_saved_cities = $order_obj->get_meta( 'wps_tofw_track_custom_cities', true );
+					if ( ! is_array( $wps_tofw_previous_saved_cities ) ) {
 						$wps_tofw_previous_saved_cities = array();
 					}
 
-					if ( is_array( get_post_meta( $order->id, 'wps_tofw_custom_change_time', true ) ) ) {
-						$wps_tofw_previous_saved_changed_time = get_post_meta( $order->id, 'wps_tofw_custom_change_time', true );
-					} else {
+					$wps_tofw_previous_saved_changed_time = $order_obj->get_meta( 'wps_tofw_custom_change_time', true );
+					if ( ! is_array( $wps_tofw_previous_saved_changed_time ) ) {
 						$wps_tofw_previous_saved_changed_time = array();
 					}
 
@@ -1901,8 +1810,8 @@ class Track_Orders_For_Woocommerce_Admin {
 									$order_obj->update_meta_data( 'wps_tofw_custom_change_time', $wps_tofw_previous_saved_changed_time );
 									$order_obj->save();
 								} else {
-									update_post_meta( $order->id, 'wps_tofw_track_custom_cities', $wps_tofw_previous_saved_cities );
-									update_post_meta( $order->id, 'wps_tofw_custom_change_time', $wps_tofw_previous_saved_changed_time );
+									update_post_meta( $order_obj->get_id(), 'wps_tofw_track_custom_cities', $wps_tofw_previous_saved_cities );
+									update_post_meta( $order_obj->get_id(), 'wps_tofw_custom_change_time', $wps_tofw_previous_saved_changed_time );
 								}
 							}
 						} else {
@@ -1917,8 +1826,8 @@ class Track_Orders_For_Woocommerce_Admin {
 									$order_obj->save();
 								} else {
 
-									update_post_meta( $order->id, 'wps_tofw_track_custom_cities', $wps_tofw_previous_saved_cities );
-									update_post_meta( $order->id, 'wps_tofw_custom_change_time', $wps_tofw_previous_saved_changed_time );
+									update_post_meta( $order_obj->get_id(), 'wps_tofw_track_custom_cities', $wps_tofw_previous_saved_cities );
+									update_post_meta( $order_obj->get_id(), 'wps_tofw_custom_change_time', $wps_tofw_previous_saved_changed_time );
 								}
 							}
 						}
@@ -1926,7 +1835,7 @@ class Track_Orders_For_Woocommerce_Admin {
 							$order_obj->update_meta_data( 'wps_tofw_save_selected_city', isset( $_POST['wps_tofw_custom_shipping_cities'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_custom_shipping_cities'] ) ) : '' );
 							$order_obj->save();
 						} else {
-							update_post_meta( $order->id, 'wps_tofw_save_selected_city', isset( $_POST['wps_tofw_custom_shipping_cities'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_custom_shipping_cities'] ) ) : '' );
+							update_post_meta( $order_obj->get_id(), 'wps_tofw_save_selected_city', isset( $_POST['wps_tofw_custom_shipping_cities'] ) ? sanitize_text_field( wp_unslash( $_POST['wps_tofw_custom_shipping_cities'] ) ) : '' );
 						}
 					}
 				} else {
@@ -1992,16 +1901,31 @@ class Track_Orders_For_Woocommerce_Admin {
 	public function register_google_embed_blocks() {
 		wp_register_script(
 			'tofw-embed-block',
-			plugins_url( 'src/js/tofw-embed-block.js', __FILE__ ),
-			array( 'wp-blocks', 'wp-editor', 'wp-element', 'wp-components' ),
-			filemtime( plugin_dir_path( __FILE__ ) . '/src/js/tofw-embed-block.js' ),
+			plugins_url( 'js/tofw-embed-block.js', __FILE__ ),
+			array( 'wp-blocks', 'wp-block-editor', 'wp-element', 'wp-components', 'wp-i18n' ),
+			filemtime( plugin_dir_path( __FILE__ ) . 'js/tofw-embed-block.js' ),
 			true
 		);
 
+		wp_set_script_translations( 'tofw-embed-block', 'track-orders-for-woocommerce', TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'languages' );
+
+		// The saved markup holds a [wps_tracking_info] shortcode that is not registered, so render
+		// the block on the server instead of printing that text to visitors.
 		register_block_type(
 			'wpswings/tofw-embed-block',
 			array(
-				'editor_script' => 'tofw-embed-block',
+				'editor_script'   => 'tofw-embed-block',
+				'attributes'      => array(
+					'id'   => array(
+						'type'    => 'string',
+						'default' => 'Order ID', // Same default as the editor script.
+					),
+					'alig' => array(
+						'type'    => 'string',
+						'default' => 'right',
+					),
+				),
+				'render_callback' => array( $this, 'render_legacy_tracking_info_block' ),
 			)
 		);
 
@@ -2017,6 +1941,54 @@ class Track_Orders_For_Woocommerce_Admin {
 
 
 	/**
+	 * Server-side render of the legacy "WPSwings Tracking Info" block.
+	 *
+	 * Its saved content is the text [wps_tracking_info order_id="17" align="right"], a shortcode
+	 * that does not exist, so it is never printed. A visitor allowed to view the order (its
+	 * customer, a guest who verified the billing e-mail, or anyone when tracking by order id only
+	 * is enabled) gets a link to the order's tracking page; everyone else gets the Track Order
+	 * form, as rendered by the Track Order block that replaces this one.
+	 *
+	 * @since 1.2.9
+	 * @param array  $attributes Block attributes (id, alig).
+	 * @param string $content    Saved block markup (the shortcode text, ignored).
+	 * @return string
+	 */
+	public function render_legacy_tracking_info_block( $attributes = array(), $content = '' ) {
+		if ( 'on' !== get_option( 'wps_tofw_is_plugin_enable' ) || 'on' !== get_option( 'tofw_enable_track_order', 'no' ) ) {
+			return '';
+		}
+
+		$attributes = is_array( $attributes ) ? $attributes : array();
+		$order_id   = isset( $attributes['id'] ) ? trim( (string) $attributes['id'] ) : '';
+		$align      = isset( $attributes['alig'] ) ? sanitize_key( $attributes['alig'] ) : '';
+		$align      = in_array( $align, array( 'left', 'center', 'right' ), true ) ? $align : 'left';
+
+		if ( '' !== $order_id && ctype_digit( $order_id ) && function_exists( 'wps_tofw_can_view_order' ) && wps_tofw_can_view_order( $order_id ) ) {
+			$wps_tofw_pages = get_option( 'wps_tofw_tracking_page' );
+			$page_id        = isset( $wps_tofw_pages['pages']['wps_track_order_page'] ) ? $wps_tofw_pages['pages']['wps_track_order_page'] : 0;
+			$track_url      = $page_id ? get_permalink( $page_id ) : '';
+			if ( $track_url ) {
+				return sprintf(
+					'<div class="wps-tofw-tracking-info-block" style="text-align:%1$s"><a class="button wps-tofw-tracking-info-link" href="%2$s">%3$s</a></div>',
+					esc_attr( $align ),
+					esc_url( $track_url . '?' . absint( $order_id ) ),
+					/* translators: %s: order number. */
+					esc_html( sprintf( __( 'Track order #%s', 'track-orders-for-woocommerce' ), absint( $order_id ) ) )
+				);
+			}
+		}
+
+		if ( ! class_exists( 'Track_Orders_For_Woocommerce_Blocks' ) ) {
+			include_once TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'includes/class-track-orders-for-woocommerce-blocks.php';
+		}
+		$blocks = new Track_Orders_For_Woocommerce_Blocks( $this->plugin_name, $this->version );
+		$form   = $blocks->wps_tofw_get_track_order_form_html( true );
+
+		return '' === trim( $form ) ? '' : '<div class="wps-tofw-tracking-info-block">' . $form . '</div>';
+	}
+
+	/**
 	 * Add line item status header to the order edit screen.
 	 */
 	public function add_line_item_status_header() {
@@ -2024,7 +1996,7 @@ class Track_Orders_For_Woocommerce_Admin {
 		if ( 'on' !== $wps_enable_partila_shipement ) {
 			return;
 		}
-		echo '<th class="line-item-status">Status</th>';
+		echo '<th class="line-item-status">' . esc_html__( 'Status', 'track-orders-for-woocommerce' ) . '</th>';
 	}
 
 	/**
@@ -2100,7 +2072,7 @@ class Track_Orders_For_Woocommerce_Admin {
 						$order = wc_get_order( $value );
 						$order->update_status( $status );
 						$child_order = wc_get_order( $value );
-						$child_order->add_order_note( 'Status updated from parent order' );
+						$child_order->add_order_note( __( 'Status updated from parent order', 'track-orders-for-woocommerce' ) );
 					}
 				}
 
@@ -2544,11 +2516,11 @@ class Track_Orders_For_Woocommerce_Admin {
 			'wp-swings_page_track_orders_for_woocommerce_menu',
 		);
 		if ( in_array( $screen_id, $allowed_screens, true ) && 'on' === get_option( 'wps_tofw_enable_order_delay_notification' ) ) {
-			$customer_subject = get_option( 'wps_delay_email_customer_subject', 'Delivery Delay Notification - Order {order_id}' );
-			$customer_body    = get_option( 'wps_delay_email_customer_body', '<p>Your delivery has been delayed.</p>' );
+			$customer_subject = get_option( 'wps_delay_email_customer_subject', /* translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated. */ __( 'Delivery Delay Notification - Order {order_id}', 'track-orders-for-woocommerce' ) );
+			$customer_body    = get_option( 'wps_delay_email_customer_body', '<p>' . esc_html__( 'Your delivery has been delayed.', 'track-orders-for-woocommerce' ) . '</p>' );
 
-			$admin_subject = get_option( 'wps_delay_email_admin_subject', 'Order Delay - {order_id}' );
-			$admin_body    = get_option( 'wps_delay_email_admin_body', '<p>An order has been delayed.</p>' );
+			$admin_subject = get_option( 'wps_delay_email_admin_subject', /* translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated. */ __( 'Order Delay - {order_id}', 'track-orders-for-woocommerce' ) );
+			$admin_body    = get_option( 'wps_delay_email_admin_body', '<p>' . esc_html__( 'An order has been delayed.', 'track-orders-for-woocommerce' ) . '</p>' );
 
 			$notify_admin = get_option( 'wps_tofw_notify_admin_delay', 'no' );
 			?>
@@ -2562,7 +2534,7 @@ class Track_Orders_For_Woocommerce_Admin {
 			<div class="wps-popup-body">
 				<label class="wps-toggle">
 					<input type="checkbox" id="wps_send_admin_mail" <?php checked( $notify_admin, 'yes' ); ?>>
-					<span>Send Delay Email to Admin</span>
+					<span><?php echo esc_html__( 'Send Delay Email to Admin', 'track-orders-for-woocommerce' ); ?></span>
 				</label>
 				<hr>
 
@@ -2778,36 +2750,28 @@ class Track_Orders_For_Woocommerce_Admin {
 		$hpos_meta    = $wpdb->prefix . 'wc_orders_meta';
 		$legacy_meta  = $wpdb->prefix . 'postmeta';
 
-		$valid_statuses      = array( 'wc-pending', 'wc-processing', 'wc-on-hold' );
-		$status_placeholders = implode( ',', array_fill( 0, count( $valid_statuses ), '%s' ) );
+		$valid_statuses = array( 'wc-pending', 'wc-processing', 'wc-on-hold' );
 
-		// Build params array.
-		$params = array_merge( $valid_statuses, array( $batch_limit ) );
+		// Table names are bound with %i, the statuses and the limit with %s / %d.
+		$params = array_merge( array( $orders_table, $hpos_meta, $hpos_meta, $legacy_meta, $legacy_meta ), $valid_statuses, array( $batch_limit ) );
 
-		// Sanitize table names using esc_sql().
-		$orders_table = esc_sql( $orders_table );
-		$hpos_meta    = esc_sql( $hpos_meta );
-		$legacy_meta  = esc_sql( $legacy_meta );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$orders = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$wpdb->prepare(
 				"
 SELECT DISTINCT wco.id AS order_id
-FROM {$orders_table} wco
-LEFT JOIN {$hpos_meta} h1 ON h1.order_id = wco.id AND h1.meta_key = 'wps_tofw_estimated_delivery_date'
-LEFT JOIN {$hpos_meta} h2 ON h2.order_id = wco.id AND h2.meta_key = 'wps_tofw_estimated_delivery_time'
-LEFT JOIN {$legacy_meta} m1 ON m1.post_id = wco.id AND m1.meta_key = 'wps_tofw_estimated_delivery_date'
-LEFT JOIN {$legacy_meta} m2 ON m2.post_id = wco.id AND m2.meta_key = 'wps_tofw_estimated_delivery_time'
-WHERE wco.status IN ( {$status_placeholders} )
+FROM %i wco
+LEFT JOIN %i h1 ON h1.order_id = wco.id AND h1.meta_key = 'wps_tofw_estimated_delivery_date'
+LEFT JOIN %i h2 ON h2.order_id = wco.id AND h2.meta_key = 'wps_tofw_estimated_delivery_time'
+LEFT JOIN %i m1 ON m1.post_id = wco.id AND m1.meta_key = 'wps_tofw_estimated_delivery_date'
+LEFT JOIN %i m2 ON m2.post_id = wco.id AND m2.meta_key = 'wps_tofw_estimated_delivery_time'
+WHERE wco.status IN ( " . implode( ',', array_fill( 0, count( $valid_statuses ), '%s' ) ) . ' )
   AND ( h1.meta_value IS NOT NULL OR m1.meta_value IS NOT NULL )
   AND ( h2.meta_value IS NOT NULL OR m2.meta_value IS NOT NULL )
 LIMIT %d
-",
+',
 				...$params
 			)
 		);
-		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		if ( empty( $orders ) ) {
 			return;
@@ -2894,8 +2858,8 @@ LIMIT %d
 
 		$mailer = WC()->mailer();
 
-		$subject = get_option( 'wps_delay_email_customer_subject', 'Delivery Delay - Order {order_id}' );
-		$body    = get_option( 'wps_delay_email_customer_body', '<p>Your delivery is delayed.</p>' );
+		$subject = get_option( 'wps_delay_email_customer_subject', /* translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated. */ __( 'Delivery Delay - Order {order_id}', 'track-orders-for-woocommerce' ) );
+		$body    = get_option( 'wps_delay_email_customer_body', '<p>' . esc_html__( 'Your delivery is delayed.', 'track-orders-for-woocommerce' ) . '</p>' );
 
 		// Placeholder replacement.
 		$placeholders = array(
@@ -2911,7 +2875,7 @@ LIMIT %d
 		$body    = str_replace( array_keys( $placeholders ), array_values( $placeholders ), $body );
 
 		// Wrap inside WooCommerce template.
-		$heading = 'Delivery Delay Notification';
+		$heading = __( 'Delivery Delay Notification', 'track-orders-for-woocommerce' );
 		$wrapped = $mailer->wrap_message( $heading, $body );
 		$headers = array( 'Content-Type: text/html; charset=UTF-8' );
 
@@ -2936,8 +2900,8 @@ LIMIT %d
 
 		$mailer = WC()->mailer();
 
-		$subject = get_option( 'wps_delay_email_admin_subject', 'Order Delay - {order_id}' );
-		$body    = get_option( 'wps_delay_email_admin_body', '<p>An order is delayed.</p>' );
+		$subject = get_option( 'wps_delay_email_admin_subject', /* translators: {order_id} is a placeholder replaced with the order ID; keep it untranslated. */ __( 'Order Delay - {order_id}', 'track-orders-for-woocommerce' ) );
+		$body    = get_option( 'wps_delay_email_admin_body', '<p>' . esc_html__( 'An order is delayed.', 'track-orders-for-woocommerce' ) . '</p>' );
 
 		// Placeholder replacement.
 		$placeholders = array(
@@ -2952,7 +2916,7 @@ LIMIT %d
 		$subject = str_replace( array_keys( $placeholders ), array_values( $placeholders ), $subject );
 		$body    = str_replace( array_keys( $placeholders ), array_values( $placeholders ), $body );
 
-		$heading = 'Order Delay Notice';
+		$heading = __( 'Order Delay Notice', 'track-orders-for-woocommerce' );
 		$wrapped = $mailer->wrap_message( $heading, $body );
 		$headers = array( 'Content-Type: text/html; charset=UTF-8' );
 

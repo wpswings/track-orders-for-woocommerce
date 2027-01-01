@@ -32,6 +32,12 @@ if ( true == $allowed ) {
 		}
 	}
 
+	// A numeric order id with no matching order: show a friendly message instead of a fatal error.
+	if ( is_numeric( $order_id ) && ! ( wc_get_order( absint( $order_id ) ) instanceof WC_Order ) ) {
+		include TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'template/wps-tofw-order-not-found.php';
+		return;
+	}
+
 	// check order id is valid.
 	$order_obj = new WC_Order( $order_id );
 
@@ -78,7 +84,7 @@ if ( true == $allowed ) {
 	header( 'Location: ' . $track_order_url );
 }
 
-get_header( 'shop' );
+Wps_Tofw_Theme_Compat::header( 'shop' );
 
 /**
  * Add action.
@@ -157,6 +163,13 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 			$expected_delivery_date = get_post_meta( $order_id, 'wps_tofw_estimated_delivery_date', true );
 			$expected_delivery_time = get_post_meta( $order_id, 'wps_tofw_estimated_delivery_time', true );
 			$order_delivered_date = get_post_meta( $order_id, '_completed_date', true );
+		}
+		// Rules based estimated delivery date fallback when no manual date is set (since 1.3.0).
+		// $wps_tofw_edd_text holds the formatted manual date (with time) or computed range, same format as emails / product page.
+		$wps_tofw_edd_text = '';
+		if ( class_exists( 'Track_Orders_For_Woocommerce_Estimated_Delivery' ) ) {
+			$wps_tofw_edd_text      = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_display_text( $tofw_order, $expected_delivery_date, $expected_delivery_time );
+			$expected_delivery_date = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_date_fallback( $tofw_order, $expected_delivery_date );
 		}
 
 		if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
@@ -827,11 +840,11 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 												<?php
 												if ( ( '' != $order_delivered_date ) || ( 'wc-cancelled' == $order_status ) ) {
 													?>
-													<del><?php echo esc_html__( 'by ', 'track-orders-for-woocommerce' ) . esc_html( date_i18n( 'F d, Y', strtotime( $expected_delivery_date ) ) ) . esc_html( $expected_delivery_time ); ?>
+													<del><?php echo esc_html__( 'by ', 'track-orders-for-woocommerce' ) . esc_html( '' !== $wps_tofw_edd_text ? $wps_tofw_edd_text : $expected_delivery_date ); ?>
 													</del>
 													<?php
 												} else {
-													echo esc_html__( 'by ', 'track-orders-for-woocommerce' ) . esc_html( date_i18n( 'F d, Y', strtotime( $expected_delivery_date ) ) ) . esc_html( $expected_delivery_time );
+													echo esc_html__( 'by ', 'track-orders-for-woocommerce' ) . esc_html( '' !== $wps_tofw_edd_text ? $wps_tofw_edd_text : $expected_delivery_date );
 												}
 												?>
 											</span><?php } ?>
@@ -843,13 +856,28 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 			</table>
 		</section>
 		<?php
+/**
+ * Render the RMA return/exchange button (above the upsell block).
+ *
+ * @since 1.3.0
+ */
+do_action( 'wps_tofw_render_return_button', $order_id );
 $wps_tofw_enable_upsell_tracking_page = get_option( 'wps_tofw_enable_upsell_tracking_page', false );
 if('on' == $wps_tofw_enable_upsell_tracking_page){
-echo do_shortcode('[wps_bump_offer_shortcode]');
+echo '<div class="wps-tofw-upsell-wrap">' . do_shortcode('[wps_bump_offer_shortcode]') . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- shortcode output.
 }
 
 ?>
 
+		<?php
+		/**
+		 * Fires after the order tracking details, e.g. per-vendor shipments.
+		 *
+		 * @since 1.3.0
+		 * @param int $order_id Order id.
+		 */
+		do_action( 'wps_tofw_after_tracking_order_details', absint( $order_id ) );
+		?>
 		<?php if ( ! empty( $wps_tofw_enhanced_customer_note ) ) { ?>
 			<div class="wps-tofw-order-tracking-section ">
 				<section class="section wps_tofw_product-details-section">
@@ -871,6 +899,13 @@ echo do_shortcode('[wps_bump_offer_shortcode]');
 			</div>
 			<?php
 		}
+		/**
+		 * Fires after the order tracking details (e.g. carrier status timeline).
+		 *
+		 * @since 1.3.0
+		 * @param int $order_id Order ID.
+		 */
+		do_action( 'wps_tofw_after_tracking_details', $order_id );
 	} else {
 		?>
 		<div>
@@ -908,7 +943,7 @@ if ( 'on' == $wps_tofw_enable_track_order_popup ) {
 	 * @since 1.0.0
 	 */
 	do_action( 'woocommerce_after_main_content' );
-	get_footer( 'shop' );
+	Wps_Tofw_Theme_Compat::footer( 'shop' );
 } elseif ( 'on' == $wps_tofw_enable_track_order_popup && $current_user_id > 0 && 0 != $order_id && '' != $order_id && null != $order_id ) {
 
 	/**
@@ -925,5 +960,5 @@ if ( 'on' == $wps_tofw_enable_track_order_popup ) {
 	 * @since 1.0.0
 	 */
 	do_action( 'woocommerce_after_main_content' );
-	get_footer( 'shop' );
+	Wps_Tofw_Theme_Compat::footer( 'shop' );
 }

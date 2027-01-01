@@ -1,7 +1,4 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
 /**
  * The file that defines the core plugin class
  *
@@ -14,6 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @package    Track_Orders_For_Woocommerce
  * @subpackage Track_Orders_For_Woocommerce/includes
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 use Automattic\WooCommerce\Utilities\OrderUtil;
 
@@ -67,6 +68,14 @@ class Track_Orders_For_Woocommerce {
 	protected $msp_onboard;
 
 	/**
+	 * Delivery alerts & shipping analytics handler.
+	 *
+	 * @since 1.3.0
+	 * @var   Track_Orders_For_Woocommerce_Shipment_Insights|null
+	 */
+	protected $shipment_insights;
+
+	/**
 	 * Define the core functionality of the plugin.
 	 *
 	 * Set the plugin name and the plugin version that can be used throughout the plugin.
@@ -80,22 +89,47 @@ class Track_Orders_For_Woocommerce {
 		if ( defined( 'TRACK_ORDERS_FOR_WOOCOMMERCE_VERSION' ) ) {
 			$this->version = TRACK_ORDERS_FOR_WOOCOMMERCE_VERSION;
 		} else {
-			$this->version = '1.2.7';
+			$this->version = '1.2.9';
 		}
 
 		$this->plugin_name = 'track-orders-for-woocommerce';
 
 		$this->track_orders_for_woocommerce_dependencies();
+		$this->track_orders_for_woocommerce_estimated_delivery_hooks();
 		$this->track_orders_for_woocommerce_locale();
+		$this->track_orders_for_woocommerce_block_hooks();
 		if ( is_admin() ) {
 			$this->track_orders_for_woocommerce_admin_hooks();
 		} else {
 			$this->track_orders_for_woocommerce_public_hooks();
 		}
+		$this->track_orders_for_woocommerce_multi_vendor_hooks();
 		$this->track_orders_for_woocommerce_common_hooks();
+		$this->track_orders_for_woocommerce_wismo_hooks();
+
+		$this->track_orders_for_woocommerce_carrier_sync_hooks();
 
 		$this->track_orders_for_woocommerce_api_hooks();
+		$this->track_orders_for_woocommerce_shipment_insights_hooks();
 
+		$this->track_orders_for_woocommerce_tracking_import_hooks();
+		$this->track_orders_for_woocommerce_review_notice_hooks();
+
+	}
+
+	/**
+	 * Refresh the review notice's tracked-orders count whenever tracking is saved, whatever
+	 * added it (order edit screen, CSV import, REST API, shipping-app auto import). Registered
+	 * in every context because imports run from WP-Cron / Action Scheduler and REST requests.
+	 *
+	 * @since 1.3.0
+	 */
+	private function track_orders_for_woocommerce_review_notice_hooks() {
+		if ( ! class_exists( 'Track_Orders_For_Woocommerce_Review_Notice' ) ) {
+			return;
+		}
+		$tofw_review_count = new Track_Orders_For_Woocommerce_Review_Notice();
+		$this->loader->add_action( 'wps_tofw_tracking_saved', $tofw_review_count, 'wps_tofw_flush_tracked_count', 99, 0 );
 	}
 
 	/**
@@ -128,6 +162,13 @@ class Track_Orders_For_Woocommerce {
 		 */
 		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-i18n.php';
 
+		// RMA return/exchange button on tracking pages.
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-wps-tofw-rma-return-link.php';
+
+		// Admin review request notice. Loaded in every context: tracking added through the CSV
+		// import (Action Scheduler / WP-Cron), the REST API or shipping apps refreshes its count.
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-review-notice.php';
+
 		if ( is_admin() ) {
 
 			// The class responsible for defining all actions that occur in the admin area.
@@ -153,16 +194,68 @@ class Track_Orders_For_Woocommerce {
 			include_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-track-orders-for-woocommerce-public.php';
 
 		}
+		/**
+		 * The class responsible for the rules based estimated delivery date.
+		 *
+		 * @since 1.3.0
+		 */
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-estimated-delivery.php';
+
+		// Multi-vendor (Dokan, WCFM, WC Vendors) shipment tracking.
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/multi-vendor/class-track-orders-for-woocommerce-vendor-integration.php';
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/multi-vendor/class-track-orders-for-woocommerce-multi-vendor.php';
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/multi-vendor/class-track-orders-for-woocommerce-vendor-dokan.php';
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/multi-vendor/class-track-orders-for-woocommerce-vendor-wcfm.php';
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/multi-vendor/class-track-orders-for-woocommerce-vendor-wcvendors.php';
 
 		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'package/rest-api/class-track-orders-for-woocommerce-rest-api.php';
+		/**
+		 * The class responsible for registering the Gutenberg blocks.
+		 */
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-blocks.php';
+
+		// Reusable "add tracking to order" service and the CSV bulk tracking import (since 1.3.0).
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-tracking-service.php';
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-tracking-import.php';
 
 		/**
 		 * This class responsible for defining common functionality
 		 * of the plugin.
 		 */
 		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'common/class-track-orders-for-woocommerce-common.php';
+		// "Where is my order?" assistant (frontend widget, AJAX endpoints, settings).
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/wismo/class-track-orders-for-woocommerce-wismo-answer-engine.php';
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/wismo/class-track-orders-for-woocommerce-wismo.php';
+
+		/**
+		 * The class responsible for the automatic carrier status sync.
+		 */
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-carrier-sync.php';
 
 		$this->loader = new Track_Orders_For_Woocommerce_Loader();
+		/**
+		 * Shared tracking save routine and shipping-plugin auto import integrations.
+		 *
+		 * @since 1.3.0
+		 */
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-wps-tofw-tracking-service.php';
+		$integrations_dir = plugin_dir_path( dirname( __FILE__ ) ) . 'includes/integrations/';
+		include_once $integrations_dir . 'interface-wps-tofw-shipping-integration.php';
+		include_once $integrations_dir . 'class-wps-tofw-abstract-shipping-integration.php';
+		include_once $integrations_dir . 'class-wps-tofw-integrations-manager.php';
+		include_once $integrations_dir . 'class-wps-tofw-integration-shipstation.php';
+		include_once $integrations_dir . 'class-wps-tofw-integration-woocommerce-shipping.php';
+		include_once $integrations_dir . 'class-wps-tofw-integration-shipment-tracking.php';
+		include_once $integrations_dir . 'class-wps-tofw-integration-shippo.php';
+		include_once $integrations_dir . 'class-wps-tofw-integration-sendcloud.php';
+		include_once $integrations_dir . 'class-wps-tofw-integration-printful.php';
+		include_once $integrations_dir . 'class-wps-tofw-integration-printify.php';
+
+		// Register the shipping-plugin auto import hooks now that the loader exists.
+		$this->track_orders_for_woocommerce_shipping_integration_hooks();
+
+		// Delivery alerts & shipping analytics.
+		include_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-track-orders-for-woocommerce-shipment-insights.php';
 
 	}
 
@@ -183,6 +276,18 @@ class Track_Orders_For_Woocommerce {
 	}
 
 	/**
+	 * Register all of the hooks related to the estimated delivery date feature.
+	 *
+	 * @since 1.3.0
+	 */
+	private function track_orders_for_woocommerce_estimated_delivery_hooks() {
+
+		$tofw_plugin_edd = new Track_Orders_For_Woocommerce_Estimated_Delivery();
+		$tofw_plugin_edd->register_hooks( $this->loader );
+
+	}
+
+	/**
 	 * Define the name of the hook to save admin notices for this plugin.
 	 *
 	 * @since 1.0.0
@@ -191,6 +296,25 @@ class Track_Orders_For_Woocommerce {
 		$wps_plugin_name                            = ! empty( explode( '/', plugin_basename( __FILE__ ) ) ) ? explode( '/', plugin_basename( __FILE__ ) )[0] : '';
 		$wps_plugin_settings_saved_notice_hook_name = $wps_plugin_name . '_settings_saved_notice';
 		return $wps_plugin_settings_saved_notice_hook_name;
+	}
+
+	/**
+	 * Register all of the hooks related to the Gutenberg blocks.
+	 *
+	 * @since 1.3.0
+	 */
+	private function track_orders_for_woocommerce_block_hooks() {
+
+		$tofw_plugin_blocks = new Track_Orders_For_Woocommerce_Blocks( $this->tofw_get_plugin_name(), $this->tofw_get_version() );
+
+		$this->loader->add_action( 'init', $tofw_plugin_blocks, 'wps_tofw_register_blocks' );
+
+		// Legacy "WPSwings Tracking Info" embed block must be registered on both admin and frontend.
+		if ( ! class_exists( 'Track_Orders_For_Woocommerce_Admin' ) ) {
+			include_once plugin_dir_path( dirname( __FILE__ ) ) . 'admin/class-track-orders-for-woocommerce-admin.php';
+		}
+		$tofw_plugin_embed_block = new Track_Orders_For_Woocommerce_Admin( $this->tofw_get_plugin_name(), $this->tofw_get_version() );
+		$this->loader->add_action( 'init', $tofw_plugin_embed_block, 'register_google_embed_blocks' );
 	}
 
 	/**
@@ -259,6 +383,32 @@ class Track_Orders_For_Woocommerce {
 		$this->loader->add_action('wp_ajax_wps_save_delay_email_settings', $tofw_plugin_admin, 'wps_save_delay_email_settings_callback');
 		$this->loader->add_action( 'wps_check_delivery_delays_cron',$tofw_plugin_admin ,'wps_run_delay_cron_master' );
 
+		// Review request notice after tracking is added to enough orders.
+		if ( class_exists( 'Track_Orders_For_Woocommerce_Review_Notice' ) ) {
+			$tofw_review_notice = new Track_Orders_For_Woocommerce_Review_Notice();
+			$this->loader->add_action( 'admin_enqueue_scripts', $tofw_review_notice, 'wps_tofw_enqueue_scripts' );
+			$this->loader->add_action( 'admin_notices', $tofw_review_notice, 'wps_tofw_render_notice' );
+			$this->loader->add_action( 'wp_ajax_' . Track_Orders_For_Woocommerce_Review_Notice::AJAX_ACTION, $tofw_review_notice, 'wps_tofw_handle_ajax' );
+			$this->loader->add_action( 'woocommerce_process_shop_order_meta', $tofw_review_notice, 'wps_tofw_flush_tracked_count', 99 );
+		}
+
+	}
+
+	/**
+	 * Register the shipping-plugin tracking auto import hooks.
+	 *
+	 * Runs on every request type (admin, REST, WC API, cron) because label
+	 * plugins report shipments from webhooks / REST calls.
+	 *
+	 * @since 1.3.0
+	 */
+	private function track_orders_for_woocommerce_shipping_integration_hooks() {
+
+		$tofw_integrations_manager = new WPS_TOFW_Integrations_Manager();
+
+		$this->loader->add_action( 'init', $tofw_integrations_manager, 'init', 20 );
+		$this->loader->add_filter( 'tofw_shipping_services_settings_array_filter', $tofw_integrations_manager, 'add_settings', 20 );
+		$this->loader->add_filter( 'wps_tofw_add_diffrent_shipping_services', $tofw_integrations_manager, 'add_seen_carriers_to_services', 20 );
 	}
 
 	/**
@@ -275,12 +425,6 @@ class Track_Orders_For_Woocommerce {
 
 		$this->loader->add_action( 'wp_enqueue_scripts', $tofw_plugin_common, 'tofw_common_enqueue_scripts' );
 		if ( 'on' == get_option( 'wps_tofw_is_plugin_enable' ) ) {
-			// Save ajax request for the plugin's multistep.
-			$this->loader->add_action( 'wp_ajax_tofw_wps_standard_save_settings_filter', $tofw_plugin_common, 'tofw_wps_standard_save_settings_filter' );
-			$this->loader->add_action( 'wp_ajax_nopriv_tofw_wps_standard_save_settings_filter', $tofw_plugin_common, 'tofw_wps_standard_save_settings_filter' );
-			if ( self::is_enbale_usage_tracking() ) {
-				$this->loader->add_action( 'wpswings_tracker_send_event', $tofw_plugin_common, 'tofw_wpswings_tracker_send_event' );
-			}
 			// license validation.
 
 			$this->loader->add_filter( 'template_include', $tofw_plugin_common, 'wps_tofw_include_track_order_page', 10, 1 );
@@ -291,6 +435,30 @@ class Track_Orders_For_Woocommerce {
 			$this->loader->add_action( 'admin_init', $tofw_plugin_common, 'wps_tofw_register_custom_order_status' );
 			$this->loader->add_action( 'wc_order_statuses', $tofw_plugin_common, 'wps_tofw_add_custom_order_status', 10, 1 );
 		}
+	}
+
+	/**
+	 * Register the multi-vendor (Dokan, WCFM, WC Vendors) shipment tracking hooks.
+	 *
+	 * Marketplace integrations are only loaded when the marketplace plugin is
+	 * active (checked on `plugins_loaded`). Registered on both admin and front
+	 * end because vendor dashboards are front end pages saving through admin-ajax.
+	 *
+	 * @since 1.3.0
+	 */
+	private function track_orders_for_woocommerce_multi_vendor_hooks() {
+		if ( 'on' != get_option( 'wps_tofw_is_plugin_enable' ) ) {
+			return;
+		}
+
+		$tofw_multi_vendor = new Track_Orders_For_Woocommerce_Multi_Vendor( $this->tofw_get_version() );
+
+		$this->loader->add_action( 'plugins_loaded', $tofw_multi_vendor, 'wps_tofw_init_vendor_integrations', 20 );
+		$this->loader->add_action( 'wp_ajax_wps_tofw_save_vendor_shipment', $tofw_multi_vendor, 'wps_tofw_save_vendor_shipment' );
+		$this->loader->add_action( 'wp_ajax_wps_tofw_delete_vendor_shipment', $tofw_multi_vendor, 'wps_tofw_delete_vendor_shipment' );
+		$this->loader->add_action( 'woocommerce_order_details_after_order_table', $tofw_multi_vendor, 'wps_tofw_render_customer_vendor_shipments', 20, 1 );
+		$this->loader->add_action( 'wps_tofw_after_tracking_order_details', $tofw_multi_vendor, 'wps_tofw_render_customer_vendor_shipments', 10, 1 );
+		$this->loader->add_action( 'woocommerce_process_shop_order_meta', $tofw_multi_vendor, 'wps_tofw_release_mirrored_tracking', 20, 2 );
 	}
 
 	/**
@@ -306,6 +474,9 @@ class Track_Orders_For_Woocommerce {
 		$this->loader->add_action( 'wp_enqueue_scripts', $tofw_plugin_public, 'tofw_public_enqueue_styles' );
 		$this->loader->add_action( 'wp_enqueue_scripts', $tofw_plugin_public, 'tofw_public_enqueue_scripts' );
 		$this->loader->add_action( 'wp_enqueue_scripts', $tofw_plugin_public, 'tofw_public_enqueue_scripts' );
+
+		$wps_tofw_rma_link = new Wps_Tofw_Rma_Return_Link();
+		$this->loader->add_action( 'wps_tofw_render_return_button', $wps_tofw_rma_link, 'render_button', 10, 1 );
 
 		if ( 'on' == get_option( 'wps_tofw_is_plugin_enable' ) ) {
 			$this->loader->add_action( 'woocommerce_order_details_after_order_table', $tofw_plugin_public, 'wps_tofw_track_order_button' );
@@ -329,6 +500,36 @@ class Track_Orders_For_Woocommerce {
 	}
 
 	/**
+	 * Register all of the hooks related to the automatic carrier status sync.
+	 *
+	 * @since 1.3.0
+	 */
+	private function track_orders_for_woocommerce_carrier_sync_hooks() {
+
+		$tofw_carrier_sync = new Track_Orders_For_Woocommerce_Carrier_Sync();
+
+		// Action Scheduler callbacks (run from WP-Cron or async admin-ajax requests).
+		$this->loader->add_action( Track_Orders_For_Woocommerce_Carrier_Sync::RECURRING_HOOK, $tofw_carrier_sync, 'run_scheduled' );
+		$this->loader->add_action( Track_Orders_For_Woocommerce_Carrier_Sync::BATCH_HOOK, $tofw_carrier_sync, 'run_batch', 10, 1 );
+
+		// A new / changed tracking number must be checked again even if the previous one was delivered.
+		$this->loader->add_action( 'wps_tofw_tracking_saved', $tofw_carrier_sync, 'reset_on_tracking_change', 30, 3 );
+
+		if ( is_admin() ) {
+			$this->loader->add_filter( 'tofw_carrier_sync_settings_array', $tofw_carrier_sync, 'settings_array', 10 );
+			$this->loader->add_action( 'admin_init', $tofw_carrier_sync, 'maybe_schedule' );
+			$this->loader->add_action( 'update_option_wps_tofw_carrier_sync_enable', $tofw_carrier_sync, 'maybe_schedule' );
+			$this->loader->add_action( 'update_option_wps_tofw_carrier_sync_interval', $tofw_carrier_sync, 'maybe_schedule' );
+			$this->loader->add_action( 'add_option_wps_tofw_carrier_sync_enable', $tofw_carrier_sync, 'maybe_schedule' );
+			$this->loader->add_action( 'admin_post_wps_tofw_carrier_sync_run_now', $tofw_carrier_sync, 'handle_run_now' );
+			$this->loader->add_action( 'admin_post_wps_tofw_carrier_sync_order', $tofw_carrier_sync, 'handle_sync_order' );
+			$this->loader->add_action( 'add_meta_boxes', $tofw_carrier_sync, 'add_order_metabox' );
+		} else {
+			$this->loader->add_action( 'wps_tofw_after_tracking_details', $tofw_carrier_sync, 'render_timeline', 10, 1 );
+		}
+	}
+
+	/**
 	 * Register all of the hooks related to the api functionality
 	 * of the plugin.
 	 *
@@ -339,9 +540,70 @@ class Track_Orders_For_Woocommerce {
 		$tofw_plugin_api = new Track_Orders_For_Woocommerce_Rest_Api( $this->tofw_get_plugin_name(), $this->tofw_get_version() );
 
 		$this->loader->add_action( 'rest_api_init', $tofw_plugin_api, 'wps_tofw_add_endpoint' );
+		// Allow WooCommerce REST API keys to authenticate requests to the plugin namespace.
+		$this->loader->add_filter( 'woocommerce_rest_is_request_to_rest_api', $tofw_plugin_api, 'wps_tofw_allow_wc_rest_authentication' );
 
 	}
 
+	/**
+	 * Register the hooks of the "Where is my order?" assistant.
+	 * Registered outside the admin/public split because admin-ajax requests run in is_admin().
+	 *
+	 * @since 1.3.0
+	 */
+	private function track_orders_for_woocommerce_wismo_hooks() {
+
+		$tofw_wismo = new Track_Orders_For_Woocommerce_Wismo( $this->tofw_get_plugin_name(), $this->tofw_get_version() );
+
+		// Admin settings tab.
+		$this->loader->add_filter( 'track_orders_for_woocmmerce_admin_settings_tabs', $tofw_wismo, 'add_settings_tab', 20 );
+		$this->loader->add_filter( 'wps_tofw_wismo_settings_array', $tofw_wismo, 'settings_fields', 10 );
+		$this->loader->add_action( 'wps_tofw_settings_saved_notice', $tofw_wismo, 'save_settings' );
+
+		// Storefront widget.
+		$this->loader->add_action( 'wp_enqueue_scripts', $tofw_wismo, 'enqueue_assets' );
+
+		// AJAX endpoints (guest + logged in).
+		$this->loader->add_action( 'wp_ajax_wps_tofw_wismo_verify', $tofw_wismo, 'ajax_verify' );
+		$this->loader->add_action( 'wp_ajax_nopriv_wps_tofw_wismo_verify', $tofw_wismo, 'ajax_verify' );
+		$this->loader->add_action( 'wp_ajax_wps_tofw_wismo_ask', $tofw_wismo, 'ajax_ask' );
+		$this->loader->add_action( 'wp_ajax_nopriv_wps_tofw_wismo_ask', $tofw_wismo, 'ajax_ask' );
+		$this->loader->add_action( 'wp_ajax_wps_tofw_wismo_my_orders', $tofw_wismo, 'ajax_my_orders' );
+		$this->loader->add_action( 'wp_ajax_wps_tofw_wismo_nonce', $tofw_wismo, 'ajax_nonce' );
+		$this->loader->add_action( 'wp_ajax_nopriv_wps_tofw_wismo_nonce', $tofw_wismo, 'ajax_nonce' );
+	}
+
+
+	/**
+	 * Register hooks of the CSV bulk tracking import.
+	 *
+	 * Batch hooks are registered in every context because Action Scheduler runs them from
+	 * WP-Cron / async requests, not only from wp-admin.
+	 *
+	 * @since 1.3.0
+	 */
+	private function track_orders_for_woocommerce_tracking_import_hooks() {
+		$tofw_tracking_import = new Track_Orders_For_Woocommerce_Tracking_Import( $this->tofw_get_version() );
+
+		$this->loader->add_action( Track_Orders_For_Woocommerce_Tracking_Import::BATCH_HOOK, $tofw_tracking_import, 'process_batch', 10, 2 );
+		$this->loader->add_action( Track_Orders_For_Woocommerce_Tracking_Import::CLEANUP_HOOK, $tofw_tracking_import, 'cleanup_job', 10, 1 );
+
+		// Keep every tracking number in the shipments list (manual / shipping plugin saves) and show it.
+		$this->loader->add_action( 'wps_tofw_tracking_saved', 'Track_Orders_For_Woocommerce_Tracking_Service', 'on_tracking_saved', 20, 4 );
+		$this->loader->add_action( 'wps_tofw_after_tracking_details', 'Track_Orders_For_Woocommerce_Tracking_Service', 'render_customer_shipments', 20, 1 );
+
+		if ( is_admin() ) {
+			$this->loader->add_filter( 'track_orders_for_woocmmerce_admin_settings_tabs', $tofw_tracking_import, 'add_settings_tab' );
+			$this->loader->add_action( 'admin_enqueue_scripts', $tofw_tracking_import, 'enqueue_scripts' );
+			$this->loader->add_action( 'wp_ajax_wps_tofw_tracking_import_upload', $tofw_tracking_import, 'ajax_upload' );
+			$this->loader->add_action( 'wp_ajax_wps_tofw_tracking_import_validate', $tofw_tracking_import, 'ajax_validate' );
+			$this->loader->add_action( 'wp_ajax_wps_tofw_tracking_import_start', $tofw_tracking_import, 'ajax_start' );
+			$this->loader->add_action( 'wp_ajax_wps_tofw_tracking_import_progress', $tofw_tracking_import, 'ajax_progress' );
+			$this->loader->add_action( 'admin_post_wps_tofw_tracking_import_sample', $tofw_tracking_import, 'download_sample' );
+			$this->loader->add_action( 'admin_post_wps_tofw_tracking_import_report', $tofw_tracking_import, 'download_report' );
+			$this->loader->add_action( 'add_meta_boxes', 'Track_Orders_For_Woocommerce_Tracking_Service', 'add_shipments_meta_box', 30, 2 );
+		}
+	}
 
 	/**
 	 * Run the loader to execute all of the hooks with WordPress.
@@ -350,6 +612,57 @@ class Track_Orders_For_Woocommerce {
 	 */
 	public function tofw_run() {
 		$this->loader->tofw_run();
+	}
+
+	/**
+	 * Register hooks for delivery exception / late shipment alerts and shipping analytics.
+	 *
+	 * @since 1.3.0
+	 */
+	private function track_orders_for_woocommerce_shipment_insights_hooks() {
+		$insights                = new Track_Orders_For_Woocommerce_Shipment_Insights( $this->tofw_get_plugin_name(), $this->tofw_get_version() );
+		$this->shipment_insights = $insights;
+
+		// Settings tabs + settings fields (rendered and saved through the existing settings framework).
+		$this->loader->add_filter( 'track_orders_for_woocmmerce_admin_settings_tabs', $insights, 'wps_tofw_add_settings_tabs', 20 );
+		$this->loader->add_filter( 'tofw_delivery_alerts_settings_array', $insights, 'wps_tofw_alert_settings_fields', 10 );
+
+		// Schedule handling.
+		$this->loader->add_action( 'add_option_wps_tofw_delivery_alerts_enable', $insights, 'wps_tofw_on_enable_option_change' );
+		$this->loader->add_action( 'update_option_wps_tofw_delivery_alerts_enable', $insights, 'wps_tofw_on_enable_option_change' );
+		$this->loader->add_action( Track_Orders_For_Woocommerce_Shipment_Insights::DAILY_HOOK, $insights, 'wps_tofw_run_daily_check' );
+		$this->loader->add_action( Track_Orders_For_Woocommerce_Shipment_Insights::BATCH_HOOK, $insights, 'wps_tofw_process_alert_batch', 10, 1 );
+
+		// Shipped / delivered timestamps.
+		$this->loader->add_action( 'woocommerce_order_status_changed', $insights, 'wps_tofw_record_status_timestamps', 30, 4 );
+		$this->loader->add_action( 'woocommerce_process_shop_order_meta', $insights, 'wps_tofw_record_tracking_added', 50, 1 );
+		$this->loader->add_action( 'wps_tofw_carrier_status_updated', $insights, 'wps_tofw_record_carrier_status', 10, 2 );
+
+		// Upsell click beacon (logged-in and guest).
+		$this->loader->add_action( 'wp_ajax_wps_tofw_record_upsell_click', $insights, 'wps_tofw_ajax_record_upsell_click' );
+		$this->loader->add_action( 'wp_ajax_nopriv_wps_tofw_record_upsell_click', $insights, 'wps_tofw_ajax_record_upsell_click' );
+
+		if ( is_admin() ) {
+			$this->loader->add_action( 'admin_init', $insights, 'wps_tofw_maybe_upgrade_db' );
+			$this->loader->add_action( 'admin_init', $insights, 'wps_tofw_maybe_schedule' );
+			$this->loader->add_action( 'admin_enqueue_scripts', $insights, 'wps_tofw_admin_enqueue_styles' );
+			$this->loader->add_action( 'admin_notices', $insights, 'wps_tofw_admin_notice' );
+			$this->loader->add_action( 'wp_dashboard_setup', $insights, 'wps_tofw_register_dashboard_widget' );
+			$this->loader->add_action( 'admin_post_wps_tofw_dismiss_delivery_alerts', $insights, 'wps_tofw_dismiss_notice' );
+		} elseif ( 'on' === get_option( 'wps_tofw_is_plugin_enable' ) ) {
+			$this->loader->add_action( 'template_redirect', $insights, 'wps_tofw_count_tracking_visit' );
+			$this->loader->add_action( 'wp_enqueue_scripts', $insights, 'wps_tofw_enqueue_beacon' );
+		}
+	}
+
+	/**
+	 * Delivery alerts & shipping analytics handler.
+	 *
+	 * @since  1.3.0
+	 * @return Track_Orders_For_Woocommerce_Shipment_Insights|null
+	 */
+	public function tofw_get_shipment_insights() {
+		return $this->shipment_insights;
 	}
 
 	/**
@@ -477,10 +790,20 @@ class Track_Orders_For_Woocommerce {
 			'name'        => 'track-orders-for-woocommerce-track-your-your-order-with-google-map',
 			'file_path'   => TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'admin/partials/track-orders-for-woocommerce-track-your-order-with-google-map.php',
 		);
+		$tofw_default_tabs['track-orders-for-woocommerce-estimated-delivery'] = array(
+			'title'       => esc_html__( 'Estimated Delivery', 'track-orders-for-woocommerce' ),
+			'name'        => 'track-orders-for-woocommerce-estimated-delivery',
+			'file_path'   => TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'admin/partials/track-orders-for-woocommerce-estimated-delivery.php',
+		);
 		$tofw_default_tabs['track-orders-for-woocommerce-shipping-services']      = array(
 			'title'       => esc_html__( 'Shipping Services', 'track-orders-for-woocommerce' ),
 			'name'        => 'track-orders-for-woocommerce-shipping-services',
 			'file_path'   => TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'admin/partials/track-orders-for-woocommerce-shipping-services.php',
+		);
+		$tofw_default_tabs['track-orders-for-woocommerce-carrier-sync']      = array(
+			'title'       => esc_html__( 'Carrier Status Sync', 'track-orders-for-woocommerce' ),
+			'name'        => 'track-orders-for-woocommerce-carrier-sync',
+			'file_path'   => TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'admin/partials/track-orders-for-woocommerce-carrier-sync.php',
 		);
 		$tofw_default_tabs['track-orders-for-woocommerce-order-api']      = array(
 			'title'       => esc_html__( 'Order API', 'track-orders-for-woocommerce' ),
@@ -783,7 +1106,7 @@ class Track_Orders_For_Woocommerce {
 						case 'select':
 						case 'multiselect':
 							?>
-						<div class="wps-form-group <?php echo esc_attr( $pro_group_tag ); ?>">
+						<div class="wps-form-group">
 							<div class="wps-form-group__label">
 								<label class="wps-form-label" for="<?php echo esc_attr( $tofw_component['id'] ); ?>"><?php echo ( isset( $tofw_component['title'] ) ? esc_html( $tofw_component['title'] ) : '' ); // WPCS: XSS ok. ?></label>
 							</div>
@@ -820,7 +1143,7 @@ class Track_Orders_For_Woocommerce {
 
 						case 'checkbox':
 							?>
-						<div class="wps-form-group <?php echo esc_attr( $pro_group_tag ); ?>">
+						<div class="wps-form-group">
 							<div class="wps-form-group__label">
 								<label for="<?php echo esc_attr( $tofw_component['id'] ); ?>" class="wps-form-label"><?php echo ( isset( $tofw_component['title'] ) ? esc_html( $tofw_component['title'] ) : '' ); // WPCS: XSS ok. ?></label>
 							</div>
@@ -890,7 +1213,7 @@ class Track_Orders_For_Woocommerce {
 						case 'radio-switch-copy':
 							?>
 
-							<div class="wps-form-group <?php echo esc_attr( $pro_group_tag ); ?>">
+							<div class="wps-form-group">
 							<div class="wps-form-group__label">
 								<label for="" class="wps-form-label"><?php echo ( isset( $tofw_component['title'] ) ? esc_html( $tofw_component['title'] ) : '' ); // WPCS: XSS ok. ?></label>
 							</div>
@@ -929,7 +1252,7 @@ class Track_Orders_For_Woocommerce {
 						case 'radio-switch':
 							?>
 
-						<div class="wps-form-group <?php echo esc_attr( $pro_group_tag ); ?>">
+						<div class="wps-form-group">
 							<div class="wps-form-group__label">
 								<label for="" class="wps-form-label"><?php echo ( isset( $tofw_component['title'] ) ? esc_html( $tofw_component['title'] ) : '' ); // WPCS: XSS ok. ?></label>
 							</div>

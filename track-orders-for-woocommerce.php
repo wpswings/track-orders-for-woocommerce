@@ -13,9 +13,9 @@
  *
  * @wordpress-plugin
  * Plugin Name:       Track Orders for WooCommerce
- * Plugin URI:        https://wpswings.com/product/track-orders-for-woocommerce/
+ * Plugin URI:        https://wordpress.org/plugins/track-orders-for-woocommerce/
  * Description:       <code><strong>Track Orders for WooCommerce</strong></code> Keep your customers informed in real-time with simple order tracking, transforming their waiting time into an engaging and interactive journey. <a target="_blank" href="https://wpswings.com/woocommerce-plugins/?utm_source=wpswings-orderbump-shop&utm_medium=orderbump-pro-backend&utm_campaign=shop-page" >Elevate your eCommerce store by exploring more on <strong>WP Swings</strong></a>.
- * Version:           1.2.8
+ * Version:           1.2.9
  * Author:            WPSwings
  * Author URI:        https://wpswings.com/
  * Text Domain:       track-orders-for-woocommerce
@@ -23,11 +23,11 @@
  *
  * Requires Plugins:  woocommerce
  * Requires at least:    6.7.0
- * Tested up to:         7.1.2
+ * Tested up to:         7.2
  * WC requires at least: 6.5.0
- * WC tested up to:      11.1.2
+ * WC tested up to:      11.4.2
  * Requires PHP:         7.4
- * Stable tag:           1.2.8
+ * Stable tag:           1.2.9
  *
  * License:           GNU General Public License v3.0
  * License URI:       http://www.gnu.org/licenses/gpl-3.0.html
@@ -61,7 +61,7 @@ if (in_array('woocommerce/woocommerce.php', get_option('active_plugins', array()
 	 */
 	function define_track_orders_for_woocommerce_constants()
 	{
-		track_orders_for_woocommerce_constants('TRACK_ORDERS_FOR_WOOCOMMERCE_VERSION', '1.2.8');
+		track_orders_for_woocommerce_constants('TRACK_ORDERS_FOR_WOOCOMMERCE_VERSION', '1.2.9');
 		track_orders_for_woocommerce_constants('TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH', plugin_dir_path(__FILE__));
 		track_orders_for_woocommerce_constants('TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL', plugin_dir_url(__FILE__));
 	}
@@ -135,6 +135,8 @@ if (in_array('woocommerce/woocommerce.php', get_option('active_plugins', array()
 	 * admin-specific hooks, and public-facing site hooks.
 	 */
 	require plugin_dir_path(__FILE__) . 'includes/class-track-orders-for-woocommerce.php';
+	require plugin_dir_path(__FILE__) . 'includes/class-wps-tofw-theme-compat.php';
+	require plugin_dir_path(__FILE__) . 'includes/class-wps-tofw-guest-track-form.php';
 	require plugin_dir_path(__FILE__) . 'integration/class-track-orders-for-woocommerce-with-fedex.php';
 
 
@@ -256,63 +258,25 @@ if (in_array('woocommerce/woocommerce.php', get_option('active_plugins', array()
 	 */
 	function wps_tofw_set_session()
 	{
-		ob_start(); // Start output buffering.
 		$value_check = isset($_POST['track_order_nonce_name']) ? sanitize_text_field(wp_unslash($_POST['track_order_nonce_name'])) : '';
 		wp_verify_nonce($value_check, 'track_order_nonce');
 
 		if (isset($_POST['wps_tofw_order_id_submit']) ? sanitize_text_field(wp_unslash($_POST['wps_tofw_order_id_submit'])) : '') {
-			$order_id = isset($_POST['order_id']) ? sanitize_text_field(wp_unslash($_POST['order_id'])) : '';
-			$order = wc_get_order($order_id);
 			if (! session_id()) {
 				session_start(); // Start the session.
 			}
-			if (! $order) {
-				$_SESSION['wps_tofw_notification'] = __('OrderId is Invalid', 'track-orders-for-woocommerce');
-				ob_end_flush();
-				return;
+			// One generic message for unknown orders and wrong e-mails, plus a per-IP lockout.
+			$result = Wps_Tofw_Guest_Track_Form::handle(
+				array(
+					'order_id'    => isset($_POST['order_id']) ? sanitize_text_field(wp_unslash($_POST['order_id'])) : '',
+					'order_email' => isset($_POST['order_email']) ? sanitize_text_field(wp_unslash($_POST['order_email'])) : '',
+				)
+			);
+			if ('redirect' === $result) {
+				exit();
 			}
-			$tofw_order = new WC_Order($order_id);
-			if (OrderUtil::custom_orders_table_usage_is_enabled()) {
-				$billing_email = $tofw_order->get_billing_email();
-			} else {
-				$billing_email = get_post_meta($order_id, '_billing_email', true);
-			}
-			$wps_tofw_pages = get_option('wps_tofw_tracking_page');
-			$page_id = $wps_tofw_pages['pages']['wps_track_order_page'];
-			$track_order_url = get_permalink($page_id);
-
-			$order = wc_get_order($order_id);
-
-			if (! empty($order)) {
-
-				if ('on' != get_option('wps_tofw_enable_track_order_using_order_id', 'no')) {
-
-					$req_email = isset($_POST['order_email']) ? sanitize_text_field(wp_unslash($_POST['order_email'])) : '';
-					if ($req_email == $billing_email) {
-						$_SESSION['wps_tofw_email'] = $billing_email;
-						$order = wc_get_order($order_id);
-
-						$url = $track_order_url . '?' . $order_id;
-						wp_safe_redirect($url);
-						exit();
-					} else {
-						$_SESSION['wps_tofw_notification'] = __('OrderId or Email is Invalidss', 'track-orders-for-woocommerce');
-						session_write_close();
-						return;
-					}
-				} else {
-					$order = wc_get_order($order_id);
-					$url = $track_order_url . '?' . $order_id;
-					wp_safe_redirect($url);
-					exit();
-				}
-			} else {
-				$_SESSION['wps_tofwp_notification'] = __('OrderId is Invalid', 'track-orders-for-woocommerce');
-				session_write_close();
-				return;
-			}
+			session_write_close();
 		}
-		ob_end_flush();
 	}
 	add_action('init', 'wps_tofw_set_session');
 
@@ -323,7 +287,10 @@ if (in_array('woocommerce/woocommerce.php', get_option('active_plugins', array()
 	 */
 	function wps_tofw_get_requested_order_id()
 	{
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		// Same nonce the track order templates check. The posted id is returned whatever the result,
+		// because it is only used to run the access check, which the templates must never skip.
+		$check_value = isset( $_POST['woocommerce-process-checkout-nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['woocommerce-process-checkout-nonce'] ) ) : '';
+		wp_verify_nonce( $check_value, 'woocommerce-process_checkout' );
 		$order_id = isset($_POST['order_id']) ? sanitize_text_field(wp_unslash($_POST['order_id'])) : '';
 		if ('' === $order_id) {
 			$link_array = explode('?', isset($_SERVER['REQUEST_URI']) ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])) : '');
@@ -380,6 +347,43 @@ if (in_array('woocommerce/woocommerce.php', get_option('active_plugins', array()
 		 * @since 1.2.8
 		 */
 		return (bool) apply_filters('wps_tofw_can_view_order', $allowed, $order, $current_user_id);
+	}
+
+	/**
+	 * Read a single order meta value through the WooCommerce order object.
+	 *
+	 * HPOS-safe replacement for get_post_meta( $order_id, $key, true ) on orders:
+	 * works with both the custom order tables and the legacy posts storage.
+	 * Core order properties that used to live in post meta (billing/shipping
+	 * fields, completed date) are read through their getters.
+	 *
+	 * @since 1.3.0
+	 * @param int|WC_Order $order    Order id or order object.
+	 * @param string       $meta_key Meta key.
+	 * @return mixed Meta value, or an empty string when the order or value does not exist.
+	 */
+	function wps_tofw_get_order_meta($order, $meta_key)
+	{
+		if (! $order instanceof WC_Abstract_Order) {
+			$order = is_numeric($order) ? wc_get_order(absint($order)) : false;
+		}
+		if (! $order) {
+			return '';
+		}
+
+		if ('_completed_date' === $meta_key) {
+			$date_completed = $order->get_date_completed();
+			return $date_completed ? $date_completed->date('Y-m-d H:i:s') : '';
+		}
+
+		if (preg_match('/^_(billing|shipping)_[a-z0-9_]+$/', $meta_key)) {
+			$getter = 'get' . $meta_key;
+			if (is_callable(array($order, $getter))) {
+				return $order->{$getter}();
+			}
+		}
+
+		return $order->get_meta($meta_key, true);
 	}
 
 	/**
@@ -465,7 +469,7 @@ function wps_mult_carrier_data_tracking_callback()
 		$courier_code    = isset($_POST['courier_code']) ? sanitize_key(wp_unslash($_POST['courier_code'])) : '';
 
 		if ('' === $tracking_number || '' === $courier_code) {
-			wp_send_json_error(array('message' => 'Missing tracking_number or courier_code'), 400);
+			wp_send_json_error(array('message' => __('Missing tracking_number or courier_code', 'track-orders-for-woocommerce')), 400);
 		}
 
 		// Prepare the API URL.
@@ -506,7 +510,7 @@ function wps_mult_carrier_data_tracking_callback()
 			}
 			wp_send_json_success($result);
 		} else {
-			wp_send_json_error(array('message' => 'Tracking information not found'), 400);
+			wp_send_json_error(array('message' => __('Tracking information not found', 'track-orders-for-woocommerce')), 400);
 		}
 	}
 }

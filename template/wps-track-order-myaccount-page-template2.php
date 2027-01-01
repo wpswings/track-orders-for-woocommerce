@@ -32,6 +32,12 @@ if ( true == $allowed ) {
 		}
 	}
 
+	// A numeric order id with no matching order: show a friendly message instead of a fatal error.
+	if ( is_numeric( $order_id ) && ! ( wc_get_order( absint( $order_id ) ) instanceof WC_Order ) ) {
+		include TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'template/wps-tofw-order-not-found.php';
+		return;
+	}
+
 	// check order id is valid.
 	$order_obj = new WC_Order( $order_id );
 	if ( ! is_numeric( $order_id ) ) {
@@ -77,7 +83,7 @@ if ( true == $allowed ) {
 	header( 'Location: ' . $track_order_url );
 }
 
-get_header( 'shop' );
+Wps_Tofw_Theme_Compat::header( 'shop' );
 
 /**
  * Add content.
@@ -169,12 +175,19 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 		if ( OrderUtil::custom_orders_table_usage_is_enabled() ) {
 			// HPOS usage is enabled.
 			$expected_delivery_date = $tofw_order->get_meta( 'wps_tofw_estimated_delivery_date', true );
-			$conexpected_delivery_timeverted_ = $tofw_order->get_meta( 'wps_tofw_estimated_delivery_time', true );
+			$expected_delivery_time = $tofw_order->get_meta( 'wps_tofw_estimated_delivery_time', true );
 			$order_delivered_date = $tofw_order->get_meta( '_completed_date', true );
 		} else {
 			$expected_delivery_date = get_post_meta( $order_id, 'wps_tofw_estimated_delivery_date', true );
 			$expected_delivery_time = get_post_meta( $order_id, 'wps_tofw_estimated_delivery_time', true );
 			$order_delivered_date = get_post_meta( $order_id, '_completed_date', true );
+		}
+		// Rules based estimated delivery date fallback when no manual date is set (since 1.3.0).
+		// $wps_tofw_edd_text holds the formatted manual date (with time) or computed range, same format as emails / product page.
+		$wps_tofw_edd_text = '';
+		if ( class_exists( 'Track_Orders_For_Woocommerce_Estimated_Delivery' ) ) {
+			$wps_tofw_edd_text      = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_display_text( $tofw_order, $expected_delivery_date, $expected_delivery_time );
+			$expected_delivery_date = Track_Orders_For_Woocommerce_Estimated_Delivery::tracking_date_fallback( $tofw_order, $expected_delivery_date );
 		}
 
 
@@ -959,14 +972,14 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 					<?php
 				} else if ( '' != $expected_delivery_date ) {
 					if ( ( '' != $order_delivered_date ) && ( 'wc-cancelled' == $order_status ) ) {
-						$message_expected = __( 'Your order is expected to delivered by ', 'track-orders-for-woocommerce' ) . date_i18n( 'F d, Y ', strtotime( $expected_delivery_date ) ) . $expected_delivery_time;
+						$message_expected = Track_Orders_For_Woocommerce_Estimated_Delivery::expected_delivery_message( '' !== $wps_tofw_edd_text ? $wps_tofw_edd_text : $expected_delivery_date );
 					} elseif ( 'wc-completed' == $order_status ) {
 						$message_expected = __( 'Your Order is Completed on ', 'track-orders-for-woocommerce' ) . date_i18n( 'd F, Y H:i', strtotime( $order_delivered_date ) );
 					} else {
-						$message_expected = __( 'Your order is expected to delivered by ', 'track-orders-for-woocommerce' ) . date_i18n( 'F d, Y ', strtotime( $expected_delivery_date ) ) . $expected_delivery_time;
+						$message_expected = Track_Orders_For_Woocommerce_Estimated_Delivery::expected_delivery_message( '' !== $wps_tofw_edd_text ? $wps_tofw_edd_text : $expected_delivery_date );
 					}
 					?>
-					<h3><?php esc_html_e( 'Delivered', 'track-orders-for-woocommerce' ); ?></h3>
+					<h3><?php echo esc_html( 'wc-completed' == $order_status ? __( 'Delivered', 'track-orders-for-woocommerce' ) : Track_Orders_For_Woocommerce_Estimated_Delivery::get_label() ); ?></h3>
 					<p class="order-info">
 						<strong><?php echo esc_html( $message_expected ); ?></strong>
 					</p>
@@ -976,6 +989,15 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 
 			</div>
 		</section>
+		<?php
+		/**
+		 * Fires after the order tracking details, e.g. per-vendor shipments.
+		 *
+		 * @since 1.3.0
+		 * @param int $order_id Order id.
+		 */
+		do_action( 'wps_tofw_after_tracking_order_details', absint( $order_id ) );
+		?>
 		<?php if ( ! empty( $wps_tofw_enhanced_customer_note ) ) { ?>
 			<div class="wps-tofw-order-tracking-section ">
 				<section class="wps_tofw_order_tracker_content">
@@ -987,6 +1009,13 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 			</div>
 			<?php
 		}
+		/**
+		 * Fires after the order tracking details (e.g. carrier status timeline).
+		 *
+		 * @since 1.3.0
+		 * @param int $order_id Order ID.
+		 */
+		do_action( 'wps_tofw_after_tracking_details', $order_id );
 	} else {
 		$return_request_not_send = __( 'Tracking Request can\'t be send. ', 'track-orders-for-woocommerce' );
 
@@ -1002,9 +1031,15 @@ if ( ! empty( $wps_tofw_enhanced_customer_note ) ) {
 	?>
 </div>
 <?php
+/**
+ * Render the RMA return/exchange button (above the upsell block).
+ *
+ * @since 1.3.0
+ */
+do_action( 'wps_tofw_render_return_button', $order_id );
 $wps_tofw_enable_upsell_tracking_page = get_option( 'wps_tofw_enable_upsell_tracking_page', false );
 if('on' == $wps_tofw_enable_upsell_tracking_page){
-echo do_shortcode('[wps_bump_offer_shortcode]');
+echo '<div class="wps-tofw-upsell-wrap">' . do_shortcode('[wps_bump_offer_shortcode]') . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- shortcode output.
 }
 
 
@@ -1022,7 +1057,7 @@ if ( 'on' == $wps_tofw_enable_track_order_popup ) {
 	 * @since 1.0.0
 	 */
 	do_action( 'woocommerce_after_main_content' );
-	get_footer( 'shop' );
+	Wps_Tofw_Theme_Compat::footer( 'shop' );
 } elseif ( 'on' == $wps_tofw_enable_track_order_popup && $current_user_id > 0 && 0 != $order_id && '' != $order_id && null != $order_id ) {
 
 	/**
@@ -1039,6 +1074,6 @@ if ( 'on' == $wps_tofw_enable_track_order_popup ) {
 	 * @since 1.0.0
 	 */
 	do_action( 'woocommerce_after_main_content' );
-	get_footer( 'shop' );
+	Wps_Tofw_Theme_Compat::footer( 'shop' );
 }
 ?>

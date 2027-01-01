@@ -76,6 +76,7 @@ class Track_Orders_For_Woocommerce_Public {
 				'ajaxurl' => admin_url( 'admin-ajax.php' ),
 				'wps_activated_template' => $selected_template,
 				'carrier_auth_nonce' => wp_create_nonce( 'wps_muilt_carrier' ),
+				'tracking_required_message' => __( 'Please enter a tracking number and select a courier.', 'track-orders-for-woocommerce' ),
 				'mutlple_carrer_image' => array(
 					'wps_packed' => TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL . 'public/image/packed.svg',
 					'wps_in_way' => TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL . 'public/image/in-way.svg',
@@ -100,7 +101,15 @@ class Track_Orders_For_Woocommerce_Public {
 				wp_enqueue_script( 'wps_new_road_map_script', $wps_tofw_google_maps_url, array(), $this->version, true );
 
 				wp_register_script( 'wps-public', TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_URL . 'public/js/wps-public.js', array( 'jquery' ), $this->version, false );
-				wp_localize_script( 'wps-public', 'wps_public_param', array( 'ajaxurl' => admin_url( 'admin-ajax.php' ) ) );
+				wp_localize_script(
+					'wps-public',
+					'wps_public_param',
+					array(
+						'ajaxurl'              => admin_url( 'admin-ajax.php' ),
+						/* translators: %s: status returned by the Google Directions service. */
+						'directions_error'     => __( 'Directions request failed due to %s', 'track-orders-for-woocommerce' ),
+					)
+				);
 				wp_enqueue_script( 'wps-public' );
 			}
 		}
@@ -115,7 +124,7 @@ class Track_Orders_For_Woocommerce_Public {
 	 */
 	public function wps_tofw_track_order_button( $order ) {
 		if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-			$order_id = $order->id;
+			$order_id = $order->get_id();
 		} else {
 			$order_id = $order->get_id();
 		}
@@ -168,7 +177,7 @@ class Track_Orders_For_Woocommerce_Public {
 		$wps_tofw_pages = get_option( 'wps_tofw_tracking_page' );
 		$page_id = $wps_tofw_pages['pages']['wps_track_order_page'];
 		if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-			$order_id = $order->id;
+			$order_id = $order->get_id();
 			$track_order_url = get_permalink( $page_id );
 			$actions['wps_track_order']['url']  = $track_order_url . '?' . $order_id;
 			$actions['wps_track_order']['name']     = $tofw_enable_track_order_below_action_text;
@@ -253,6 +262,10 @@ class Track_Orders_For_Woocommerce_Public {
 					}
 					$order = wc_get_order( $order_id );
 					if ( ! $order ) {
+						// A numeric order number that does not exist gets a friendly "Order not found" page.
+						if ( is_numeric( $order_id ) ) {
+							return TRACK_ORDERS_FOR_WOOCOMMERCE_DIR_PATH . 'template/wps-tofw-order-not-found.php';
+						}
 						return $template;
 					}
 					// Retrieve the order status.
@@ -367,7 +380,7 @@ class Track_Orders_For_Woocommerce_Public {
 	 */
 	public function wps_tofw_track_order_info( $order ) {
 		if ( version_compare( WC()->version, '3.0.0', '<' ) ) {
-			$order_id = $order->id;
+			$order_id = $order->get_id();
 		} else {
 			$order_id = $order->get_id();
 		}
@@ -383,30 +396,59 @@ class Track_Orders_For_Woocommerce_Public {
 		$wps_tofw_enable_track_order_api = get_option( 'wps_tofw_enable_third_party_tracking_api', 'no' );
 		if ( 'on' == $wps_tofw_enable_track_order_api ) {
 
-			$wps_shipping_service = get_post_meta( $order_id, 'wps_tofw_selected_shipping_service', true );
+			$wps_shipping_service = (string) $order->get_meta( 'wps_tofw_selected_shipping_service', true );
 			if ( 'canada_post' === $wps_shipping_service ) {
 				$wps_shipping_service = 'Canada Post';
 			} else if ( 'fedex' === $wps_shipping_service ) {
 				$wps_shipping_service = 'FedEx';
 			} else if ( 'usps' === $wps_shipping_service ) {
 				$wps_shipping_service = 'USPS';
+			} else if ( '' !== $wps_shipping_service ) {
+				/**
+				 * Add different shipping services.
+				 *
+				 * @since 1.0.0
+				 */
+				$wps_known_services = (array) apply_filters( 'wps_tofw_add_diffrent_shipping_services', array() );
+				$wps_service_label  = (string) $order->get_meta( 'wps_tofw_selected_shipping_service_label', true );
+				if ( isset( $wps_known_services[ $wps_shipping_service ] ) && '' !== trim( wp_strip_all_tags( (string) $wps_known_services[ $wps_shipping_service ] ) ) ) {
+					$wps_shipping_service = wp_strip_all_tags( (string) $wps_known_services[ $wps_shipping_service ] );
+				} elseif ( '' !== $wps_service_label ) {
+					// Carrier name stored with the tracking (e.g. carriers imported from shipping plugins).
+					$wps_shipping_service = $wps_service_label;
+				}
 			}
-			$wps_est_delivery_date = get_post_meta( $order_id, 'wps_tofw_estimated_delivery_date', true );
-			$wps_est_delivery_time = get_post_meta( $order_id, 'wps_tofw_estimated_delivery_time', true );
-			$wps_tyo_tracking_number = get_post_meta( $order_id, 'wps_tofw_package_tracking_number', true );
+			$wps_est_delivery_date = wps_tofw_get_order_meta( $order_id, 'wps_tofw_estimated_delivery_date' );
+			$wps_est_delivery_time = wps_tofw_get_order_meta( $order_id, 'wps_tofw_estimated_delivery_time' );
+			$wps_tyo_tracking_number = wps_tofw_get_order_meta( $order_id, 'wps_tofw_package_tracking_number' );
 			?>
 			<div style="background-color: rgba(246,246,246,255);padding: 20px;">
 				<h3 style="font-weight:500"><?php esc_html_e( 'Tracking Info', 'track-orders-for-woocommerce' ); ?></h3>
 				<p>
-					<?php esc_html_e( 'Order picked up by ', 'track-orders-for-woocommerce' ); ?><b><?php echo esc_html( $wps_shipping_service ); ?></b><br>
-					<?php esc_html_e( 'Estimated Delivery Date : ', 'track-orders-for-woocommerce' ); ?><b>
-						<?php
-						echo esc_html( $wps_est_delivery_date );
-						echo ' ';
-						echo esc_html( $wps_est_delivery_time );
-						?>
-					</b><br>
-					<?php esc_html_e( 'Tracking Code : ', 'track-orders-for-woocommerce' ); ?><b><?php echo esc_html( $wps_tyo_tracking_number ); ?></b>
+					<?php if ( '' !== trim( (string) $wps_shipping_service ) ) : ?>
+						<?php esc_html_e( 'Order picked up by ', 'track-orders-for-woocommerce' ); ?><b><?php echo esc_html( $wps_shipping_service ); ?></b><br>
+					<?php endif; ?>
+					<?php
+					$wps_est_delivery_text = trim( $wps_est_delivery_date . ' ' . $wps_est_delivery_time );
+					// Manual date (formatted) or the rules based estimate, same text as emails / order details.
+					if ( class_exists( 'Track_Orders_For_Woocommerce_Estimated_Delivery' ) && $order instanceof WC_Order ) {
+						if ( Track_Orders_For_Woocommerce_Estimated_Delivery::shows_on_order_details( $order ) ) {
+							// Already printed below the order table (wps_tofw_edd_order_details()); show it once.
+							$wps_est_delivery_text = '';
+						} else {
+							$wps_tofw_edd = Track_Orders_For_Woocommerce_Estimated_Delivery::get_order_edd( $order );
+							if ( ! empty( $wps_tofw_edd['text'] ) && $wps_tofw_edd['manual'] ) {
+								$wps_est_delivery_text = $wps_tofw_edd['text'];
+							}
+						}
+					}
+					?>
+					<?php if ( '' !== $wps_est_delivery_text ) : ?>
+						<?php esc_html_e( 'Estimated Delivery Date : ', 'track-orders-for-woocommerce' ); ?><b><?php echo esc_html( $wps_est_delivery_text ); ?></b><br>
+					<?php endif; ?>
+					<?php if ( '' !== trim( (string) $wps_tyo_tracking_number ) ) : ?>
+						<?php esc_html_e( 'Tracking Code : ', 'track-orders-for-woocommerce' ); ?><b><?php echo esc_html( $wps_tyo_tracking_number ); ?></b>
+					<?php endif; ?>
 				</p>
 				<a href="<?php echo esc_attr( $track_order_url ) . '?' . esc_attr( $order_id ); ?>"><?php esc_html_e( 'track your order', 'track-orders-for-woocommerce' ); ?></a>
 			</div>
@@ -562,7 +604,8 @@ class Track_Orders_For_Woocommerce_Public {
 		?>
 		<script>
 			document.addEventListener("DOMContentLoaded", function() {
-				const wps_tofw_table = document.querySelector(".woocommerce-table--order-details");
+				// Classic order details table, or the Order Confirmation > Totals block table (block themes).
+				const wps_tofw_table = document.querySelector(".woocommerce-table--order-details, .wc-block-order-confirmation-totals__table");
 				if (!wps_tofw_table) return;
 
 				const wps_tofw_theadRow = wps_tofw_table.querySelector("thead tr");
@@ -578,7 +621,7 @@ class Track_Orders_For_Woocommerce_Public {
 				const wps_otfw_popup_tracking_page = <?php echo wp_json_encode( get_option( 'wps_tofwp_enable_track_order_popup' ) ); ?>;
 
 				wps_tofw_table.querySelectorAll("tbody tr.woocommerce-table__line-item").forEach(function(wps_tofw_row) {
-					const wps_tofw_productName = wps_tofw_row.querySelector(".woocommerce-table__product-name a")?.textContent.trim();
+					const wps_tofw_productName = wps_tofw_row.querySelector(".woocommerce-table__product-name a, .wc-block-order-confirmation-totals__product a")?.textContent.trim();
 					const wps_tofw_productId = wps_tofw_productMap[wps_tofw_productName] || null;
 
 					const wps_tofw_td = document.createElement("td");
@@ -588,11 +631,11 @@ class Track_Orders_For_Woocommerce_Public {
 						if ('on' === wps_otfw_popup_tracking_page) {
 							wps_tofw_td.innerHTML = '<a href="<?php echo esc_url( home_url( '/track-your-order/?' ) ); ?>' +
 								wps_tofw_trackingLinks[wps_tofw_productId] +
-								'&TB_iframe=true&popup_type=track_order" target="_blank" class="wps-tofw-track-btn thickbox">Track Order</a>';
+								'&TB_iframe=true&popup_type=track_order" target="_blank" class="wps-tofw-track-btn thickbox">' + <?php echo wp_json_encode( esc_html__( 'Track Order', 'track-orders-for-woocommerce' ) ); ?> + '</a>';
 						} else {
 							wps_tofw_td.innerHTML = '<a href="<?php echo esc_url( home_url( '/track-your-order/?' ) ); ?>' +
 								wps_tofw_trackingLinks[wps_tofw_productId] +
-								'" target="_blank" class="wps-tofw-track-btn">Track Order</a>';
+								'" target="_blank" class="wps-tofw-track-btn">' + <?php echo wp_json_encode( esc_html__( 'Track Order', 'track-orders-for-woocommerce' ) ); ?> + '</a>';
 						}
 					} else {
 						wps_tofw_td.textContent = '-';
