@@ -1,4 +1,4 @@
-# Copyright (C) 2026 WPSwings
+# Copyright (C) 2027 WPSwings
 # This file is distributed under the GNU General Public License v3.0.
 #, fuzzy
 msgid ""
